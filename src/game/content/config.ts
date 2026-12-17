@@ -1,0 +1,98 @@
+import type { ClockStyle, ContentItem, Customization, HandSide, PhoneFinish, SkinTone, WallpaperId } from '../types';
+import { TIKTOK_REELS } from './tiktok';
+import { IG_POSTS, IG_REELS, IG_STORIES } from './instagram';
+import { FB_POSTS, FB_REELS, FB_STORIES } from './facebook';
+
+export const POOLS = {
+  ttForYou: TIKTOK_REELS,
+  igReels: IG_REELS,
+  igHome: IG_POSTS,
+  fbHome: FB_POSTS,
+  fbFriends: FB_POSTS.filter((p) =>
+    ['fb-lost-dog', 'fb-ashley-engaged', 'fb-brenda-pancakes', 'fb-mike-day47', 'fb-linda-italy', 'fb-biscuit-lost', 'fb-jerry-storm', 'fb-karen-lawn'].includes(p.id),
+  ),
+  fbGroups: FB_POSTS.filter((p) => !!p.group),
+  fbReels: FB_REELS,
+} satisfies Record<string, ContentItem[]>;
+
+export type PoolId = keyof typeof POOLS;
+
+export function getPool(poolId: string): ContentItem[] {
+  return (POOLS as Record<string, ContentItem[]>)[poolId] || [];
+}
+
+export function getItemById(id: string): ContentItem | undefined {
+  for (const pool of Object.values(POOLS)) {
+    const found = (pool as ContentItem[]).find((i) => i.id === id);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export const STORIES = {
+  instagram: IG_STORIES,
+  facebook: FB_STORIES,
+};
+
+export interface Option<T extends string> {
+  id: T;
+  label: string;
+  sub?: string;
+}
+
+export const SKIN_OPTIONS: Array<Option<SkinTone> & { swatch: string }> = [
+  { id: 'fair', label: 'Fair', swatch: 'linear-gradient(135deg,#f3d2c0,#dfb19c)' },
+  { id: 'sand', label: 'Sand', swatch: 'linear-gradient(135deg,#e3b596,#c58f73)' },
+  { id: 'bronze', label: 'Bronze', swatch: 'linear-gradient(135deg,#c58d67,#9a6547)' },
+  { id: 'umber', label: 'Umber', swatch: 'linear-gradient(135deg,#996646,#6f4630)' },
+  { id: 'espresso', label: 'Espresso', swatch: 'linear-gradient(135deg,#6c4431,#472b1f)' },
+];
+
+export const HAND_OPTIONS: Array<Option<HandSide>> = [
+  { id: 'left', label: 'Left hand' },
+  { id: 'right', label: 'Right hand' },
+];
+
+export const FINISH_OPTIONS: Array<Option<PhoneFinish> & { c1: string; c2: string; glow: string }> = [
+  { id: 'graphite', label: 'Graphite', c1: '#4a4f5a', c2: '#17191e', glow: 'rgba(140,160,190,0.22)' },
+  { id: 'copper', label: 'Copper', c1: '#e2a074', c2: '#8d5233', glow: 'rgba(226,160,116,0.35)' },
+  { id: 'sage', label: 'Sage', c1: '#a8c1ad', c2: '#5e7a69', glow: 'rgba(140,180,155,0.35)' },
+  { id: 'cobalt', label: 'Cobalt', c1: '#739bdd', c2: '#31538f', glow: 'rgba(90,140,230,0.38)' },
+  { id: 'ivory', label: 'Ivory', c1: '#f4ecdd', c2: '#b9ad98', glow: 'rgba(240,230,210,0.35)' },
+];
+
+export const WALLPAPER_OPTIONS: Array<Option<WallpaperId>> = [
+  { id: 'midnight', label: 'Midnight', sub: 'Deep blue dusk' },
+  { id: 'ember', label: 'Ember', sub: 'Warm afterglow' },
+  { id: 'aurora', label: 'Aurora', sub: 'Teal & violet' },
+  { id: 'bloom', label: 'Bloom', sub: 'Soft rose haze' },
+  { id: 'mono', label: 'Mono', sub: 'Silver grain' },
+  { id: 'noir', label: 'Noir', sub: 'Black sand' },
+];
+
+export const CLOCK_OPTIONS: Array<Option<ClockStyle>> = [
+  { id: 'ios', label: 'iOS' },
+  { id: 'editorial', label: 'Editorial' },
+  { id: 'minimal', label: 'Minimal' },
+];
+
+export const DEFAULT_CUSTOMIZATION: Customization = {
+  skin: 'sand',
+  hand: 'left',
+  finish: 'graphite',
+  wallpaper: 'midnight',
+  clock: 'ios',
+  displayName: 'Your Phone',
+};
+
+export const FINISH_MAP = Object.fromEntries(FINISH_OPTIONS.map((f) => [f.id, f])) as Record<PhoneFinish, (typeof FINISH_OPTIONS)[number]>;
+export const WALLPAPER_MAP = Object.fromEntries(WALLPAPER_OPTIONS.map((w) => [w.id, w])) as Record<WallpaperId, (typeof WALLPAPER_OPTIONS)[number]>;
+export const SKIN_MAP = Object.fromEntries(SKIN_OPTIONS.map((s) => [s.id, s])) as Record<SkinTone, (typeof SKIN_OPTIONS)[number]>;
+
+export const PHONE_HERO: Record<SkinTone, string> = {
+  fair: 'assets/hero/hero-fair.jpg',
+  sand: 'assets/hero/hero-sand.jpg',
+  bronze: 'assets/hero/hero-bronze.jpg',
+  umber: 'assets/hero/hero-umber.jpg',
+  espresso: 'assets/hero/hero-espresso.jpg',
+};

@@ -1,0 +1,117 @@
+import type { CSSProperties, ReactNode } from 'react';
+import type { ReelItem } from '../../game/types';
+
+export function ReelVideo({
+  item,
+  paused = false,
+  className = '',
+  showChrome = true,
+}: {
+  item: ReelItem;
+  paused?: boolean;
+  className?: string;
+  showChrome?: boolean;
+}) {
+  const duration = item.duration || 13;
+  const overlays = (item.overlays || []).map((o, i) => ({ ...o, order: i, at: o.at ?? 0 }));
+  const hasChip = overlays.some((o) => o.style === 'chip');
+  const hasHeadline = overlays.some((o) => o.style === 'headline');
+  const hasTicker = overlays.some((o) => o.style === 'ticker');
+  const motion = item.motion || 'zoomIn';
+  const filter = item.filter || 'none';
+  const rootStyle = { '--dur': `${duration}s` } as CSSProperties;
+
+  const timedWrap = (o: (typeof overlays)[number], extraClass: string, inner: ReactNode) => {
+    const nextSame = overlays.filter((x) => x.style === o.style && x.at > o.at).sort((a, b) => a.at - b.at)[0];
+    const hideAt = nextSame ? nextSame.at : 999;
+    const outerStyle = { '--hide': `${(hideAt * duration).toFixed(2)}s` } as CSSProperties;
+    const innerStyle = { '--at': `${(o.at * duration).toFixed(2)}s` } as CSSProperties;
+    return (
+      <div className="ov-outer" style={outerStyle} key={`${o.style}-${o.order}`}>
+        <div className={`ov-timed ${extraClass}`} style={innerStyle}>{inner}</div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`reel-shell ${paused ? 'is-paused' : ''} ${className}`} style={rootStyle}>
+      <div className={`reel-media-wrap motion-${motion} filter-${filter}`}>
+        <img className="reel-media-img reel-anim" src={item.media} alt="" draggable={false} />
+        <div className="reel-vignette" />
+        {filter === 'vhs' && <div className="reel-scanlines" />}
+        <div className="reel-grain" />
+      </div>
+      {showChrome && (
+        <div className={`reel-overlays ${hasChip ? 'has-chip' : ''} ${hasHeadline ? 'has-headline' : ''} ${hasTicker ? 'has-ticker' : ''}`}>
+          {overlays.map((o) => {
+            switch (o.style) {
+              case 'chip':
+                return timedWrap(o, 'ov-pos-top ov-top-chip', <div className="ov ov-chip"><span>{o.text}</span></div>);
+              case 'headline': {
+                const len = o.text.length;
+                const sizeCls = len > 82 ? 'ov-headline-xl' : len > 54 ? 'ov-headline-long' : '';
+                return timedWrap(
+                  o, 'ov-pos-top ov-top-headline',
+                  <>{o.kicker && <div className="ov-mini-kicker">{o.kicker}</div>}<div className={`ov ov-headline ${sizeCls}`}>{o.text}</div></>,
+                );
+              }
+              case 'quote':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <div className="ov ov-quote"><div className="ov-quote-text">{o.text}</div>{o.sub && <div className="ov-quote-sub">{o.sub}</div>}</div>,
+                );
+              case 'note':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <div className="ov ov-note"><div className="ov-note-head"><span>Notes</span><span className="ov-note-done">Done</span></div><div className="ov-note-text">{o.text}</div></div>,
+                );
+              case 'message':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <>{o.sub && <div className="ov-msg-sub">{o.sub}</div>}<div className="ov ov-message"><span>{o.text}</span></div></>,
+                );
+              case 'tweet':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <div className="ov ov-tweet">
+                    <div className="ov-tweet-head"><span className="ov-tweet-logo">𝕏</span><span className="ov-tweet-sub">{o.sub || 'Post'}</span></div>
+                    <div className="ov-tweet-text">{o.text}</div>
+                    <div className="ov-tweet-foot">♡ 12.4K &nbsp; ↻ 3,201 &nbsp; 💬 842</div>
+                  </div>,
+                );
+              case 'breaking':
+                return timedWrap(
+                  o, 'ov-pos-breaking',
+                  <div className="ov ov-breaking">
+                    <div className="ov-breaking-bar"><span className="ov-breaking-tag">BREAKING NEWS</span><span className="ov-breaking-live">● LIVE</span></div>
+                    <div className="ov-breaking-text">{o.text}</div>
+                    {o.sub && <div className="ov-breaking-sub">{o.sub}</div>}
+                    <div className="ov-breaking-source">DOOMSCROLL WIRE · 11:47 PM DESK</div>
+                  </div>,
+                );
+              case 'lowerThird':
+                return timedWrap(
+                  o, 'ov-pos-breaking',
+                  <div className="ov ov-lower-third"><div className="ov-lower-label">{o.kicker || 'NOW'}</div><div className="ov-lower-text">{o.text}</div>{o.sub && <div className="ov-breaking-sub">{o.sub}</div>}</div>,
+                );
+              case 'ticker':
+                return (
+                  <div className="ov-ticker-wrap" key={`ticker-${o.order}`}>
+                    <div className="ov-ticker-label">LIVE</div>
+                    <div className="ov-ticker-track">
+                      <span>{o.text}&nbsp;&nbsp;&nbsp;&nbsp;{o.text}&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span aria-hidden>{o.text}&nbsp;&nbsp;&nbsp;&nbsp;{o.text}&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    </div>
+                  </div>
+                );
+              case 'subtitle':
+                return timedWrap(o, 'ov-pos-bottom', <div className="ov ov-subtitle">{o.text}</div>);
+              default:
+                return timedWrap(o, 'ov-pos-center', <div className="ov ov-meme">{o.text}</div>);
+            }
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
