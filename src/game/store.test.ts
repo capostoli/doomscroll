@@ -39,6 +39,9 @@ describe('content integrity (2026 roster + originals)', () => {
         if (!m) continue;
         if (!PUBLIC_FILES.has(m)) missing.push(`${item.id}: media ${m}`);
       }
+      if (item.kind === 'reel' && item.video && !PUBLIC_FILES.has(item.video)) {
+        missing.push(`${item.id}: video ${item.video}`);
+      }
       for (const cm of item.comments) {
         if (!PEOPLE[cm.by]) missing.push(`${item.id}: commenter ${cm.by}`);
       }
@@ -62,6 +65,22 @@ describe('content integrity (2026 roster + originals)', () => {
       if (!p.tags.length) bad.push(`${p.id}: tags`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it('ships local motion videos for flagship 2026 reels, each with a local poster image', () => {
+    const videoIds = ['tt-dani-sign', 'tt-dani-40min', 'tt-tradwife-bread', 'tt-kenji-burger', 'igr-camille-gstaad', 'igr-zoe-vanlife'];
+    const allReels = [...ALL_TT_REELS, ...ALL_IG_REELS, ...ALL_FB_REELS] as ReelItem[];
+    const withVideo = allReels.filter((r) => !!r.video);
+    expect(withVideo.length).toBeGreaterThanOrEqual(videoIds.length);
+    for (const id of videoIds) {
+      const reel = allReels.find((r) => r.id === id);
+      expect(reel, id).toBeTruthy();
+      expect(reel!.video, id).toMatch(/^assets\/video\/[\w-]+\.mp4$/);
+      expect(PUBLIC_FILES.has(reel!.video!), `${id}: ${reel!.video}`).toBe(true);
+      // the poster/thumbnail stays a real local image
+      expect(reel!.media, id).toMatch(/^assets\/media\/.+\.(jpg|png|webp)$/);
+      expect(PUBLIC_FILES.has(reel!.media), `${id}: poster ${reel!.media}`).toBe(true);
+    }
   });
 
   it('creates rich creator profiles for the new roster', () => {

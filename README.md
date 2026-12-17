@@ -77,7 +77,8 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
 ### 139 hand-written content items, zero lorem ipsum
 
 - **47 TikTok reels**, **24 Instagram Reels**, **28 Instagram posts**, **28 Facebook posts**, **12 Facebook Reels**, **11 stories** and **3 message threads** — every item has its own copy, overlays, tags, mood profile, curated comments and a place in the adaptive feed.
-- Each reel has its own layered "video": stock photography with cinematic motion (zoom, pan, handheld), colour grade, grain, timed overlays that enter and exit on cue — chip, headline, Notes card, message bubbles, tweet card, quote, breaking-news lower third, live ticker, subtitle, **interactive-style Poll card** (with vote bars) and **big-number Stat card** — plus catch-all meme cards.
+- Each reel has its own layered "video": photography with cinematic motion (zoom, pan, handheld), colour grade, grain, timed overlays that enter and exit on cue — chip, headline, Notes card, message bubbles, tweet card, quote, breaking-news lower third, live ticker, subtitle, **interactive-style Poll card** (with vote bars) and **big-number Stat card** — plus catch-all meme cards.
+- **Six flagship 2026 reels are real motion videos.** `tt-dani-sign`, `tt-dani-40min`, `tt-tradwife-bread`, `tt-kenji-burger`, `igr-camille-gstaad` and `igr-zoe-vanlife` play local, looping 720×1280 5-second clips (AI-generated with Muse Video 2 from their editorial stills) inside the same graded `.reel-media-wrap` that powers still reels, complete with poster/thumbnail stills, overlays and play/pause sync (tap-to-pause pauses the actual `<video>`; off-centre deck slots stay paused). Everything is a local file — no streaming, no runtime requests.
 - Every item has a curated comment section, plus realistic generic comments woven in by topic. Comments can be liked and replied to; the on-screen keyboard works in comments, search, DMs and Messenger quick replies.
 - The 2026 additions keep the same satirical specificity as the originals: a **cortisol coach** selling a $197 reset, a **tiny-mic doctor** warning about seed oils and “94% of kitchens,” a **tradwife homesteader** waking at 5 AM for sourdough, a **finance hype bro** whose AI stock is “about to 10x,” a **dating coach** with a 47-point test, a **momfluencer** doing a 4 AM fridge restock, a **5-to-9 “that girl”** routine, an **AI automation grifter** with seven agents, an **anti-doomscroll creator** posting “put your phone down” videos at 2 AM (the feed serves them anyway), a **drama commentator** explaining the influencer apology pipeline, a **looksmaxxing coach**, and **midnight comfort cooking** for people eating at 1 AM.
 - On Instagram: **quiet luxury in Gstaad**, a **glucose-monitor biohacker** in Bali, a **van-life couple** who quit their jobs, a **nightlife DJ’s** 4 AM dumplings, a **corporate “what I spend in a week”** breakdown, a **$12M seed round to fix meetings**, and **carousel commentary** on the apology pipeline.
@@ -87,6 +88,18 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
 <img src="docs/screenshots/02-tiktok.jpg" alt="TikTok-style For You feed: landlord rent increase POV reel with timed message overlay" width="100%" />
 
 ![Instagram Explore: trending searches, filters, recent searches and a real-content grid where every tile opens the exact reel or post](docs/screenshots/08-explore.jpg)
+
+### Bespoke AI editorial media for the 2026 roster
+
+The 2026 additions no longer borrow the original stock library. This build adds:
+
+- **58 AI-generated editorial stills** — one bespoke image for every 2026 item: all 23 TikTok reels, 10 Instagram reels, 12 Instagram posts, 9 Facebook posts and 4 Facebook Reels, including new photos for the formerly text-only neighborhood posts (`fb-deb-helicopters`, `fb-dave-water`). Reels have 720×1280 portrait heroes; posts have 900×1125 heroes (used as the first slide of carousels alongside curated stock alternates). All were generated with **Nano Banana 3** from hand-written prompts written for each fictional creator and story beat (cortisol nightstand, sourdough at dawn, multi-monitor trading desk, clear-bin fridge restock, alpine terrace at blue hour, Paris café sunrise, midnight smash burger, HOA gnome, smoking brisket, and so on), reviewed, and compressed into local JPEGs under `public/assets/media/ai_*.jpg`.
+- **19 fictional creator portraits** — each new 2026 creator now has a bespoke AI-generated profile portrait (`public/assets/avatars/ai_<key>.jpg`) wired through `avatarUrl`, so their profile pages, reels, comments and feed cards share a coherent, clearly fictional identity instead of a stock face. They are composites of fictional personas — no real influencers or celebrities are depicted.
+- **6 real looping motion reels** — generated with **Muse Video 2** from their matching stills and saved as local muted MP4s in `public/assets/video/ai_*.mp4`. The still image remains the poster/thumbnail everywhere (Explore tiles, creator grids, Following tiles, search results, algorithm sheets).
+
+Total local asset weight: 58 editorial stills (~9.3 MB), 19 portraits (~0.8 MB), 6 motion reels (~40 MB) — all checked into the repo, no external media hosts involved.
+
+![A flagship 2026 motion reel (@digitaldetox.dani): local looping video with timed overlays and AI-generated creator avatar](docs/screenshots/13-motion-reel.jpg)
 
 ### 19 new creator profiles, built like the real thing
 
@@ -239,7 +252,7 @@ npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # type-check + production build to dist/
 npm run preview    # serve the production build
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest unit/content-integrity checks (11 tests)
+npm test           # Vitest unit/content-integrity checks (12 tests)
 npm run playtest   # automated browser playthrough (85 checks) — with the dev server running
 ```
 
@@ -276,8 +289,9 @@ The playtest fails on any console error or uncaught page error. `npm test` separ
 public/
   assets/
     hero/       5 calibrated hero photographs (one per skin tone)
-    media/      51 stock photos used for posts, reels, stories, mini apps
-    avatars/    creator + commenter portraits (originals + 2026 roster)
+    media/      51 original stock photos + 58 AI editorial stills (ai_*.jpg) for the 2026 roster
+    video/      6 AI motion-reel clips (ai_*.mp4, 720×1280, 5s loops) for flagship 2026 reels
+    avatars/    creator + commenter portraits (original library + 19 AI 2026 portraits ai_*.jpg)
   favicon.svg
 scripts/
   playtest.mjs      automated 85-check Chrome playthrough (screenshots, console-error gate)
@@ -324,7 +338,9 @@ Overlay styles: `chip`, `headline`, `quote`, `note`, `message`, `tweet`, `breaki
 
 A `PostItem` is used for Instagram/Facebook feeds and supports photo, carousel, reel preview, link preview, marketplace, sponsored and text-only styles. Pools, skins/finishes/wallpapers and story lists are registered in `content/config.ts`.
 
-**Adding a creator with a full profile:** add an entry to `PEOPLE` in `people.ts` with `name`, `handle`, `avatar` (file under `public/assets/avatars/`), `verified`, `followers`, `following`, `category`, `location`, `link`, `linkLabel`, `bio`, `archetype`, and `platforms`; give at least one item the matching `creator`/`author` key. Search, creator pages, similar-account lists, the “feed’s file,” TikTok Following, and the build-time integrity tests all pick the person up automatically. Avatars are lazy-loaded from `assets/avatars/`; `npm test` fails if any referenced media/avatar file is missing, if IDs collide, or if a commenter key isn’t in `PEOPLE`.
+**Adding a creator with a full profile:** add an entry to `PEOPLE` in `people.ts` with `name`, `handle`, `avatar` (fallback file under `public/assets/avatars/`), optional `avatarUrl` (exact local avatar path, e.g. `assets/avatars/ai_<key>.jpg`), `verified`, `followers`, `following`, `category`, `location`, `link`, `linkLabel`, `bio`, `archetype`, and `platforms`; give at least one item the matching `creator`/`author` key. Search, creator pages, similar-account lists, the “feed’s file,” TikTok Following, and the build-time integrity tests all pick the person up automatically. Avatars are loaded locally from `assets/avatars/`; `npm test` fails if any referenced media/video file is missing, if IDs collide, or if a commenter key isn’t in `PEOPLE`. It also asserts that the flagship video reels each have a valid local `video` path under `assets/video/` and a local poster `media` image.
+
+**Video reels:** set an optional `video: 'assets/video/<name>.mp4'` on a `ReelItem` to use a looping motion background; keep `media` as the matching poster/thumbnail image. `ReelVideo.tsx` renders a muted, looping, playsInline `<video>` and syncs play/pause with the deck state. `nano-banana-3` / `muse-video-2.0` generation is not part of the runtime — the assets are already local.
 
 Story beats (notifications and incoming chat messages) are in `content/story.ts`. Reality Check timings and sourced copy are in `content/danger.ts → REALITY_MILESTONES`; the five research tabs and the Danger content live in `components/ui/Modals.tsx` and `content/research.ts`. The chapter boundaries in `src/game/helpers.ts → getPhase()` match the help modal.
 
@@ -335,7 +351,7 @@ Story beats (notifications and incoming chat messages) are in `content/story.ts`
 - **What's intentionally faithful:** aspect ratios, bottom navigation structure, button placement, iconography, header treatments, interaction patterns (double-tap like, reaction picker, story progress bars, comment sheets expanding with the keyboard, link previews, marketplace grids, notification banners), system-level chrome (status bar, notch, Dynamic Island-style cut-out, home indicator, lock screen widgets, app badges) and the emotional texture of each feed's content.
 - **What's intentionally satirical / fictional:** every account, post, comment, headline, message, ad, statistic within a post, and product — including all 19 new creators, their bios, courses, follower counts, archetypes, and the “feed’s file” notes on their profiles. No real news events, people, influencers, or brands are depicted. The “Daily Brief Wire” AI-slop posts and the “47% screen time” alert use fictional or clearly framed comedic numbers; research figures cited in the research modal, Reality Checks, stat cards and ending recap come from the sources listed above. The 2026 roster’s personas (cortisol coach, tiny-mic doctor, tradwife homesteader, finance hype bro, dating coach, momfluencer restock, “that girl” 5-to-9, AI automation grifter, anti-doomscroll creator, drama recapper, looksmaxxing coach, quiet-luxury travel, glucose biohacker, van-life couple, DJ, founder, corporate UGC, midnight comfort cooking, gym 75-Hard) are satirical composites inspired by the broader 2026 creator-culture reporting cited in the sources — not portraits of real people.
 - **Trademarks & affiliation:** DOOMSCROLL is a work of commentary and parody. It is **not affiliated with, endorsed by, or sponsored by** TikTok, ByteDance, Instagram, Facebook, or Meta. Names and recognizable interface conventions are referenced to depict and critique the real-world experience; all trademarks belong to their respective owners.
-- **Images:** hero photograph is Pexels photo #6278759 ("Person Holding Black iPhone" by Artem Podrez). Additional stock photographs are from Pexels and Unsplash (the 2026 items reuse the same curated local photo library with new motion, grades, timing and overlays). Creator/commenter avatars are from randomuser.me (new 2026 portraits fetched for this build and stored locally). All are used under their respective free licenses for this demo; see credits below.
+- **Images & media:** hero photograph is Pexels photo #6278759 ("Person Holding Black iPhone" by Artem Podrez). Additional original stock photographs are from Pexels and Unsplash. The 58 bespoke 2026 editorial stills, the 19 fictional 2026 creator portraits, and the 6 looping motion reels were generated for this game with **Nano Banana 3** (images) and **Muse Video 2** (videos) via the OpenCode API from hand-written prompts, then stored locally under `public/assets/` — they are fictional illustrations of fictional personas, not photographs of real people, events, products or brands. Remaining creator/commenter avatars are from randomuser.me and LEGO-style placeholder faces. No runtime network requests are made.
 - **Audio:** fully procedural via Web Audio API — no samples, music, or third-party audio files.
 - **Performance:** one scaled 1600×900 stage, CSS transforms/animations for motion, lazy image decoding in long feeds. The app is a single static bundle; the JS is ~780 KB minified (~231 KB gzip) and all media is local.
 
@@ -347,7 +363,8 @@ Story beats (notifications and incoming chat messages) are in `content/story.ts`
 - **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 85 assertions + screenshots) and `src/game/store.test.ts` (Vitest content-integrity and logic tests).
 - **Hero photograph:** [Pexels #6278759 — "Person Holding Black iPhone"](https://www.pexels.com/photo/person-holding-black-iphone-6278759/) by Artem Podrez, used under the Pexels license. Five hand-skin-tone variants were derived from this photo for customization.
 - **Stock photography:** [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license) images used under their respective free licenses. A full mapping of which stock photo belongs to which post is in `src/game/content/` and `src/components/os/MiniApps.tsx`.
-- **Avatars:** [randomuser.me](https://randomuser.me/) portraits and generated LEGO-style placeholder faces.
+- **AI-generated editorial imagery & motion reels:** 58 stills (`public/assets/media/ai_*.jpg`), 19 fictional creator portraits (`public/assets/avatars/ai_*.jpg`), and 6 looping 5-second clips (`public/assets/video/ai_*.mp4`, played muted) generated for this project with Google **Nano Banana 3** and **Muse Video 2** via the OpenCode API. All depict fictional people, scenes and personas; no real individuals, brands, logos or readable text are depicted.
+- **Avatars:** [randomuser.me](https://randomuser.me/) portraits and generated LEGO-style placeholder faces (the 19 new 2026 creators use the AI-generated fictional portraits above).
 - **Fonts:** [Inter](https://fonts.google.com/specimen/Inter) and [Grand Hotel](https://fonts.google.com/specimen/Grand+Hotel), both SIL Open Font License, bundled via Fontsource.
 - **Icons:** [Lucide](https://lucide.dev/) (ISC license) plus original SVG marks drawn for this project.
 - **Research sources:** linked in the table above and in `src/game/content/research.ts`.

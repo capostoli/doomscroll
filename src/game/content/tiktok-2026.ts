@@ -14,7 +14,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['cortisol', 'cortisolface', 'nervoussystem'],
     sound: 'original sound - cortisol.claire · soft piano + affirmations',
     likes: 842000, commentsCount: 6420, saves: 128400, shares: 31200,
-    media: M('skin'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    media: M('ai_tt-cortisol-signs'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'CORTISOL CHECK · SAVE THIS', position: 'top' },
       { style: 'headline', text: '5 signs your cortisol is high', position: 'top', at: 0.04 },
@@ -35,7 +35,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['cortisolface', 'glowup', 'wellness'],
     sound: 'original sound - cortisol.claire · “glow up frequency”',
     likes: 311000, commentsCount: 2810, saves: 44300, shares: 8900,
-    media: M('latte'), motion: 'panRight', duration: 13, filter: 'warm',
+    media: M('ai_tt-cortisol-face'), motion: 'panRight', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: '30-DAY CORTISOL RESET · DAY 30', position: 'top' },
       { style: 'headline', text: 'I fixed my “cortisol face” in 30 days', position: 'top', at: 0.04 },
@@ -58,7 +58,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['guthealth', 'seedoils', 'doctor'],
     sound: 'original sound - dr.marcus.well · serious podcast clip',
     likes: 1280000, commentsCount: 21400, saves: 142000, shares: 68400,
-    media: M('salad'), motion: 'zoomIn', duration: 14, filter: 'cool',
+    media: M('ai_tt-gut-foods'), motion: 'zoomIn', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'DR. MARCUS · GUT HEALTH', position: 'top' },
       { style: 'headline', text: '3 “healthy” foods quietly destroying your gut', position: 'top', at: 0.04 },
@@ -79,7 +79,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['seedoil', 'fooddye', 'wellness'],
     sound: 'original sound - dr.marcus.well · whiteboard marker squeak',
     likes: 946000, commentsCount: 30200, saves: 51100, shares: 44200,
-    media: M('groceries'), motion: 'zoomOut', duration: 13, filter: 'cool',
+    media: M('ai_tt-marcus-ingredient'), motion: 'zoomOut', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'WHAT YOUR DOCTOR WON’T SAY', position: 'top' },
       { style: 'headline', text: 'The ingredient in 94% of American kitchens', position: 'top', at: 0.04 },
@@ -102,7 +102,8 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['tradwife', 'homestead', 'sourdough'],
     sound: 'original sound - hearthandhannah · acoustic guitar + kitchen sounds',
     likes: 2100000, commentsCount: 31200, saves: 86400, shares: 52300,
-    media: M('cooking'), motion: 'panRight', duration: 14, filter: 'warm',
+    media: M('ai_tt-tradwife-bread'), motion: 'panRight', duration: 14, filter: 'warm',
+    video: 'assets/video/ai_tt-tradwife-bread.mp4',
     overlays: [
       { style: 'chip', text: '5AM · HOMESTEAD DIARIES', position: 'top' },
       { style: 'headline', text: '5AM sourdough while the house sleeps', position: 'top', at: 0.04 },
@@ -123,7 +124,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['homestead', 'slowliving', 'family'],
     sound: 'original sound - hearthandhannah · banjo + chickens',
     likes: 684000, commentsCount: 9400, saves: 22100, shares: 15800,
-    media: M('house'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    media: M('ai_tt-homestead-day'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'A DAY ON OUR HOMESTEAD', position: 'top' },
       { style: 'headline', text: 'We left the city. Here’s a day on our 3 acres.', position: 'top', at: 0.04 },
@@ -146,7 +147,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['stocks', 'ai', 'money', 'investing'],
     sound: 'original sound - mitch.money.moves · “wall street” bass drop',
     likes: 498000, commentsCount: 11400, saves: 18600, shares: 19200,
-    media: M('macbook'), motion: 'handheld', duration: 13, filter: 'vivid',
+    media: M('ai_tt-mitch-10x'), motion: 'handheld', duration: 13, filter: 'vivid',
     overlays: [
       { style: 'chip', text: 'NOT FINANCIAL ADVICE (FINANCIAL ADVICE)', position: 'top' },
       { style: 'headline', text: 'This AI stock is about to 10x', position: 'top', at: 0.04 },
@@ -167,7 +168,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['stockmarket', 'recession', 'money'],
     sound: 'original sound - mitch.money.moves · emergency phone alerts',
     likes: 762000, commentsCount: 18900, saves: 21400, shares: 38100,
-    media: M('city_dusk'), motion: 'zoomIn', duration: 14, filter: 'noir',
+    media: M('ai_tt-mitch-crash'), motion: 'zoomIn', duration: 14, filter: 'noir',
     overlays: [
       { style: 'chip', text: 'LIVE · MARKET OPEN', position: 'top' },
       { style: 'breaking', text: 'MARKET CRASH: $3 trillion wiped out in a single session', sub: '“The bottom is not in.” — Mitch Kowalski, 24', position: 'lower', at: 0.06 },
@@ -189,7 +190,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['dating', 'texting', 'relationship', 'feminineenergy'],
     sound: 'original sound - the.breakup.bestie · wine glass clink',
     likes: 934000, commentsCount: 14200, saves: 48200, shares: 44300,
-    media: M('cafe'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    media: M('ai_tt-yasmin-texted-first'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'THE BREAKUP BESTIE · 1:22 AM', position: 'top' },
       { style: 'headline', text: 'He didn’t text back because you texted first', position: 'top', at: 0.04 },
@@ -210,7 +211,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['datingcoach', 'relationships', 'dating'],
     sound: 'original sound - the.breakup.bestie · wine glass clink (slowed)',
     likes: 611000, commentsCount: 9800, saves: 112000, shares: 29800,
-    media: M('journal'), motion: 'panLeft', duration: 14, filter: 'warm',
+    media: M('ai_tt-yasmin-test'), motion: 'panLeft', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'SAVE THIS BEFORE YOUR NEXT DATE', position: 'top' },
       { style: 'headline', text: 'The 47-point test: does he actually like you?', position: 'top', at: 0.04 },
@@ -233,7 +234,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['restock', 'satisfying', 'momsoftiktok', 'cleaning'],
     sound: 'original sound - cleaningwithcass · ASMR fridge + fridge hum',
     likes: 1420000, commentsCount: 12200, saves: 96000, shares: 41200,
-    media: M('groceries'), motion: 'panUp', duration: 13, filter: 'warm',
+    media: M('ai_tt-cass-restock'), motion: 'panUp', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'RESTOCK · FAMILY OF 6', position: 'top' },
       { style: 'headline', text: '4AM fridge restock for my family of 6', position: 'top', at: 0.04 },
@@ -254,7 +255,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['sundayreset', 'momlife', 'cleaningmotivation'],
     sound: 'original sound - cleaningwithcass · ASMR vacuum + lo-fi',
     likes: 587000, commentsCount: 6900, saves: 33100, shares: 14200,
-    media: M('livingroom'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    media: M('ai_tt-cass-reset'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'SUNDAY RESET · MOM OF 4', position: 'top' },
       { style: 'headline', text: 'Sunday reset as a mom of four', position: 'top', at: 0.04 },
@@ -277,7 +278,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['5to9', 'softlife', 'thatgirl', 'morningroutine'],
     sound: 'original sound - softlife.soph · “romanticize” piano + steamed milk',
     likes: 712000, commentsCount: 8100, saves: 104000, shares: 22400,
-    media: M('latte'), motion: 'panRight', duration: 13, filter: 'warm',
+    media: M('ai_tt-sophie-59'), motion: 'panRight', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: '5–9 BEFORE MY 9–5', position: 'top' },
       { style: 'headline', text: 'My 5–9 before my 9–5', position: 'top', at: 0.04 },
@@ -298,7 +299,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['luckygirlsyndrome', 'manifestation', 'softlife'],
     sound: 'original sound - softlife.soph · “good things” bells',
     likes: 388000, commentsCount: 4400, saves: 28900, shares: 13100,
-    media: M('journal'), motion: 'zoomOut', duration: 13, filter: 'warm',
+    media: M('ai_tt-sophie-lucky'), motion: 'zoomOut', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'LUCKY GIRL SYNDROME · DAY 12', position: 'top' },
       { style: 'headline', text: 'Lucky girl syndrome is real and I’m proof', position: 'top', at: 0.04 },
@@ -321,7 +322,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['ai', 'automation', 'solopreneur'],
     sound: 'original sound - ai.with.owen · synth + typing',
     likes: 431000, commentsCount: 8800, saves: 62400, shares: 18100,
-    media: M('code'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    media: M('ai_tt-owen-agents'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'AI AUTOMATION · $28K/MO', position: 'top' },
       { style: 'headline', text: 'I replaced my entire team with 7 AI agents', position: 'top', at: 0.04 },
@@ -342,7 +343,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['ai', 'jobs', 'career', 'futureofwork'],
     sound: 'original sound - ai.with.owen · alarm + dial-up',
     likes: 693000, commentsCount: 16400, saves: 41200, shares: 33100,
-    media: M('office'), motion: 'handheld', duration: 14, filter: 'cool',
+    media: M('ai_tt-owen-jobs'), motion: 'handheld', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: '6-MONTH WARNING', position: 'top' },
       { style: 'headline', text: 'AI is coming for your job in 6 months', position: 'top', at: 0.04 },
@@ -365,7 +366,8 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['digitaldetox', 'sleep', 'putyourphonedown', 'mentalhealth'],
     sound: 'original sound - digitaldetox.dani · soft chime + page turn',
     likes: 1120000, commentsCount: 8900, saves: 54000, shares: 92100,
-    media: M('bedroom'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    media: M('ai_tt-dani-sign'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    video: 'assets/video/ai_tt-dani-sign.mp4',
     overlays: [
       { style: 'chip', text: 'DIGITAL DETOX · POSTED AT 2:04 AM', position: 'top' },
       { style: 'headline', text: 'This is your sign to put your phone down and sleep', position: 'top', at: 0.04 },
@@ -386,7 +388,8 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['doomscrolling', 'digitaldetox', 'braindump'],
     sound: 'original sound - digitaldetox.dani · soft chime + page turn',
     likes: 528000, commentsCount: 4700, saves: 61200, shares: 44300,
-    media: M('rain'), motion: 'zoomOut', duration: 14, filter: 'cool',
+    media: M('ai_tt-dani-40min'), motion: 'zoomOut', duration: 14, filter: 'cool',
+    video: 'assets/video/ai_tt-dani-40min.mp4',
     overlays: [
       { style: 'chip', text: 'THIS IS YOUR SIGN', position: 'top' },
       { style: 'headline', text: 'You’ve been scrolling for 40 minutes', position: 'top', at: 0.04 },
@@ -409,7 +412,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['influencergossip', 'apology', 'commentary'],
     sound: 'original sound - sienna.spills · dramatic piano + sip',
     likes: 1560000, commentsCount: 24800, saves: 71200, shares: 68400,
-    media: M('fashion'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    media: M('ai_tt-sienna-apology'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'THE INTERNET’S GROUP CHAT', position: 'top' },
       { style: 'headline', text: 'The 2026 influencer apology pipeline', position: 'top', at: 0.04 },
@@ -432,7 +435,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['looksmaxxing', 'jawline', 'selfimprovement'],
     sound: 'original sound - roman.lifts · hard bass + clanking plates',
     likes: 842000, commentsCount: 16800, saves: 52400, shares: 21300,
-    media: M('gym'), motion: 'zoomIn', duration: 13, filter: 'noir',
+    media: M('ai_tt-roman-jawline'), motion: 'zoomIn', duration: 13, filter: 'noir',
     overlays: [
       { style: 'chip', text: 'LOOKSMAXXING · DAY 1', position: 'top' },
       { style: 'headline', text: 'Your jawline is recessed because you mouth-breathe at night', position: 'top', at: 0.04 },
@@ -453,7 +456,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['fitness', 'gymtok', 'looksmaxxing'],
     sound: 'original sound - roman.lifts · hard bass + clanking plates',
     likes: 394000, commentsCount: 9800, saves: 19800, shares: 9700,
-    media: M('workout'), motion: 'panLeft', duration: 12, filter: 'cool',
+    media: M('ai_tt-roman-cardio'), motion: 'panLeft', duration: 12, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'STOP DOING CARDIO', position: 'top' },
       { style: 'headline', text: 'Stop doing cardio. Do this instead.', position: 'top', at: 0.04 },
@@ -476,7 +479,7 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['midnightfood', 'asmr', 'comfortfood', 'pancakes'],
     sound: 'original sound - slurp.with.kenji · rainy kitchen + slow jazz',
     likes: 742000, commentsCount: 3900, saves: 128000, shares: 28400,
-    media: M('pancakes'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_tt-kenji-pancakes'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'MIDNIGHT PANCAKES · NO TALKING', position: 'top' },
       { style: 'headline', text: 'Midnight pancakes for one (under 10 minutes)', position: 'top', at: 0.05 },
@@ -497,7 +500,8 @@ export const TIKTOK_REELS_2026: ReelItem[] = [
     hashtags: ['midnightfood', 'asmr', 'comfortfood', 'burger'],
     sound: 'original sound - slurp.with.kenji · sizzle + lo-fi',
     likes: 486000, commentsCount: 2700, saves: 64200, shares: 15900,
-    media: M('burger'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_tt-kenji-burger'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    video: 'assets/video/ai_tt-kenji-burger.mp4',
     overlays: [
       { style: 'chip', text: '1AM SMASH BURGER', position: 'top' },
       { style: 'headline', text: 'The 1am burger that fixes everything', position: 'top', at: 0.05 },

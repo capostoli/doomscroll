@@ -168,6 +168,8 @@ export interface ReelItem {
   saves: number;
   shares: number;
   media: string;
+  /** Optional local looping video background (e.g. `assets/video/foo.mp4`); `media` remains the poster + thumbnail. */
+  video?: string;
   motion?: Motion;
   duration?: number;
   overlays?: ReelOverlay[];

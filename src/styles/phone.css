@@ -180,12 +180,14 @@
 .reel-shell { position: absolute; inset: 0; overflow: hidden; background: #000; color: #fff; }
 .reel-media-wrap { position: absolute; left: -3%; top: -3%; width: 106%; height: 106%; will-change: transform; }
 .reel-media-img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
-.filter-none .reel-media-img { filter: saturate(1.03) contrast(1.02); }
-.filter-warm .reel-media-img { filter: sepia(.2) saturate(1.22) contrast(1.04) brightness(.97); }
-.filter-cool .reel-media-img { filter: hue-rotate(-9deg) saturate(1.06) contrast(1.06) brightness(.9); }
-.filter-noir .reel-media-img { filter: grayscale(.68) contrast(1.18) brightness(.8); }
-.filter-vivid .reel-media-img { filter: saturate(1.38) contrast(1.09) brightness(1.01); }
-.filter-vhs .reel-media-img { filter: sepia(.16) saturate(1.28) contrast(1.07) brightness(.96); }
+/* Real motion reels: local looping <video> layered in the same graded media wrap. */
+.reel-media-video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; background: #000; }
+.filter-none .reel-media-img, .filter-none .reel-media-video { filter: saturate(1.03) contrast(1.02); }
+.filter-warm .reel-media-img, .filter-warm .reel-media-video { filter: sepia(.2) saturate(1.22) contrast(1.04) brightness(.97); }
+.filter-cool .reel-media-img, .filter-cool .reel-media-video { filter: hue-rotate(-9deg) saturate(1.06) contrast(1.06) brightness(.9); }
+.filter-noir .reel-media-img, .filter-noir .reel-media-video { filter: grayscale(.68) contrast(1.18) brightness(.8); }
+.filter-vivid .reel-media-img, .filter-vivid .reel-media-video { filter: saturate(1.38) contrast(1.09) brightness(1.01); }
+.filter-vhs .reel-media-img, .filter-vhs .reel-media-video { filter: sepia(.16) saturate(1.28) contrast(1.07) brightness(.96); }
 .motion-zoomIn { animation: mZoomIn var(--dur, 13s) ease-in-out infinite alternate; }
 .motion-zoomOut { animation: mZoomOut var(--dur, 13s) ease-in-out infinite alternate; }
 .motion-panLeft { animation: mPanLeft var(--dur, 13s) ease-in-out infinite alternate; }

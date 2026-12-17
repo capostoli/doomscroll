@@ -5,7 +5,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-hoa-gnome', app: 'facebook', author: 'hoa', group: 'Cedar Grove Neighbors', timeLabel: '35m',
     caption: 'REMINDER: Per Section 4.2(b) of the Cedar Grove HOA bylaws, lawn ornaments exceeding 18 inches are prohibited. This includes “whimsical” garden gnomes. The resident on Maple Ave has 24 hours to remove the gnome. Yes, we know it was a gift from your grandchildren. Rules are rules.',
-    media: [M('house')], mediaType: 'photo',
+    media: [M('ai_fb-hoa-gnome')], mediaType: 'photo',
     likes: 420, commentsCount: 318, shares: 64,
     tags: ['community', 'ragebait', 'outrage'], valence: { dread: 4, spark: 10, numb: 1 },
     comments: [
@@ -19,7 +19,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-deb-helicopters', app: 'facebook', author: 'deb', group: 'Oak Street Neighborhood Watch', timeLabel: '12m',
     caption: 'Is anyone else hearing helicopters over Oak St right now?? Lights went out on our block 10 minutes ago and my neighbor says she saw a utility truck. Does anyone know what’s going on?? Stay safe everyone 🙏',
-    mediaType: 'text',
+    media: [M('ai_fb-deb-helicopters')], mediaType: 'photo',
     likes: 218, commentsCount: 164, shares: 88,
     tags: ['community', 'anxiety', 'dread'], valence: { dread: 9, spark: 8, numb: 1 },
     comments: [
@@ -34,7 +34,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-dave-water', app: 'facebook', author: 'dave', group: 'Cedar Grove Neighbors', timeLabel: '54m',
     caption: 'So nobody is going to talk about the fact that the water tastes different since Tuesday? I’m not saying it’s anything. I’m just asking why the city posted a “routine maintenance” notice at 11 PM. Does anyone have a filter recommendation? Asking for my family.',
-    mediaType: 'text',
+    media: [M('ai_fb-dave-water')], mediaType: 'photo',
     likes: 640, commentsCount: 402, shares: 129,
     tags: ['conspiracy', 'anxiety', 'community'], valence: { dread: 10, spark: 9, numb: 1 },
     comments: [
@@ -49,8 +49,8 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-rick-water', app: 'facebook', author: 'rick', timeLabel: '28m',
     caption: 'Boil-water advisory issued for four Cedar Grove ZIP codes after a pressure drop at the treatment plant. Officials say it is precautionary and expect it to be lifted by Saturday morning. Full list of affected streets in the link.',
-    media: [M('city_night')], mediaType: 'link',
-    link: { domain: 'CEDAR GROVE TIMES', source: 'Cedar Grove Local News', headline: 'Boil-water advisory issued for four Cedar Grove neighborhoods', dek: 'Residents in four ZIP codes are being told to boil water before drinking after a pressure drop at the treatment plant. Crews are flushing lines overnight.', image: M('city_night') },
+    media: [M('ai_fb-rick-water')], mediaType: 'link',
+    link: { domain: 'CEDAR GROVE TIMES', source: 'Cedar Grove Local News', headline: 'Boil-water advisory issued for four Cedar Grove neighborhoods', dek: 'Residents in four ZIP codes are being told to boil water before drinking after a pressure drop at the treatment plant. Crews are flushing lines overnight.', image: M('ai_fb-rick-water') },
     likes: 980, commentsCount: 640, shares: 512,
     tags: ['news', 'dread', 'world', 'anxiety'], valence: { dread: 12, spark: 8, numb: 1, focus: -1 },
     comments: [
@@ -64,7 +64,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-crystal-oils', app: 'facebook', author: 'crystal', timeLabel: '1h',
     caption: 'Join my team!! 🌿 I’m looking for 5 women who want to ditch the toxins and build a business from their phone. Only 2 spots left this month!! Starter kit is 50% off tonight with code SLEEPWELL. My family hasn’t used medicine in 3 years — ask me anything!! 💛 #oils #blessed',
-    media: [M('journal')], mediaType: 'photo',
+    media: [M('ai_fb-crystal-oils')], mediaType: 'photo',
     likes: 86, commentsCount: 142, shares: 22,
     tags: ['ragebait', 'health', 'finance', 'anxiety'], valence: { dread: 5, spark: 8, numb: 1 },
     comments: [
@@ -78,7 +78,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-pastor-jim', app: 'facebook', author: 'pastorjim', timeLabel: '2h',
     caption: 'Friends, a word for tonight: you cannot pour from an empty cup. If you are awake at this hour scrolling, put the phone down, say a prayer, and get some rest. Whatever you are carrying will still be here in the morning — and so will we. Sunday service 9 & 11. All are welcome. ❤️',
-    media: [M('fog_forest')], mediaType: 'photo',
+    media: [M('ai_fb-pastor-jim')], mediaType: 'photo',
     likes: 1840, commentsCount: 312, shares: 420,
     tags: ['community', 'comfort', 'family'], valence: { spark: 12, dread: 2, numb: -1 },
     comments: [
@@ -92,7 +92,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-bob-jerky', app: 'facebook', author: 'bob', group: 'Recipes That Never Fail', timeLabel: '3h',
     caption: 'Smoked 14 lbs of jerky for the game this weekend. The secret is brown sugar, soy sauce, and not letting anyone talk to you for 9 hours. Recipe in the comments. Yes, I’m sharing it. No, my wife said I have to.',
-    media: [M('cooking')], mediaType: 'photo',
+    media: [M('ai_fb-bob-jerky')], mediaType: 'photo',
     likes: 312, commentsCount: 84, shares: 41,
     tags: ['food', 'community', 'comfort'], valence: { spark: 11, envy: 2, numb: 1 },
     comments: [
@@ -105,7 +105,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-linda-lake-memory', app: 'facebook', author: 'linda', timeLabel: 'On this day', memory: 'On this day · 6 years ago',
     caption: 'Throwback to when the grandkids were little and we used to spend all summer on that lake!! Where does the time go? 🥹 Now they’re grown and I’m up at 1am looking at pictures by myself. Make the memories while they’re little, everyone.',
-    media: [M('lake'), M('golden')], mediaType: 'photo',
+    media: [M('ai_fb-linda-lake-memory'), M('lake')], mediaType: 'photo',
     likes: 512, commentsCount: 94, shares: 18,
     tags: ['nostalgia', 'family', 'relatable'], valence: { envy: 3, dread: 5, spark: 10, numb: 0 },
     comments: [
@@ -117,7 +117,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-tammy-parasite', app: 'facebook', author: 'tammy', timeLabel: '4h', suggested: true,
     caption: 'BREAKING!! A doctor from a town next to my cousin’s says this ONE vegetable from your fridge kills parasites while you sleep!! 😱🥬 Doctors are furious!! Share before Facebook deletes it!! (I checked, it’s true, my sister is a nurse.)',
-    media: [M('salad')], mediaType: 'photo',
+    media: [M('ai_fb-tammy-parasite')], mediaType: 'photo',
     likes: 9420, commentsCount: 1280, shares: 8420,
     tags: ['conspiracy', 'ragebait', 'health', 'ai'], valence: { dread: 5, spark: 11, numb: 3, focus: -1 },
     comments: [
@@ -136,7 +136,7 @@ export const FB_REELS_2026: ReelItem[] = [
     caption: 'POV: the HOA president walked by and I had to pretend I wasn’t watering my lawn at 11:52 PM 💀 #hoa #neighborlife #caught',
     hashtags: ['hoa', 'neighborlife', 'caught'],
     sound: 'original audio · denise.carter.72', likes: 28400, commentsCount: 620, saves: 940, shares: 4120,
-    media: M('house'), motion: 'handheld', duration: 12, filter: 'cool',
+    media: M('ai_fbr-denise-hoa'), motion: 'handheld', duration: 12, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'POV: HOA PRESIDENT WALKS BY', position: 'top' },
       { style: 'headline', text: 'POV: you’re watering your lawn at 11:52 PM', position: 'top', at: 0.04 },
@@ -155,7 +155,7 @@ export const FB_REELS_2026: ReelItem[] = [
     caption: 'A prayer for everyone still awake at 3am 🙏 Put the phone down, friend. You can rest now. #faith #bedtime #peace',
     hashtags: ['faith', 'bedtime', 'peace'],
     sound: 'original audio · pastor.jim.cedar · soft piano', likes: 64200, commentsCount: 1840, saves: 12200, shares: 24100,
-    media: M('fog_forest'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_fbr-pastor-bedtime'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'A WORD FOR 3AM', position: 'top' },
       { style: 'quote', text: '“Be still, and know.”', sub: 'Psalm 46:10 · you can close the app now. really.', position: 'center', at: 0.08 },
@@ -173,7 +173,7 @@ export const FB_REELS_2026: ReelItem[] = [
     caption: '3 signs your body is BEGGING for oils!! 😱 Drop a 🌿 if you’re tired of being tired!! #wellness #natural #oils',
     hashtags: ['wellness', 'natural', 'oils'],
     sound: 'original audio · crystal.clean.eats · chimes + diffuser hum', likes: 9240, commentsCount: 1420, saves: 1840, shares: 6710,
-    media: M('skin'), motion: 'zoomIn', duration: 13, filter: 'vivid',
+    media: M('ai_fbr-crystal-oils'), motion: 'zoomIn', duration: 13, filter: 'vivid',
     overlays: [
       { style: 'chip', text: 'TOXIN-FREE · 2026', position: 'top' },
       { style: 'headline', text: '3 signs your body is begging for oils', position: 'top', at: 0.04 },
@@ -192,7 +192,7 @@ export const FB_REELS_2026: ReelItem[] = [
     caption: 'Nobody: … my smoker at 4am: 🍖🔥 (brisket doesn’t care what time it is) #bbq #lowandslow #brisket',
     hashtags: ['bbq', 'lowandslow', 'brisket'],
     sound: 'original audio · bob.jensen.wood · crickets + sizzle', likes: 41200, commentsCount: 512, saves: 6200, shares: 3840,
-    media: M('cooking'), motion: 'zoomIn', duration: 12, filter: 'warm',
+    media: M('ai_fbr-bob-brisket'), motion: 'zoomIn', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'BRISKET WATCH · 4:12 AM', position: 'top' },
       { style: 'headline', text: 'Nobody: … my smoker at 4am', position: 'top', at: 0.05 },

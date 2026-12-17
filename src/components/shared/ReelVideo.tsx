@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { ReelItem } from '../../game/types';
 
 export function ReelVideo({
@@ -12,6 +12,31 @@ export function ReelVideo({
   className?: string;
   showChrome?: boolean;
 }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoSrc = item.video;
+
+  const tryPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }, []);
+
+  // Keep the looping background video in sync with the deck's play/pause state.
+  // Off-centre (prev/next) slots are mounted with paused=true and stay paused.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    if (paused) v.pause();
+    else tryPlay();
+  }, [paused, videoSrc, tryPlay]);
+
+  const onCanPlay = useCallback(() => {
+    if (!paused) tryPlay();
+  }, [paused, tryPlay]);
+
   const duration = item.duration || 13;
   const overlays = (item.overlays || []).map((o, i) => ({ ...o, order: i, at: o.at ?? 0 }));
   const hasChip = overlays.some((o) => o.style === 'chip');
@@ -36,7 +61,22 @@ export function ReelVideo({
   return (
     <div className={`reel-shell ${paused ? 'is-paused' : ''} ${className}`} style={rootStyle}>
       <div className={`reel-media-wrap motion-${motion} filter-${filter}`}>
-        <img className="reel-media-img reel-anim" src={item.media} alt="" draggable={false} />
+        {item.video ? (
+          <video
+            ref={videoRef}
+            className="reel-media-video"
+            src={item.video}
+            poster={item.media}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onCanPlay={onCanPlay}
+          />
+        ) : (
+          <img className="reel-media-img reel-anim" src={item.media} alt="" draggable={false} />
+        )}
         <div className="reel-vignette" />
         {filter === 'vhs' && <div className="reel-scanlines" />}
         <div className="reel-grain" />
