@@ -1,6 +1,6 @@
 import type { AppId, CommentFull, CommentSeed, ContentItem, EndingSnapshot, Person, PostItem, ReelItem, Stats } from './types';
 import { PEOPLE, commentsFor, hydrateComment, personAvatar } from './content/people';
-import { getItemById } from './content/config';
+import { POOLS, getItemById } from './content/config';
 import { clockLabel, START_MIN, END_MIN, formatDuration } from '../utils/time';
 
 export function getAuthor(item: ContentItem): Person {
@@ -222,8 +222,150 @@ export function computeEndingInsights(snapshot: EndingSnapshot): string[] {
     out.push(`In between the scroll, you texted back: ${snapshot.repliedTo.map((k) => names[k] || k).join(', ')}. You’re still a person in there.`);
   }
   if (c.adsClicked > 0) out.push(`You tapped an ad ${c.adsClicked} time${c.adsClicked === 1 ? '' : 's'}. That click was sold before you finished reading the caption.`);
+  const uniqueCreators = new Set(items.map((i) => (i.kind === 'reel' ? i.creator : i.author)));
+  if (uniqueCreators.size >= 6) out.push(`You heard from ${uniqueCreators.size} different accounts tonight — a whole party of strangers, none of whom know you were awake.`);
+  if ((snapshot.realityChecksSeen || 0) > 0) {
+    const seen = snapshot.realityChecksSeen || 0;
+    const yielded = snapshot.realityChecksYielded || 0;
+    const breaths = snapshot.breathsTaken || 0;
+    if (breaths > 0) out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You took a breath — and your attention came back a little.`);
+    else if (yielded >= seen && seen > 0) out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You chose “keep scrolling” every time. So does almost everyone — that’s the design.`);
+    else out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You kept going ${yielded} of them. Noticing the loop is the first crack in it.`);
+  }
+  if ((snapshot.algorithmsOpened || 0) > 0) out.push(`You opened “Why am I seeing this?” ${snapshot.algorithmsOpened} time${snapshot.algorithmsOpened === 1 ? '' : 's'}. Seeing the ranking machine clearly doesn’t make it less good at its job.`);
   if (snapshot.reason === 'putdown' && snapshot.timeMin - START_MIN < 70) out.push(`You put the phone down at ${clockLabel(snapshot.timeMin)} — before midnight. Most people don’t.`);
   return out;
+}
+
+/* ─────────────────────────  "Why am I seeing this?"  ───────────────────────── */
+
+export interface AlgorithmReason {
+  kind: 'ad' | 'interest' | 'explore' | 'time' | 'mood' | 'relief' | 'noise';
+  title: string;
+  detail: string;
+}
+
+export interface AlgorithmSnapshot {
+  topInterests: Array<{ tag: string; score: number }>;
+  matched: Array<{ tag: string; score: number }>;
+  reasons: AlgorithmReason[];
+  stageLabel: string;
+}
+
+export function computeAlgorithmReasons(
+  item: ContentItem,
+  st: { interests: Record<string, number>; stats: Stats; timeMin: number; viewedIds: string[] },
+): AlgorithmSnapshot {
+  const elapsed = st.timeMin - START_MIN;
+  const { stats, interests } = st;
+  const isAd = (item.kind === 'reel' && !!item.ad) || (item.kind === 'post' && !!item.sponsored);
+  const tags = item.tags;
+  const has = (...keys: string[]) => keys.some((k) => tags.includes(k as never));
+  const topInterests = Object.entries(interests)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([tag, score]) => ({ tag, score: Math.round(score * 10) / 10 }));
+  const matched = [...tags]
+    .map((tag) => ({ tag, score: Math.round((interests[tag] || 0) * 10) / 10 }))
+    .sort((a, b) => b.score - a.score);
+  const reasons: AlgorithmReason[] = [];
+
+  if (isAd) {
+    reasons.push({
+      kind: 'ad',
+      title: 'This one wasn’t picked for you. It was sold to you.',
+      detail: 'Sponsored posts enter the auction separately. The feed still learns from whether you stop, tap or buy.',
+    });
+  }
+
+  const strongest = matched[0];
+  if (strongest && strongest.score >= 1.5) {
+    reasons.push({
+      kind: 'interest',
+      title: `Interest match: “${strongest.tag}” (+${strongest.score.toFixed(1)})`,
+      detail: `You liked, saved, rewatched shared or commented on content tagged “${strongest.tag}.” Each of those actions added weight. The feed treats engagement as a request for more.`,
+    });
+    if (matched[1] && matched[1].score >= 1) {
+      reasons.push({
+        kind: 'interest',
+        title: `Also matches “${matched[1].tag}” (+${matched[1].score.toFixed(1)})`,
+        detail: `Multiple matching tags stack. A post that hits two of your signals outranks a post that hits one — even if the second one is only a little related.`,
+      });
+    }
+  } else {
+    reasons.push({
+      kind: 'explore',
+      title: 'Exploration pick',
+      detail:
+        topInterests.length > 0
+          ? `You haven’t engaged much with ${tags.slice(0, 2).map((t) => `“${t}”`).join(' or ')} yet. The feed spends a slice of your attention testing new topics to find another hook that works.`
+          : 'The feed doesn’t know you yet. Early on, it samples broadly — relatable, cute, food and storytime posts — to learn what makes you pause. Everything you do from here becomes data.',
+    });
+  }
+
+  if (elapsed < 55) {
+    reasons.push({
+      kind: 'time',
+      title: 'Early-night warm-up (before 12:40 AM)',
+      detail: 'Relatable, food, cute, storytime and dating posts are weighted up early. The goal is a low-friction first scroll — something easy to like so the habit starts before you’re invested.',
+    });
+  } else if (elapsed < 150) {
+    reasons.push({
+      kind: 'time',
+      title: 'Prime-time escalation (12:40 AM – 2:17 AM)',
+      detail: 'Once the session is established, the feed starts leaning on what holds attention longest: threat, comparison, unresolved stories and strong opinions.',
+    });
+  } else if (elapsed < 285) {
+    reasons.push({
+      kind: 'time',
+      title: 'Late-night drift (2:17 AM – 4:32 AM)',
+      detail: 'Late at night, threat-coded, conspiracy, true-crime and high-spark content get extra weight. Tired brains engage more with simple, emotional, unresolved posts.',
+    });
+  } else {
+    reasons.push({
+      kind: 'time',
+      title: 'Last-hours comfort & nostalgia (after 4:32 AM)',
+      detail: 'As the night empties out, comfort, pets, nostalgia and meta “put your phone down” posts are boosted. They feel like relief — and they still count as engagement.',
+    });
+  }
+
+  if (stats.dread >= 48 && has('dread', 'world', 'outrage', 'anxiety', 'career', 'health', 'finance', 'truecrime', 'conspiracy', 'news')) {
+    reasons.push({
+      kind: 'mood',
+      title: `Threat match — your Dread is ${Math.round(stats.dread)}`,
+      detail: 'When you’re already scanning for danger, threat-coded posts score higher. The feed doesn’t calm you down; it notices you’re paying attention to danger and brings more.',
+    });
+  }
+  if (stats.envy >= 40 && has('envy', 'luxury', 'travel', 'relationship', 'glowup', 'home', 'fashion')) {
+    reasons.push({
+      kind: 'mood',
+      title: `Comparison match — your Envy is ${Math.round(stats.envy)}`,
+      detail: 'You’ve been lingering on other people’s wins. That makes luxury, travel and glow-up content more likely to surface — and less likely to feel good.',
+    });
+  }
+  if (stats.numb >= 40 && (item.valence.spark || 0) >= 9) {
+    reasons.push({
+      kind: 'relief',
+      title: `Quick-hit boost — your Numbness is ${Math.round(stats.numb)}`,
+      detail: 'You’re getting numb, so stronger, faster, more surprising posts get boosted to break through. That is how a feed turns “boring” into “one more.”',
+    });
+  }
+  if (stats.spark < 28 && (item.valence.spark || 0) >= 10) {
+    reasons.push({
+      kind: 'relief',
+      title: `Dopamine rescue — your spark is ${Math.round(stats.spark)}`,
+      detail: 'Your short-term reward signal is running low, so high-spark posts surface more often — the algorithm’s version of handing you a snack.',
+    });
+  }
+  reasons.push({
+    kind: 'noise',
+    title: '+ a small random exploration term',
+    detail: 'The picker adds seeded randomness so the feed stays varied and a little unpredictable. Unpredictability is part of what makes a slot machine hard to leave.',
+  });
+
+  const phase = getPhase(st.timeMin);
+  return { topInterests, matched, reasons, stageLabel: `${phase.title} · ${clockLabel(st.timeMin)}` };
 }
 
 export function formatMinutesLost(snapshot: EndingSnapshot): string {
@@ -240,4 +382,61 @@ export function activeId() {
 
 export function feedKindLabel(surface: string): string {
   return surface === 'reels' ? 'Reels' : 'Home';
+}
+
+/* ─────────────────────────  Creator / profile helpers  ───────────────────────── */
+
+export function parseCount(label?: string): number {
+  if (!label) return 0;
+  const m = label.trim().match(/^([\d.]+)\s*([KMB]?)/i);
+  if (!m) return 0;
+  const n = parseFloat(m[1]);
+  const mult = m[2].toUpperCase() === 'B' ? 1e9 : m[2].toUpperCase() === 'M' ? 1e6 : m[2].toUpperCase() === 'K' ? 1e3 : 1;
+  return Math.round(n * mult);
+}
+
+/** All TikTok reels by a creator (in pool order). */
+export function tiktokItemsBy(creatorKey: string): ReelItem[] {
+  return (POOLS.ttForYou as ContentItem[]).filter((i): i is ReelItem => i.kind === 'reel' && i.creator === creatorKey);
+}
+
+/** All Instagram content (reels + feed posts) by a creator. */
+export function instagramItemsBy(creatorKey: string): ContentItem[] {
+  const reels = (POOLS.igReels as ContentItem[]).filter((i) => i.kind === 'reel' && i.creator === creatorKey);
+  const posts = (POOLS.igHome as ContentItem[]).filter((i) => i.kind === 'post' && i.author === creatorKey);
+  return [...reels, ...posts];
+}
+
+/** Every item across every app by a creator. */
+export function allItemsBy(creatorKey: string): ContentItem[] {
+  const seen = new Set<string>();
+  const out: ContentItem[] = [];
+  for (const pool of Object.values(POOLS)) {
+    for (const item of pool as ContentItem[]) {
+      const key = item.kind === 'reel' ? item.creator : item.author;
+      if (key === creatorKey && !seen.has(item.id)) {
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+  }
+  return out;
+}
+
+/** Creator keys that post on a given app, with at least one item. */
+export function creatorsForApp(app: AppId): string[] {
+  const keys = new Set<string>();
+  for (const pool of Object.values(POOLS)) {
+    for (const item of pool as ContentItem[]) {
+      const key = item.kind === 'reel' ? item.creator : item.author;
+      const matches = app === 'tiktok' ? item.kind === 'reel' && pool === POOLS.ttForYou : app === 'instagram' ? pool === POOLS.igReels || pool === POOLS.igHome : item.kind === 'post';
+      if (matches) keys.add(key);
+    }
+  }
+  return Array.from(keys);
+}
+
+export function creatorLikesLabel(items: ContentItem[]): string {
+  const total = items.reduce((sum, i) => sum + (i.kind === 'reel' ? i.likes : i.likes), 0);
+  return total >= 1_000_000 ? `${(total / 1_000_000).toFixed(1)}M` : total >= 1000 ? `${(total / 1000).toFixed(1)}K` : String(total);
 }

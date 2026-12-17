@@ -1,0 +1,515 @@
+import type { ReelItem } from '../types';
+import { MEDIA as M } from './people';
+
+/**
+ * 2026 roster: 12 new creators with distinct, real-world-style personas.
+ * Each reel follows the same structural rules as the original set and uses the
+ * local stock library with its own motion, grade and timed overlays.
+ */
+export const TIKTOK_REELS_2026: ReelItem[] = [
+  // ── Claire Ashby · @cortisol.claire (wellness hustle) ──────────────────
+  {
+    kind: 'reel', id: 'tt-cortisol-signs', creator: 'claire',
+    caption: '5 signs your cortisol is high (you’re literally watching this at 1am) 😴 save this for tomorrow #cortisol #cortisolface #nervoussystem',
+    hashtags: ['cortisol', 'cortisolface', 'nervoussystem'],
+    sound: 'original sound - cortisol.claire · soft piano + affirmations',
+    likes: 842000, commentsCount: 6420, saves: 128400, shares: 31200,
+    media: M('skin'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'CORTISOL CHECK · SAVE THIS', position: 'top' },
+      { style: 'headline', text: '5 signs your cortisol is high', position: 'top', at: 0.04 },
+      { style: 'note', text: '1. You’re awake at 1am watching this\n2. You crave sugar at night\n3. Your face looks “puffy” in the morning\n4. You can’t relax even when you’re resting\n5. You’re diagnosing yourself from a TikTok', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'checked 2+? my $197 reset is in my bio 🤍', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['health', 'anxiety', 'beauty', 'relatable'],
+    valence: { dread: 6, envy: 3, spark: 11, numb: 1, focus: -1 },
+    comments: [
+      { by: 'cortisol_coded', text: 'not me checking all five while drinking an energy drink at 1:07am', likes: 18400, time: '42m', creatorLiked: true },
+      { by: 'sleepdeprived', text: '“you’re diagnosing yourself from a TikTok” felt like a personal callout', likes: 9200, time: '1h' },
+      { by: 'recession_babe', text: 'the $197 reset is the real cortisol spike', likes: 6700, time: '1h', replies: 64 },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-cortisol-face', creator: 'claire',
+    caption: 'I fixed my “cortisol face” in 30 days with 3 things (no, the third one isn’t free) 🤍 #cortisolface #glowup #wellness',
+    hashtags: ['cortisolface', 'glowup', 'wellness'],
+    sound: 'original sound - cortisol.claire · “glow up frequency”',
+    likes: 311000, commentsCount: 2810, saves: 44300, shares: 8900,
+    media: M('latte'), motion: 'panRight', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: '30-DAY CORTISOL RESET · DAY 30', position: 'top' },
+      { style: 'headline', text: 'I fixed my “cortisol face” in 30 days', position: 'top', at: 0.04 },
+      { style: 'poll', text: 'Which “cortisol face” symptom is yours?', sub: 'be honest', position: 'center', at: 0.26, options: [{ label: 'Puffy + tired', pct: 64 }, { label: 'Wired but exhausted', pct: 36 }] },
+      { style: 'subtitle', text: 'step 1: $197 course. step 2: sleep (optional). step 3: the course again.', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['beauty', 'health', 'glowup', 'inspiration'],
+    valence: { envy: 6, dread: 4, spark: 10, numb: 1 },
+    comments: [
+      { by: 'luckygirl_lex', text: 'day 3 of the reset and my face is already less… me', likes: 5200, time: '2h', creatorLiked: true },
+      { by: 'sleepdeprived', text: 'step 2 says sleep but here we are', likes: 3100, time: '1h' },
+      { by: 'cortisol_coded', text: 'I love how the before photo is just worse lighting', likes: 4800, time: '1h', replies: 41 },
+    ],
+  },
+
+  // ── Dr. Marcus Hale · @dr.marcus.well (tiny-mic doctor) ────────────────
+  {
+    kind: 'reel', id: 'tt-gut-foods', creator: 'marcus',
+    caption: '3 “healthy” foods that are quietly destroying your gut 🚨 (number 2 is in your kitchen right now) #guthealth #seedoils #doctor',
+    hashtags: ['guthealth', 'seedoils', 'doctor'],
+    sound: 'original sound - dr.marcus.well · serious podcast clip',
+    likes: 1280000, commentsCount: 21400, saves: 142000, shares: 68400,
+    media: M('salad'), motion: 'zoomIn', duration: 14, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'DR. MARCUS · GUT HEALTH', position: 'top' },
+      { style: 'headline', text: '3 “healthy” foods quietly destroying your gut', position: 'top', at: 0.04 },
+      { style: 'note', text: '1. “Heart-healthy” seed oils\n2. Low-fat yogurt (the fake kind)\n3. Anything labeled “diet”\n\nDoctors won’t tell you this.\nI will.', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'my Gut Reset is 40% off tonight — code GUT40', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['health', 'anxiety', 'conspiracy', 'food'],
+    valence: { dread: 10, spark: 9, numb: 1, focus: -1 },
+    comments: [
+      { by: 'plant_parent', text: 'the way I just threw out my yogurt 😭', likes: 21400, time: '3h', creatorLiked: true },
+      { by: 'sleepmaxxer', text: '“double board certified” — in what, exactly? asking for my gut', likes: 12800, time: '2h', replies: 183 },
+      { by: 'recession_babe', text: 'code GUT40 at 1am is a choice', likes: 8100, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-marcus-ingredient', creator: 'marcus',
+    caption: 'The ingredient hiding in 94% of American kitchens (and why Europe “banned” it) 🧪 #seedoil #fooddye #wellness',
+    hashtags: ['seedoil', 'fooddye', 'wellness'],
+    sound: 'original sound - dr.marcus.well · whiteboard marker squeak',
+    likes: 946000, commentsCount: 30200, saves: 51100, shares: 44200,
+    media: M('groceries'), motion: 'zoomOut', duration: 13, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'WHAT YOUR DOCTOR WON’T SAY', position: 'top' },
+      { style: 'headline', text: 'The ingredient in 94% of American kitchens', position: 'top', at: 0.04 },
+      { style: 'stat', text: 'of American kitchens contain it. Europe “banned” it. Why is it still in your pantry?', sub: '94%', kicker: 'DR. MARCUS · GUT HEALTH', position: 'center', at: 0.28 },
+      { style: 'subtitle', text: 'don’t ask for the study. ask for the discount code.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['health', 'conspiracy', 'outrage', 'food'],
+    valence: { dread: 11, spark: 9, numb: 1, focus: -1 },
+    comments: [
+      { by: 'boomer_uncle', text: 'I sent this to my whole church group. Nobody is talking about this!', likes: 14200, time: '4h' },
+      { by: 'cortisol_coded', text: '“don’t ask for the study” is the most honest thing a doctor has ever said on this app', likes: 18900, time: '2h', creatorLiked: true },
+      { by: 'dev_null', text: 'I’m a food scientist and I need to lie down', likes: 9600, time: '1h', replies: 214 },
+    ],
+  },
+
+  // ── Hannah Brooks · @hearthandhannah (tradwife homestead) ──────────────
+  {
+    kind: 'reel', id: 'tt-tradwife-bread', creator: 'hannah',
+    caption: '5AM sourdough while the house sleeps 🤍 my husband works so hard, the least I can do is make the bread #tradwife #homestead #sourdough',
+    hashtags: ['tradwife', 'homestead', 'sourdough'],
+    sound: 'original sound - hearthandhannah · acoustic guitar + kitchen sounds',
+    likes: 2100000, commentsCount: 31200, saves: 86400, shares: 52300,
+    media: M('cooking'), motion: 'panRight', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: '5AM · HOMESTEAD DIARIES', position: 'top' },
+      { style: 'headline', text: '5AM sourdough while the house sleeps', position: 'top', at: 0.04 },
+      { style: 'quote', text: '“My husband works so hard. The least I can do is make the bread.”', sub: 'day 214 of making a home from scratch', position: 'center', at: 0.3 },
+      { style: 'subtitle', text: 'we left the city for 3 acres and never looked back', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['family', 'home', 'food', 'nostalgia', 'envy'],
+    valence: { envy: 10, dread: 2, spark: 9, numb: 1 },
+    comments: [
+      { by: 'tradwife_jen', text: 'this is the content the algorithm was made for 🤍', likes: 18400, time: '5h', creatorLiked: true },
+      { by: 'recession_babe', text: 'I’m watching this from a studio apartment with one window and a roommate named Greg', likes: 24300, time: '3h', replies: 187 },
+      { by: 'internet_auntie', text: '“the least I can do is make the bread” girl the least you can do is sleep', likes: 12100, time: '2h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-homestead-day', creator: 'hannah',
+    caption: 'A day on our 3 acres 🐓 bread, 28 chickens, and zero emails. We left the city two years ago and I’ve never been happier (or more tired) #homestead #slowliving #family',
+    hashtags: ['homestead', 'slowliving', 'family'],
+    sound: 'original sound - hearthandhannah · banjo + chickens',
+    likes: 684000, commentsCount: 9400, saves: 22100, shares: 15800,
+    media: M('house'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'A DAY ON OUR HOMESTEAD', position: 'top' },
+      { style: 'headline', text: 'We left the city. Here’s a day on our 3 acres.', position: 'top', at: 0.04 },
+      { style: 'note', text: '5:00 milking + bread\n7:00 breakfast from scratch\n10:00 homeschooling\n2:00 garden\n6:00 dinner (I made the butter)\n9:00 asleep — no phone after 7', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: '“simpler life” = 14 hours of labor, in linen', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['home', 'family', 'food', 'envy', 'nostalgia', 'inspiration'],
+    valence: { envy: 11, dread: 3, spark: 9, numb: 1 },
+    comments: [
+      { by: 'unemployed_but_cute', text: 'I can barely keep a basil plant alive and she has 28 chickens', likes: 9200, time: '4h' },
+      { by: 'tradwife_jen', text: 'no phone after 7. the discipline!!', likes: 5100, time: '2h', creatorLiked: true },
+      { by: 'plant_parent', text: 'the way she says “no phone after 7” in a video posted at 11:52pm', likes: 14700, time: '1h', replies: 92 },
+    ],
+  },
+
+  // ── Mitch Kowalski · @mitch.money.moves (finance hype bro) ─────────────
+  {
+    kind: 'reel', id: 'tt-mitch-10x', creator: 'mitch',
+    caption: 'This AI stock is about to 10x and I’m buying more tomorrow. Here’s the setup they don’t want you to see 📈 #stocks #ai #money #investing',
+    hashtags: ['stocks', 'ai', 'money', 'investing'],
+    sound: 'original sound - mitch.money.moves · “wall street” bass drop',
+    likes: 498000, commentsCount: 11400, saves: 18600, shares: 19200,
+    media: M('macbook'), motion: 'handheld', duration: 13, filter: 'vivid',
+    overlays: [
+      { style: 'chip', text: 'NOT FINANCIAL ADVICE (FINANCIAL ADVICE)', position: 'top' },
+      { style: 'headline', text: 'This AI stock is about to 10x', position: 'top', at: 0.04 },
+      { style: 'tweet', text: '“I put my entire bonus into $NVAI calls this morning. If you’re still renting, that’s on you.”', sub: 'Mitch @mitch.money.moves · 1:14 AM', position: 'center', at: 0.28 },
+      { style: 'subtitle', text: 'link in bio for the Discord — 40,000 members can’t be wrong', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['finance', 'ai', 'envy', 'inspiration'],
+    valence: { envy: 12, dread: 4, spark: 10, numb: 1 },
+    comments: [
+      { by: 'finance_gremlin', text: '“if you’re still renting, that’s on you” from a man who was in a dorm in 2024', likes: 16200, time: '2h', creatorLiked: true },
+      { by: 'laid_off_larry', text: 'I’m gonna need you to stop calling it “my team” when it’s 7 ChatGPT windows', likes: 8900, time: '1h' },
+      { by: 'recession_babe', text: 'sir this is a Wendy’s at 1:14am', likes: 12400, time: '1h', replies: 88 },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-mitch-crash', creator: 'mitch',
+    caption: 'MARKET CRASH: here’s how I’m protecting my $2M portfolio (and why you should be worried) 🚨 #stockmarket #recession #money',
+    hashtags: ['stockmarket', 'recession', 'money'],
+    sound: 'original sound - mitch.money.moves · emergency phone alerts',
+    likes: 762000, commentsCount: 18900, saves: 21400, shares: 38100,
+    media: M('city_dusk'), motion: 'zoomIn', duration: 14, filter: 'noir',
+    overlays: [
+      { style: 'chip', text: 'LIVE · MARKET OPEN', position: 'top' },
+      { style: 'breaking', text: 'MARKET CRASH: $3 trillion wiped out in a single session', sub: '“The bottom is not in.” — Mitch Kowalski, 24', position: 'lower', at: 0.06 },
+      { style: 'ticker', text: '● Tech leads selloff   ● “This is just the beginning”   ● Emergency Fed meeting called   ● Your 401(k) is down 8%   ● Mitch is “buying the dip”', position: 'bottom' },
+    ],
+    tags: ['finance', 'dread', 'anxiety', 'news'],
+    valence: { dread: 13, envy: 4, spark: 9, focus: -1 },
+    comments: [
+      { by: 'accountant_by_day', text: '“I’m protecting my $2M portfolio” by selling me a $97 Discord', likes: 21400, time: '3h', creatorLiked: true },
+      { by: 'laid_off_larry', text: 'my 401k is down 8% and my rent is up 12%, thanks for the ticker', likes: 7800, time: '1h' },
+      { by: 'ceo_overthinking', text: 'why did I open my banking app after this. why.', likes: 11200, time: '46m' },
+    ],
+  },
+
+  // ── Yasmin · @the.breakup.bestie (dating coach) ────────────────────────
+  {
+    kind: 'reel', id: 'tt-yasmin-texted-first', creator: 'yasmin',
+    caption: 'He didn’t text back because you texted first. I said what I said. 💅 #dating #texting #relationship #feminineenergy',
+    hashtags: ['dating', 'texting', 'relationship', 'feminineenergy'],
+    sound: 'original sound - the.breakup.bestie · wine glass clink',
+    likes: 934000, commentsCount: 14200, saves: 48200, shares: 44300,
+    media: M('cafe'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'THE BREAKUP BESTIE · 1:22 AM', position: 'top' },
+      { style: 'headline', text: 'He didn’t text back because you texted first', position: 'top', at: 0.04 },
+      { style: 'poll', text: 'Who is texting first tonight?', sub: 'be honest', position: 'center', at: 0.26, options: [{ label: 'Not me 💅', pct: 71 }, { label: '…me', pct: 29 }] },
+      { style: 'subtitle', text: 'let him wonder. my 7-Day Text Detox starts Sunday.', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['dating', 'relationship', 'ragebait', 'relatable'],
+    valence: { dread: 5, envy: 3, spark: 13 },
+    comments: [
+      { by: 'delulu_dani', text: 'not me voting “not me” and then opening the chat', likes: 24100, time: '2h', creatorLiked: true },
+      { by: 'soft_launch', text: '“let him wonder” and he’s wondering what he had for lunch', likes: 13800, time: '1h', replies: 103 },
+      { by: 'redflagdetector', text: 'or. and hear me out. he just didn’t text back', likes: 19200, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-yasmin-test', creator: 'yasmin',
+    caption: 'The 47-point test to know if he actually likes you. (Most people fail #6.) Save this before your next date 🚩 #datingcoach #relationships #dating',
+    hashtags: ['datingcoach', 'relationships', 'dating'],
+    sound: 'original sound - the.breakup.bestie · wine glass clink (slowed)',
+    likes: 611000, commentsCount: 9800, saves: 112000, shares: 29800,
+    media: M('journal'), motion: 'panLeft', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'SAVE THIS BEFORE YOUR NEXT DATE', position: 'top' },
+      { style: 'headline', text: 'The 47-point test: does he actually like you?', position: 'top', at: 0.04 },
+      { style: 'note', text: '1. He plans dates (not “what are you up to”)\n2. He doesn’t call his ex crazy\n3. He’s nice to waiters\n4. He texts like an adult\n5. He doesn’t follow 1,200 models\n6. You’re not Googling this at 2am\n… points 7–47 are in the course', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'if he wanted to, he would. if he didn’t, I made a course about it.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['dating', 'relationship', 'anxiety', 'relatable', 'storytime'],
+    valence: { dread: 7, envy: 3, spark: 10 },
+    comments: [
+      { by: 'ceo_overthinking', text: 'point 6 is a hate crime', likes: 17200, time: '2h', creatorLiked: true },
+      { by: 'therapist_friend', text: 'the 47-point test is called a friendship', likes: 22400, time: '2h', replies: 156 },
+      { by: 'luckygirl_lex', text: 'saving this to never read again 🤍', likes: 5100, time: '1h' },
+    ],
+  },
+
+  // ── Cass · @cleaningwithcass (momfluencer restock ASMR) ────────────────
+  {
+    kind: 'reel', id: 'tt-cass-restock', creator: 'cass',
+    caption: '4AM fridge restock for my family of 6 (no one asked but it’s so satisfying) 🤍 #restock #satisfying #momsoftiktok #cleaning',
+    hashtags: ['restock', 'satisfying', 'momsoftiktok', 'cleaning'],
+    sound: 'original sound - cleaningwithcass · ASMR fridge + fridge hum',
+    likes: 1420000, commentsCount: 12200, saves: 96000, shares: 41200,
+    media: M('groceries'), motion: 'panUp', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'RESTOCK · FAMILY OF 6', position: 'top' },
+      { style: 'headline', text: '4AM fridge restock for my family of 6', position: 'top', at: 0.04 },
+      { style: 'note', text: '☐ 4 kinds of milk (someone’s “intolerant”)\n☐ 36 yogurts\n☐ cut fruit in clear bins\n☐ 3 dozen eggs\n☐ sparkling water (mine)\n☐ it’s 4:12 AM. they’ll be awake in 2 hours.', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'clear bins linked in my bio (affiliate) 🤍', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['home', 'food', 'family', 'asmr', 'envy'],
+    valence: { spark: 11, envy: 5, dread: 2, numb: 1 },
+    comments: [
+      { by: 'recession_babe', text: 'my fridge has a jar of olives and a single lemon', likes: 19800, time: '3h', creatorLiked: true },
+      { by: 'girl_dinner', text: '“clear bins” is the new “live laugh love”', likes: 12400, time: '2h' },
+      { by: 'catmom_84', text: 'why is this so calming at 1am. what is wrong with me.', likes: 7600, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-cass-reset', creator: 'cass',
+    caption: 'Sunday reset as a mom of four 🧺 (the laundry never ends and neither do I) #sundayreset #momlife #cleaningmotivation',
+    hashtags: ['sundayreset', 'momlife', 'cleaningmotivation'],
+    sound: 'original sound - cleaningwithcass · ASMR vacuum + lo-fi',
+    likes: 587000, commentsCount: 6900, saves: 33100, shares: 14200,
+    media: M('livingroom'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'SUNDAY RESET · MOM OF 4', position: 'top' },
+      { style: 'headline', text: 'Sunday reset as a mom of four', position: 'top', at: 0.04 },
+      { style: 'note', text: '6:00 laundry load 1\n8:00 laundry load 2\n10:00 Target run (forgot list)\n1:00 laundry load 3\n4:00 “me time” = folding\n8:00 laundry load 7', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'romanticize the mess… or just put it in a clear bin', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['home', 'family', 'relatable', 'comfort'],
+    valence: { envy: 4, dread: 3, spark: 9, numb: 1 },
+    comments: [
+      { by: 'unemployed_but_cute', text: '“laundry load 7” is the most honest thing on this app', likes: 9800, time: '2h', creatorLiked: true },
+      { by: 'internet_auntie', text: '“me time = folding” ma’am please sit down', likes: 6100, time: '1h' },
+      { by: 'monday_hater', text: 'sunday reset on a Thursday*', likes: 4300, time: '1h' },
+    ],
+  },
+
+  // ── Sophie · @softlife.soph (“that girl” / 5-to-9) ─────────────────────
+  {
+    kind: 'reel', id: 'tt-sophie-59', creator: 'sophie',
+    caption: 'my 5–9 before my 9–5 (I wake up at 4:45 for fun now, who am I) 🌱 #5to9 #softlife #thatgirl #morningroutine',
+    hashtags: ['5to9', 'softlife', 'thatgirl', 'morningroutine'],
+    sound: 'original sound - softlife.soph · “romanticize” piano + steamed milk',
+    likes: 712000, commentsCount: 8100, saves: 104000, shares: 22400,
+    media: M('latte'), motion: 'panRight', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: '5–9 BEFORE MY 9–5', position: 'top' },
+      { style: 'headline', text: 'My 5–9 before my 9–5', position: 'top', at: 0.04 },
+      { style: 'note', text: '4:45 wake up (no snooze)\n5:00 matcha + journal 2 pages\n5:30 pilates\n6:30 cold plunge (I don’t own a cold plunge)\n7:00 “learn a language”\n8:00 walk in the sun\n9:00 merge into spreadsheet. be a person again.', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'romanticize your life. or at least your commute.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['fitness', 'inspiration', 'envy', 'relatable'],
+    valence: { envy: 9, spark: 10, dread: 2, focus: 1 },
+    comments: [
+      { by: 'gym_ghost', text: 'me watching this from bed at 1:48am with a half-eaten cookie', likes: 18400, time: '3h', creatorLiked: true },
+      { by: 'caffeine_iv', text: '“5–9 before my 9–5” girl when do you sleep. when do you SLEEP.', likes: 12200, time: '2h' },
+      { by: 'monday_hater', text: 'starting tomorrow. or Monday. love this though!!', likes: 5400, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-sophie-lucky', creator: 'sophie',
+    caption: 'lucky girl syndrome is real and I’m proof ✨ (I manifested a job, a boyfriend, and a free oat milk today) #luckygirlsyndrome #manifestation #softlife',
+    hashtags: ['luckygirlsyndrome', 'manifestation', 'softlife'],
+    sound: 'original sound - softlife.soph · “good things” bells',
+    likes: 388000, commentsCount: 4400, saves: 28900, shares: 13100,
+    media: M('journal'), motion: 'zoomOut', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'LUCKY GIRL SYNDROME · DAY 12', position: 'top' },
+      { style: 'headline', text: 'Lucky girl syndrome is real and I’m proof', position: 'top', at: 0.04 },
+      { style: 'quote', text: '“I just assume the universe is obsessed with me. And it works. (Mostly it’s the 4:45 AM wake-up.)”', sub: '— me, to my journal', position: 'center', at: 0.3 },
+      { style: 'subtitle', text: 'my $29 workbook is in my bio if your life is still mid', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['inspiration', 'envy', 'relatable', 'meta'],
+    valence: { envy: 8, spark: 11, dread: 1 },
+    comments: [
+      { by: 'luckygirl_lex', text: 'day 12 for me too!! I manifested this comment section', likes: 3100, time: '2h', creatorLiked: true },
+      { by: 'recession_babe', text: 'the universe is obsessed with me too (it keeps sending me this video)', likes: 8900, time: '1h' },
+      { by: 'ceo_overthinking', text: '“mostly it’s the 4:45am wake-up” is the whole trick isn’t it', likes: 4200, time: '1h' },
+    ],
+  },
+
+  // ── Owen Grant · @ai.with.owen (AI grifter) ────────────────────────────
+  {
+    kind: 'reel', id: 'tt-owen-agents', creator: 'owen',
+    caption: 'I replaced my entire team with 7 AI agents (they work while I sleep) 🤖 no team, no payroll, no excuses #ai #automation #solopreneur',
+    hashtags: ['ai', 'automation', 'solopreneur'],
+    sound: 'original sound - ai.with.owen · synth + typing',
+    likes: 431000, commentsCount: 8800, saves: 62400, shares: 18100,
+    media: M('code'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'AI AUTOMATION · $28K/MO', position: 'top' },
+      { style: 'headline', text: 'I replaced my entire team with 7 AI agents', position: 'top', at: 0.04 },
+      { style: 'note', text: 'agent 1: does the emails\nagent 2: does the content\nagent 3: does the outreach\nagent 4: does the invoices\nagent 5: does my calendar\nagent 6: does “strategy”\nagent 7: writes my posts about AI\nme: sleeps (allegedly)', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'comment “AGENCY” and I’ll send the $2,000 blueprint', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['ai', 'tech', 'career', 'finance', 'ragebait'],
+    valence: { dread: 7, envy: 7, spark: 10 },
+    comments: [
+      { by: 'dev_null', text: '“agent 7 writes my posts about AI” finally some honesty', likes: 14200, time: '2h', creatorLiked: true },
+      { by: 'laid_off_larry', text: 'my old company just posted my job as “7 AI agents.” congrats to the agents', likes: 11800, time: '2h', replies: 96 },
+      { by: 'finance_gremlin', text: '$2,000 blueprint to learn how to prompt a chatbot', likes: 7300, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-owen-jobs', creator: 'owen',
+    caption: 'AI is coming for your job in 6 months. Here’s how to make money before it does 😳 #ai #jobs #career #futureofwork',
+    hashtags: ['ai', 'jobs', 'career', 'futureofwork'],
+    sound: 'original sound - ai.with.owen · alarm + dial-up',
+    likes: 693000, commentsCount: 16400, saves: 41200, shares: 33100,
+    media: M('office'), motion: 'handheld', duration: 14, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: '6-MONTH WARNING', position: 'top' },
+      { style: 'headline', text: 'AI is coming for your job in 6 months', position: 'top', at: 0.04 },
+      { style: 'stat', text: 'of jobs will be “augmented or replaced” — and the only safe move is to own the AI', sub: '47%', kicker: 'OWEN GRANT · AI WITH OWEN', position: 'center', at: 0.28 },
+      { style: 'subtitle', text: 'link in bio. don’t say I didn’t warn you.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['ai', 'tech', 'career', 'dread', 'anxiety'],
+    valence: { dread: 11, envy: 6, spark: 9, focus: -1 },
+    comments: [
+      { by: 'laid_off_larry', text: 'I got laid off on Tuesday. on Wednesday I bought the blueprint. on Thursday I became an AI agent', likes: 22400, time: '3h', creatorLiked: true },
+      { by: 'dev_null', text: 'that 47% is doing so much unpaid labor', likes: 9800, time: '1h' },
+      { by: 'recession_babe', text: '“don’t say I didn’t warn you” sir you sold me a $2,000 PDF', likes: 13600, time: '1h', replies: 72 },
+    ],
+  },
+
+  // ── Dani · @digitaldetox.dani (anti-doomscroll meta creator) ───────────
+  {
+    kind: 'reel', id: 'tt-dani-sign', creator: 'dani',
+    caption: 'this is your sign to put your phone down and go to sleep. yes, this video. right now. 🕯️ #digitaldetox #sleep #putyourphonedown #mentalhealth',
+    hashtags: ['digitaldetox', 'sleep', 'putyourphonedown', 'mentalhealth'],
+    sound: 'original sound - digitaldetox.dani · soft chime + page turn',
+    likes: 1120000, commentsCount: 8900, saves: 54000, shares: 92100,
+    media: M('bedroom'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'DIGITAL DETOX · POSTED AT 2:04 AM', position: 'top' },
+      { style: 'headline', text: 'This is your sign to put your phone down and sleep', position: 'top', at: 0.04 },
+      { style: 'stat', text: 'more video won’t fix the thing you’re avoiding. You can watch this one tomorrow.', sub: '1', kicker: '— Dani, your screen-time coach, on her phone at 2am', position: 'center', at: 0.28 },
+      { style: 'subtitle', text: 'follow for more reasons to get off this app (I post every night)', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['meta', 'comfort', 'health', 'anxiety', 'inspiration'],
+    valence: { dread: 4, spark: 12, numb: 0, focus: 1 },
+    comments: [
+      { by: 'sleepdeprived', text: 'the way I’m watching a “put your phone down” video at 2:11am', likes: 34200, time: '1h', creatorLiked: true },
+      { by: 'npc_042', text: 'saving this to watch again tomorrow at the same time', likes: 12800, time: '48m' },
+      { by: 'internet_auntie', text: '“follow for more reasons to get off this app” is the most 2026 sentence ever written', likes: 21400, time: '32m', replies: 118 },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-dani-40min', creator: 'dani',
+    caption: 'you’ve been scrolling for 40 minutes. this is your sign. (yes, I’m still here. yes, I see the irony.) 🕯️ #doomscrolling #digitaldetox #braindump',
+    hashtags: ['doomscrolling', 'digitaldetox', 'braindump'],
+    sound: 'original sound - digitaldetox.dani · soft chime + page turn',
+    likes: 528000, commentsCount: 4700, saves: 61200, shares: 44300,
+    media: M('rain'), motion: 'zoomOut', duration: 14, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'THIS IS YOUR SIGN', position: 'top' },
+      { style: 'headline', text: 'You’ve been scrolling for 40 minutes', position: 'top', at: 0.04 },
+      { style: 'note', text: 'things you could do in 40 minutes instead:\n☐ fall asleep\n☐ take a hot shower\n☐ call your mom back\n☐ read 20 pages\n☐ stare at the ceiling and feel one feeling\n☐ watch another 40-minute video about it', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'saving this counts as self-care until you watch it at 3am', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['meta', 'comfort', 'anxiety', 'relatable'],
+    valence: { dread: 3, spark: 11, focus: 1, numb: 0 },
+    comments: [
+      { by: 'sleepdeprived', text: '“stare at the ceiling and feel one feeling” absolutely not', likes: 18400, time: '2h', creatorLiked: true },
+      { by: 'ceo_overthinking', text: 'calling my mom back at 2am is a bold suggestion', likes: 7100, time: '1h' },
+      { by: 'books_boba', text: '20 pages?? at 2am?? bestie I’m lucky if I read a caption', likes: 5300, time: '1h' },
+    ],
+  },
+
+  // ── Sienna Cole · @sienna.spills (drama commentator) ───────────────────
+  {
+    kind: 'reel', id: 'tt-sienna-apology', creator: 'sienna',
+    caption: 'the 2026 influencer apology pipeline, explained in 45 seconds 🎭 (I watched 3 hours of crying so you don’t have to) #influencergossip #apology #commentary',
+    hashtags: ['influencergossip', 'apology', 'commentary'],
+    sound: 'original sound - sienna.spills · dramatic piano + sip',
+    likes: 1560000, commentsCount: 24800, saves: 71200, shares: 68400,
+    media: M('fashion'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'THE INTERNET’S GROUP CHAT', position: 'top' },
+      { style: 'headline', text: 'The 2026 influencer apology pipeline', position: 'top', at: 0.04 },
+      { style: 'note', text: '1. Tone-deaf “get ready with me” during a crisis\n2. Delete within 20 minutes\n3. 14-minute crying video in a beige living room\n4. “I’m taking a social media break” (posts 3 hours later)\n5. “I’m going to therapy” (stories from a brand trip)\n6. “Thank you for holding me accountable” (drops a skincare line)', position: 'center', at: 0.2 },
+      { style: 'subtitle', text: 'anyway. new spill every night at midnight. sleep well 😘', position: 'bottom', at: 0.82 },
+    ],
+    tags: ['storytime', 'meta', 'envy', 'ragebait'],
+    valence: { spark: 13, envy: 5, numb: 1 },
+    comments: [
+      { by: 'delulu_dani', text: 'step 4 “I’m taking a break” followed by 9 story posts from a yacht', likes: 31200, time: '2h', creatorLiked: true },
+      { by: 'unemployed_but_cute', text: 'the skincare line at the end. she healed AND launched', likes: 19800, time: '1h' },
+      { by: 'tradwife_jen', text: 'I don’t know who this is about but I’m invested', likes: 12400, time: '1h', replies: 214 },
+    ],
+  },
+
+  // ── Roman Kale · @roman.lifts (looksmaxxing) ───────────────────────────
+  {
+    kind: 'reel', id: 'tt-roman-jawline', creator: 'roman',
+    caption: 'your jawline is recessed because you mouth-breathe at night. fix it in 30 days (no surgery, just discipline) 💀 #looksmaxxing #jawline #selfimprovement',
+    hashtags: ['looksmaxxing', 'jawline', 'selfimprovement'],
+    sound: 'original sound - roman.lifts · hard bass + clanking plates',
+    likes: 842000, commentsCount: 16800, saves: 52400, shares: 21300,
+    media: M('gym'), motion: 'zoomIn', duration: 13, filter: 'noir',
+    overlays: [
+      { style: 'chip', text: 'LOOKSMAXXING · DAY 1', position: 'top' },
+      { style: 'headline', text: 'Your jawline is recessed because you mouth-breathe at night', position: 'top', at: 0.04 },
+      { style: 'note', text: '☐ tape your mouth shut (yes, really)\n☐ chew 12 pieces of mastic gum\n☐ mew 24/7 (even now)\n☐ no seed oils\n☐ 6′2 minimum (can’t help you there)\n☐ tongue posture: roofline, not floor', position: 'center', at: 0.24 },
+      { style: 'subtitle', text: 'I’ll fix your face and your aura in 90 days. code ROMAN.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['fitness', 'beauty', 'anxiety', 'ragebait'],
+    valence: { dread: 8, envy: 6, spark: 10 },
+    comments: [
+      { by: 'gym_ghost', text: '“tape your mouth shut” brother I live alone', likes: 28400, time: '3h', creatorLiked: true },
+      { by: 'redflagdetector', text: 'telling people to mouth-tape from a gym selfie is insane', likes: 14200, time: '2h', replies: 132 },
+      { by: 'sleepmaxxer', text: 'I actually tried this and woke up with a jawline (I was just clenching)', likes: 6100, time: '1h' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-roman-cardio', creator: 'roman',
+    caption: 'STOP doing cardio. do this instead. (I’m 6’3 and I haven’t touched a treadmill since 2023) 🏋️ #fitness #gymtok #looksmaxxing',
+    hashtags: ['fitness', 'gymtok', 'looksmaxxing'],
+    sound: 'original sound - roman.lifts · hard bass + clanking plates',
+    likes: 394000, commentsCount: 9800, saves: 19800, shares: 9700,
+    media: M('workout'), motion: 'panLeft', duration: 12, filter: 'cool',
+    overlays: [
+      { style: 'chip', text: 'STOP DOING CARDIO', position: 'top' },
+      { style: 'headline', text: 'Stop doing cardio. Do this instead.', position: 'top', at: 0.04 },
+      { style: 'poll', text: 'What’s your excuse tonight?', sub: 'pick one', position: 'center', at: 0.26, options: [{ label: 'No time', pct: 54 }, { label: 'No discipline', pct: 46 }] },
+      { style: 'subtitle', text: 'your future self is watching you watch this from bed', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['fitness', 'ragebait', 'inspiration'],
+    valence: { dread: 4, envy: 5, spark: 9 },
+    comments: [
+      { by: 'monday_hater', text: 'excuse: it’s 1:40am', likes: 19200, time: '2h', creatorLiked: true },
+      { by: 'caffeine_iv', text: '“your future self is watching you watch this from bed” — I felt that in my soul', likes: 4300, time: '1h' },
+      { by: 'gym_ghost', text: 'the way “no discipline” is an option and not a diagnosis', likes: 8400, time: '1h' },
+    ],
+  },
+
+  // ── Kenji · @slurp.with.kenji (comfort cooking ASMR) ───────────────────
+  {
+    kind: 'reel', id: 'tt-kenji-pancakes', creator: 'kenji',
+    caption: 'midnight pancakes for one (under 10 minutes, no talking) 🥞 #midnightfood #asmr #comfortfood #pancakes',
+    hashtags: ['midnightfood', 'asmr', 'comfortfood', 'pancakes'],
+    sound: 'original sound - slurp.with.kenji · rainy kitchen + slow jazz',
+    likes: 742000, commentsCount: 3900, saves: 128000, shares: 28400,
+    media: M('pancakes'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: 'MIDNIGHT PANCAKES · NO TALKING', position: 'top' },
+      { style: 'headline', text: 'Midnight pancakes for one (under 10 minutes)', position: 'top', at: 0.05 },
+      { style: 'quote', text: '“You’re not hungry. You’re awake. But also: pancakes.”', sub: 'makes 6 · serves 1 (no notes)', position: 'center', at: 0.3 },
+      { style: 'subtitle', text: 'no talking. just syrup. follow for more food you’ll make at 2am.', position: 'bottom', at: 0.76 },
+    ],
+    tags: ['food', 'comfort', 'asmr', 'relatable'],
+    valence: { spark: 12, envy: 2, numb: 0 },
+    comments: [
+      { by: 'girl_dinner', text: 'saving this and never making it', likes: 5200, time: '2h', creatorLiked: true },
+      { by: 'matcha_maya', text: 'the way I ran to the kitchen at 1:12am', likes: 3100, time: '1h' },
+      { by: 'caffeine_iv', text: 'making this at 1am don’t test me', likes: 2400, time: '44m' },
+    ],
+  },
+  {
+    kind: 'reel', id: 'tt-kenji-burger', creator: 'kenji',
+    caption: 'the 1am smash burger that fixes everything (4 ingredients, no thoughts) 🍔 #midnightfood #asmr #comfortfood #burger',
+    hashtags: ['midnightfood', 'asmr', 'comfortfood', 'burger'],
+    sound: 'original sound - slurp.with.kenji · sizzle + lo-fi',
+    likes: 486000, commentsCount: 2700, saves: 64200, shares: 15900,
+    media: M('burger'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    overlays: [
+      { style: 'chip', text: '1AM SMASH BURGER', position: 'top' },
+      { style: 'headline', text: 'The 1am burger that fixes everything', position: 'top', at: 0.05 },
+      { style: 'note', text: '☐ beef (the whole pack)\n☐ cheese (2 slices, be serious)\n☐ bun (toasted in the pan)\n☐ sauce = mayo + whatever’s in the door\n☐ eat standing over the counter', position: 'center', at: 0.28 },
+      { style: 'subtitle', text: 'no talking. just crumbs. you deserve a hot meal at 1am.', position: 'bottom', at: 0.78 },
+    ],
+    tags: ['food', 'comfort', 'cute', 'relatable'],
+    valence: { spark: 11, envy: 2, numb: 0 },
+    comments: [
+      { by: 'caffeine_iv', text: 'I have all four ingredients and zero self-control. see you at 2.', likes: 2900, time: '3h' },
+      { by: 'girl_dinner', text: '“eat standing over the counter” is the only correct way', likes: 6100, time: '2h', creatorLiked: true },
+      { by: 'sleepdeprived', text: 'now I’m hungry AND awake. thanks Kenji', likes: 3800, time: '1h' },
+    ],
+  },
+];

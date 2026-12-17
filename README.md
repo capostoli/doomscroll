@@ -12,11 +12,48 @@
 
 DOOMSCROLL is an ultra-realistic, research-informed browser game about doomscrolling. You look at a real phone held in a real hand, in a dark bedroom at 11:47 PM. The phone is alive: it has a lock screen, live widgets, notifications, a battery that dies, a home screen, 19 built-in mini apps, and fully interactive, satirical replicas of **TikTok**, **Instagram** and **Facebook** that you can switch between at any time.
 
-There is no score and no winning move inside the feed. The only way out is to **put the phone down** — or keep scrolling until the 6:00 AM alarm does it for you. At the end, you get a night recap that shows what the algorithm noticed, how your feed changed you, what the research says, and one small thing to try tomorrow night.
+Inside them: **139 hand-written content items** across the three apps, **19 new 2026 creator personas** with full profile pages (bios, categories, locations, links, follower counts, real post grids, and a satirical “what the feed thinks of you” file), working Search → result → exact reel/post navigation, functional Instagram DMs with replies, a cross-app Following feed, and a **“Why am I seeing this?”** algorithm explainer on every reel and post.
+
+There is no score and no winning move inside the feed. The only way out is to **put the phone down** — or keep scrolling until the 6:00 AM alarm does it for you. Along the way, **reality checks** interrupt the loop to show you what the night is doing to your sleep, stress and attention, and at the end you get a night recap with **what tonight cost you**, what the algorithm noticed, and one small thing to try tomorrow night.
 
 Everything is local and client-side. No account, no backend, no tracking, no network calls at runtime.
 
 ![Home screen with live widgets, app badges, the coachmark, and the HUD](docs/screenshots/06-home.jpg)
+
+---
+
+## The danger of doomscrolling — front and center
+
+The research isn’t a disclaimer buried in a menu; it is part of the night.
+
+### Reality checks interrupt the loop
+At four points across the night (around 12:27 AM, 2:02 AM, 3:32 AM and 5:05 AM), the feed freezes behind a **Reality Check** card. It shows how much time you’ve lost, your current **Doom Index**, your feed mix, and four live body/brain readouts — then pairs them with one sourced fact and gives you three honest choices:
+
+1. **Take a 10-second breath** — a guided 4-4-4 breathing pause. Returning to the night lowers the spark penalty and is remembered in your recap.
+2. **End the night — put the phone down** — jumps straight to the put-down confirmation.
+3. **Keep scrolling anyway** — the game notes that you yielded. Most people do; the feed is counting on it.
+
+![Reality check overlay showing the Doom Index, sleep left, feed mix and live body readouts](docs/screenshots/10-reality-check.jpg)
+
+### The Doom Index and the live readout in the HUD
+- **Doom Index (0–100)** combines time lost, sleep spent and the mood of what you scrolled, with bands from *Low* to *Severe*. It lives under the HUD meters, in every Reality Check, in the ending recap and in the copyable recap text.
+- The right-hand **What this is doing to you** card replaces generic stats with four live readouts: *Sleep left tonight*, *Stress response*, *Attention*, and *Comparison* — each with a concrete detail (e.g. “Not a night. A nap with consequences.”) and a link straight into the research.
+- The right-hand *Tonight’s Slide*, inner monologue, IRL details, notification story beats and ending recap all still track the same 11:47 PM → 6:00 AM arc.
+
+### The research modal, rebuilt around the danger
+The title-screen button now opens **“The danger of doomscrolling — what the research says”**: a five-tab modal with *The danger*, *Why it hooks us*, *The numbers*, *What helps* and *Sources*, plus a live Doom Index readout while you’re playing. The Danger tab contains:
+
+- A no-nonsense **short version** and four headline stats.
+- **Six ways the feed gets you** — the stress loop (amygdala + cortisol), sleep theft, anxiety/depression/loss of control, attention shredding, comparison as default, and the threat-search loop that leaves you less informed. Each card links to its source.
+- **What one night of scrolling does, hour by hour** — five stages from the low-friction warm-up to 5–6 AM, with what happens in the feed and in your body.
+- **Signs you’re in the doom loop right now** — eight uncomfortable checks, many of which the game itself just made you do.
+
+![The Danger tab of the research modal: six sourced danger zones, headline stats and a timeline](docs/screenshots/07-danger-research.jpg)
+
+### The night recap now shows the invoice
+The ending screen adds **“What tonight cost you”**: a Doom Index ring, the equivalent of the time you spent (pages of a paperback, episodes, 90-minute sleep cycles), how much sleep is still possible before 6:00 AM, four cost rows (*Sleep, Focus, Nervous system, Numbness*), and a **Tomorrow’s forecast** inside the morning-after card. The Algorithm Insights list also notices whether you took a breath, how many Reality Checks you yielded to, how many creators you heard from, and how many times you asked the feed to explain itself.
+
+![Ending recap with the What tonight cost you section](docs/screenshots/12-ending-cost.jpg)
 
 ---
 
@@ -26,9 +63,9 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
 
 | | What you can do |
 |---|---|
-| **TikTok** | Vertical **For You** pager with 24 hand-written reels. Tap to pause, double-tap to like (with heart burst), swipe or scroll between videos, follow creators, open profiles, like/comment/save/share/repost/not-interested, marquee sounds, spinning audio disc, LIVE/Following tabs, Following interstitial, Friends page, Inbox, Search (trending, live results, on-screen keyboard), your Profile, and a fake Create camera. |
-| **Instagram** | Scrollable **Home feed** with 16 posts (photos, carousels, sponsored posts, suggested posts, reel previews), story tray with a full Stories viewer, double-tap-to-like, carousel arrows/dots, verified badges, "You're all caught up" divider, Activity, Direct messages with a chat view, **Reels** pager (14 reels), Explore/Search with filters and keyboard, Create flow, and a Profile with highlights and dynamic bio that reflects your hand/phone customization. |
-| **Facebook** | Scrollable **For you** feed with 19 posts mixing text rants, group posts, link previews, local news, memories, marketplace listings, sponsored posts, engagement bait and AI slop. Six-reaction picker (Like/Love/Haha/Wow/Sad/Angry), photo grids, link cards, featured comments, **Friends** (requests, people you may know, friend feed), **Groups**, **Marketplace** grid with filters, **Reels** (8 reels), Story cards, Search, Messenger with quick replies, a slide-in Menu, and a Create Post composer with idea prompts. |
+| **TikTok** | Vertical **For You** pager with **47 hand-written reels**. Tap to pause, double-tap to like (with heart burst), swipe or scroll between videos, follow creators, like/comment/save/share/repost, marquee sounds, spinning audio disc, LIVE button, **Following tab that shows real videos from creators you actually follow** (with functional Follow buttons and suggested accounts), Friends page, Inbox, **Search with matching accounts, hashtags and videos — tapping any video opens that exact video** — data-driven own Profile (Videos / Reposts / Liked), full **creator pages** with stats, bio, category, location, link pill, real video grid and a **“The feed’s file”** tab, Share → *Why am I seeing this?*, and a multi-mode fake Create camera. |
+| **Instagram** | Scrollable **Home feed** with **28 posts** (photos, carousels, sponsored posts, suggested posts, playable reel previews), story tray with a full Stories viewer, inline “Why am I seeing this?” link, double-tap-to-like, carousel arrows/dots, verified badges, "You're all caught up" divider, Activity, **functional Direct messages with typing indicator, send and auto-replies**, **Reels pager (24 reels)** with More → algorithm sheet, **Explore/Search where every tile is real content and tapping a reel opens that exact reel, tapping a post opens a post detail modal, and searches return accounts, hashtags and matching reels/posts**, Create flow, a **full creator profile page** (avatar ring, stats, category, bio, location, link, highlights, Posts/Reels/Tagged grid, Follow/Message, “What the feed thinks of you” file and similar accounts), your own Profile with highlights, and Home scroll-position preservation across tab switches. |
+| **Facebook** | Scrollable **For you** feed with **28 posts** mixing text rants, group posts, link previews, local news, memories, marketplace listings, sponsored posts, engagement bait and AI slop. Six-reaction picker (Like/Love/Haha/Wow/Sad/Angry), photo grids, link cards, featured comments, **Friends** (requests, people you may know, friend feed), **Groups**, **Marketplace** grid with filters, **Reels (12 reels)**, Story cards, **Search that opens the actual post in a detail modal**, Messenger with quick replies, a slide-in Menu, a Create Post composer with idea prompts, and *Why am I seeing this?* sheets on posts and reels. |
 
 <table>
   <tr>
@@ -37,14 +74,40 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
   </tr>
 </table>
 
-### 81 hand-written content items, zero lorem ipsum
+### 139 hand-written content items, zero lorem ipsum
 
-- **24 TikTok reels**, **14 Instagram Reels**, **16 Instagram posts**, **19 Facebook posts**, **8 Facebook Reels**, **11 stories** and **3 message threads**.
-- Each reel has its own layered "video": generated-from-stock photography with cinematic motion (zoom, pan, handheld), colour grade, grain, timed kinetic text, Notes cards, message bubbles, tweet cards, breaking-news lower thirds, live tickers, subtitles and kinetic captions that enter and exit on cue.
-- Every item has a curated comment section, plus realistic generic comments woven in by topic. Comments can be liked and replied to.
-- Posts have real copy — rent hikes, AI layoffs, flood alerts, conspiracy bait, private-jet envy, 5 AM routines, dating storytimes, true crime "Part 4", grocery receipts, study routines, quit-your-job candles, "I made $47k with AI" grifters, health-anxiety nurse videos, meta "4,000 weeks" posts… and on Facebook: neighborhood watch drama, engagement-bait country quizzes, Realtor humblebrags, group recipes, boomer rants, moving sales, "Daily Buzz Wire" AI news slop, and a dog named Biscuit.
+- **47 TikTok reels**, **24 Instagram Reels**, **28 Instagram posts**, **28 Facebook posts**, **12 Facebook Reels**, **11 stories** and **3 message threads** — every item has its own copy, overlays, tags, mood profile, curated comments and a place in the adaptive feed.
+- Each reel has its own layered "video": stock photography with cinematic motion (zoom, pan, handheld), colour grade, grain, timed overlays that enter and exit on cue — chip, headline, Notes card, message bubbles, tweet card, quote, breaking-news lower third, live ticker, subtitle, **interactive-style Poll card** (with vote bars) and **big-number Stat card** — plus catch-all meme cards.
+- Every item has a curated comment section, plus realistic generic comments woven in by topic. Comments can be liked and replied to; the on-screen keyboard works in comments, search, DMs and Messenger quick replies.
+- The 2026 additions keep the same satirical specificity as the originals: a **cortisol coach** selling a $197 reset, a **tiny-mic doctor** warning about seed oils and “94% of kitchens,” a **tradwife homesteader** waking at 5 AM for sourdough, a **finance hype bro** whose AI stock is “about to 10x,” a **dating coach** with a 47-point test, a **momfluencer** doing a 4 AM fridge restock, a **5-to-9 “that girl”** routine, an **AI automation grifter** with seven agents, an **anti-doomscroll creator** posting “put your phone down” videos at 2 AM (the feed serves them anyway), a **drama commentator** explaining the influencer apology pipeline, a **looksmaxxing coach**, and **midnight comfort cooking** for people eating at 1 AM.
+- On Instagram: **quiet luxury in Gstaad**, a **glucose-monitor biohacker** in Bali, a **van-life couple** who quit their jobs, a **nightlife DJ’s** 4 AM dumplings, a **corporate “what I spend in a week”** breakdown, a **$12M seed round to fix meetings**, and **carousel commentary** on the apology pipeline.
+- On Facebook: HOA gnome violations, a **boil-water advisory** and neighbors hearing helicopters, a water-taste conspiracy thread, an **oils MLM** recruitment post, a **pastor’s 2 AM “put the phone down”** note, a **“this one vegetable kills parasites”** AI-slop share, smoked-jerky recipes, a “6 years ago today” lake memory, and four new Reels (HOA lawn standoff, bedtime prayer, toxin-free oils, 4 AM brisket watch).
+- The three apps cross-reference the same people: following **@cortisol.claire** from her Instagram profile immediately fills your TikTok Following tab with her videos.
 
 <img src="docs/screenshots/02-tiktok.jpg" alt="TikTok-style For You feed: landlord rent increase POV reel with timed message overlay" width="100%" />
+
+![Instagram Explore: trending searches, filters, recent searches and a real-content grid where every tile opens the exact reel or post](docs/screenshots/08-explore.jpg)
+
+### 19 new creator profiles, built like the real thing
+
+Each new creator has a full **person-schema profile**: display name, handle, verified flag, follower count, following count, category, location, bio, link + link label, platform list, and an internal **archetype** used by the game’s satire (“wellness hustle / cortisol coach”, “tiny-mic expert / supplement funnel”, “finance hype bro / market guru”, “tradwife / homestead”, “anti-doomscroll meta creator”, “quiet luxury / old-money aesthetic”, “startup founder / build-in-public”, and more).
+
+On **TikTok**, the creator page shows a real follower/following/likes header, Follow + Message buttons, bio, category, location, link pill, a grid of **only that creator’s videos** with play counts (tap one to open that exact video), and a second tab — **The feed’s file** — written in the game’s voice: what the feed files them under, their top engagement tags, why the profile keeps surfacing, and their posting pattern.
+
+On **Instagram**, tapping a post author or reel username opens a full profile page with an avatar ring, posts/followers/following stats, category, bio, location, link, likes-across-recent-posts, story highlights, **Posts / Reels / Tagged** tabs with a real grid of that creator’s posts and reels, Follow/Message buttons, a **“What the feed thinks of @handle”** card, and a **You may also like** list of similar accounts computed from shared tags. Post tiles open a **post detail modal** with working like, comment, share, save, carousel and More → algorithm sheet; reel tiles jump straight into the Reels viewer on that exact reel.
+
+![A creator profile on Instagram with real post grid and the feed’s notes](docs/screenshots/09-ig-creator.jpg)
+
+### “Why am I seeing this?” — the algorithm explains itself
+
+Every app’s More / Share menu has a **Why am I seeing this?** sheet powered by the same signals the adaptive feed actually uses:
+
+- **What the feed has learned about you tonight** — your live interest scores with bars (e.g. Travel +6.0, Envy +5.2), how many posts you’ve seen, and the tags on this item (matched tags highlighted).
+- **Why this one surfaced** — is it a paid placement? An interest match with the exact weighted score? An exploration pick because you haven’t engaged with these tags yet? The early-night warm-up, prime-time escalation, late-night drift or last-hours comfort window? A threat match from high Dread, a comparison match from high Envy, a quick-hit boost when Numbness is high, or a dopamine rescue when spark is low? Plus the small seeded randomness term that keeps a feed feeling unpredictable.
+- **Your state right now** — Dread, Envy, Numbness, Focus and Dopamine, plus the current chapter and clock.
+- **Two controls** — *Not interested* (adjusts one signal, honestly labelled “For now”) and **Reset suggested content tonight**, which actually clears the interests the feed has learned and shows a toast. The sheet footer explains why the reset only lasts so long: the night keeps running on what holds your attention.
+
+![TikTok algorithm sheet with interest bars, reasons and your current state](docs/screenshots/11-why-sheet.jpg)
 
 ---
 
@@ -84,7 +147,10 @@ DOOMSCROLL is not just a mock-up; it is a small systemic game about how an endle
   - **Focus** — erodes with time, app switches and dread. Starts at 92.
   - Deltas are applied asymptotically so the night is an arc, not a sprint to 100 at 12:15 AM.
 - **A real adaptive feed.** Each post has tags and a valence profile. A seeded weighted picker balances your engagement history ("what you liked, saved, commented on or followed"), your current stats, the hour of the night, and exploration. Save/share/follow/repost/comment/reaction/clicked-ad weights multiple tags per tag. If it's 2:30 AM and your Dread and Envy are high, dread/envy-coded posts get boosted. If you're numb, high-spark posts get boosted. Late-night meta, nostalgic and comfort content starts creeping in, and comfort content still counts as engagement. The feed never runs out: when a pool is exhausted it samples among recently-unseen items.
-- **Algorithmic feedback is made visible.** Feed cards and reels carry "Suggested for you", "Based on posts you've interacted with", "Why you're seeing this" sheets, fake sponsored ads and "Not interested" buttons that are honest about how little they change.
+- **Reality checks & the Doom Index.** Four timed reality checks (12:27 AM, 2:02 AM, 3:32 AM, 5:05 AM) pause the loop with a live summary and sourced fact; each can be answered with a 10-second breathing pause, ending the night, or "keep scrolling anyway." The Doom Index (0–100) is derived from time lost, sleep spent and mood; alongside it, the HUD side rail shows four live body/brain readouts that shift from "Mostly yours" to "Buffering."
+- **Algorithmic feedback is made visible — for real.** Feed cards and reels carry "Suggested for you", "Based on posts you've interacted with", fake sponsored ads, "Not interested" buttons, and a **“Why am I seeing this?”** sheet in every app. The sheet is computed from the actual picker inputs: your interest scores with bars, mood matches (Dread/Envy/Numbness/Dopamine), the current time-of-night window, exploration, ad status, and the random term. **Reset suggested content tonight** actually clears those interests; **Not interested** honestly reduces one signal.
+- **Cross-app continuity.** Author keys are the single source of truth for follows across every surface: following someone on an Instagram profile or reel updates TikTok's Following tab, creator pages and reel buttons immediately. Search → result opens the exact reel/post in all three apps; Explore tiles are built from real content; creator pages link to real post/reel grids; and feed scroll positions are preserved when you switch tabs.
+- **Instagram DMs that talk back.** Direct messages have a chat view with sent/received bubbles, typing indicator, auto-replies from Claudia, Luke, Theo, Inès and Camille, and the on-screen keyboard. The comment sheet remains fully functional (liking comments, replying with @handles, posting as “you,” keyboard).
 - **A story told through notifications.** Ten timed beats fire on the clock across the night:
   1. 12:00 AM — Bedtime "Wind down" alarm goes off.
   2. 12:18 AM — Mom: "Did you see the news? Are you okay? Call me tomorrow xx".
@@ -98,9 +164,9 @@ DOOMSCROLL is not just a mock-up; it is a small systemic game about how an endle
   10. 5:47 AM — Mom: "Sweetheart, are you awake? I made too much coffee… I love you."
   Then 6:00 AM: the alarm triggers the ending.
   Message notifications open the thread; you can reply from the Messages app. Mom, Alex and Daniel reply back. Your replies are remembered in the ending recap ("You still texted Mom back tonight. The phone didn't have all of you.").
-- **The night changes around you.** Phase titles and inner monologue shift across the night (8 chapters), the HUD's *Tonight's Slide* tracks progress to 6:00 AM, the IRL card changes from "The room is dark and quiet" to birds and grey skies, the Weather app and lock screen glow shift toward dawn, and the scene backdrop warms with first light.
+- **The night changes around you.** Phase titles and inner monologue shift across the night (8 chapters), the HUD's *Tonight's Slide* tracks progress to 6:00 AM, the live readout card shifts from a dark, quiet room to birds and grey skies at dawn, the Weather app and lock screen glow shift toward dawn, and the scene backdrop warms with first light.
 - **Endings.** Different verdicts based on when and why you stopped and what your dominant loop was: *The Quick Escape*, *The Early Exit*, *The Spiral*, *The Comparison Trap*, *The Numb Scroll*, *You Put It Down*, and *The 6 A.M. Club* (with Dread, Envy, Numb and balanced variants), plus *Just Five More Minutes*.
-- **The recap is personal and data-driven.** Every recap computes your feed mix (dread-coded / comparison fuel / comfort / relatable-meta), peak and final stats, top engagement signals, number of app switches, what you texted, actions by type, and a dynamic list of "What the algorithm noticed". It pairs that with tailored, evidence-informed suggestions and sources for your dominant loop, and a "morning after" card that changes based on how long you scrolled.
+- **The recap is personal and data-driven.** Every recap computes your feed mix (dread-coded / comparison fuel / comfort / relatable-meta), peak and final stats, lowest focus, Doom Index, top engagement signals, number of app switches, what you texted, actions by type, and a dynamic list of "What the algorithm noticed" — including whether you took a breath at a Reality Check, how many you yielded to, how many distinct creators you heard from, and how many times you opened “Why am I seeing this?”. The **“What tonight cost you”** section turns the night into an invoice: equivalent pages/episodes/sleep cycles, sleep still possible before 6 AM, four cost rows (Sleep, Focus, Nervous system, Numbness) and **Tomorrow’s forecast**. It pairs all of that with tailored, evidence-informed suggestions and sources for your dominant loop, and a "morning after" card that changes based on how long you scrolled.
 
 <p align="center"><img src="docs/screenshots/05-ending.jpg" alt="DOOMSCROLL night recap ending screen: The Spiral" width="100%" /></p>
 
@@ -108,7 +174,9 @@ DOOMSCROLL is not just a mock-up; it is a small systemic game about how an endle
 
 ## Research behind the game
 
-Doomscrolling is the compulsive consumption of negative online content that elicits negative emotions. The term was first documented in a 2018 tweet, spread during the COVID-19 pandemic, and entered Merriam-Webster's dictionary in September 2023. The game's design — infinite feeds, algorithmic amplification, the stress loop, notifications that pull you back, the "just one more" inner voice — is built around the actual research and reporting below. Everything is also readable in-game from the title screen or Pause → **Read the research**, with clickable sources, quick facts, practical wind-down tips, and a crisis-support note.
+Doomscrolling is the compulsive consumption of negative online content that elicits negative emotions. The term was first documented in a 2018 tweet, spread during the COVID-19 pandemic, and entered Merriam-Webster's dictionary in September 2023. The game's design — infinite feeds, algorithmic amplification, the stress loop, notifications that pull you back, the "just one more" inner voice, Reality Checks and the Doom Index — is built around the actual research and reporting below. Everything is readable in-game from the title screen or Pause → **Read the research**: five tabs (*The danger*, *Why it hooks us*, *The numbers*, *What helps*, *Sources*), 16 clickable sources, sourced stat cards, six practical in-the-moment tips, eight wind-down tips, and a crisis-support note.
+
+The 2026 additions keep the nuance honest: the 44-study meta-analysis behind the headline correlations (anxiety r = .35, depression r = .35, distress r = .51, lower wellbeing r = −.29) is explicitly described as **correlational evidence that cannot establish causation**. The numbers are alarming enough without overclaiming.
 
 | Source | Why it matters in the game |
 |---|---|
@@ -122,6 +190,12 @@ Doomscrolling is the compulsive consumption of negative online content that elic
 | [Doomscrolling linked to poor physical and mental health, study finds — The Guardian (2022)](https://www.theguardian.com/society/2022/sep/06/doomscrolling-linked-to-poor-physical-and-mental-health-study-finds) | Survey of 1,100+ US adults: associations with stress, sleep problems and loneliness. |
 | [How Americans Feel About Doomscrolling — Morning Consult (2024)](https://pro.morningconsult.com/analysis/doomscrolling-impact-users-mood-2024) | Regular doomscrolling share by generation and self-reported mood effects. |
 | [Infinite scrolling — Wikipedia (Aza Raskin, CHI research)](https://en.wikipedia.org/wiki/Doomscrolling#Infinite_scrolling) | Infinite scroll removes stopping cues; Raskin later said it was designed to keep people online as long as possible. |
+| [Doomscrolling, mental health, and psychological well-being in adolescents and adults: a systematic review and meta-analysis — Li & Yin (2026), *Frontiers in Psychology*](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1893800/full) | 44 studies: doomscrolling associated with anxiety (r = .35), depression (r = .35), psychological distress (r = .51), lower wellbeing (r = −.29) and lower life satisfaction (r = −.25); the authors stress the evidence is largely correlational. Powers the *Numbers* tab, Reality Check #3 and the Doom Index framing. |
+| [Americans are ‘doomscrolling’ at bedtime, prioritizing screen time over sleep — American Academy of Sleep Medicine (2026)](https://aasm.org/americans-are-doomscrolling-at-bedtime-prioritizing-screen-time-over-sleep/) | Survey of 2,007 US adults: 38% say bedtime doomscrolling makes their sleep worse (46% of 18–24s), 26% regularly prioritize screen time over sleep, 50% use a screen in bed daily. AASM recommends 7+ hours and no handheld screens 30–60 minutes before bed. |
+| [How and when screens are used: comparing different screen activities and sleep in Norwegian university students — *Frontiers in Psychiatry* (2025)](https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2025.1548273/full) | 45,202 students: each extra hour of screen time after going to bed was linked to 59% higher odds of insomnia symptoms and 24 fewer minutes of sleep. |
+| [Doomscrolling again? Expert explains why we’re wired for worry — UC San Diego Today (2026)](https://today.ucsd.edu/story/doomscrolling-again-expert-explains-why-were-wired-for-worry) | Distressing news fuels anxiety and depression and interferes with sleep, especially for people already prone to worry; the next update feels like a possible source of certainty. |
+| [Explaining ranking: Instagram Feed, Stories, Reels, Explore and Search — Meta Transparency Center (2026)](https://transparency.meta.com/features/explaining-ranking/) | Meta’s system cards list the actions each surface predicts (like, comment, DM share, watching most of a reel, follow, save, Not interested). Backs the “Why am I seeing this?” sheet and the *Why it hooks us* tab. |
+| [From Optimization to “2016”: The TikTok Trends That Defined 2026 — Vogue Business (2026)](https://vogue.com/article/from-optimization-to-slopaganda-the-tiktok-trends-that-defined-2026) | The 2026 culture the new roster satirizes: tiny-mic “experts,” wellness reckoning and unplugging culture, “slopaganda,” 2016 nostalgia, and anti-scroll content (#ScreenZen) spreading through the same feeds it warns about. |
 
 The in-game suggestions are informed by the sources above: create an external stopping cue; keep the bedroom boring and charge the phone away from arm's reach; curate/unfollow accounts that leave you worse; name the need underneath (boredom, loneliness, uncertainty, avoidance); replace rather than just remove; pause and ask what you're about to feel; set a limit on threat-searching; and be kind to yourself — the apps are engineered by teams optimizing for attention.
 
@@ -136,15 +210,21 @@ The in-game suggestions are informed by the sources above: create an external st
 | **Scroll / swipe / drag** in a vertical feed | Move between reels (TikTok For You, Instagram Reels, Facebook Reels). On Instagram/Facebook Home feeds, scroll normally. |
 | **Click the video** (TikTok / Reels) or **Space** | Pause / resume playback. |
 | **Double-click / double-tap** a reel or photo | Like (with heart burst / reaction burst). |
+| **Search / Explore** (magnifying glass in any app) | Type a query with your keyboard or the on-screen keys. Every result is live: tap an account to open its full creator profile, tap a hashtag to refine, tap a reel or post to open that exact reel/post. In Instagram Explore, every tile opens the real reel or post it shows. |
+| **Tap a handle, avatar, or reel username** | Open the creator’s full profile — stats, bio, link, real post grid, Follow, similar accounts, and the feed’s satirical “file” on them. On Instagram, post tiles in a profile open a post detail modal. |
+| **More (…) or Share → “Why am I seeing this?”** | Open the algorithm sheet: live interest scores, the exact reasons this item surfaced, your current state, *Not interested*, and *Reset suggested content tonight*. |
+| **Comments / DMs** | Open comments to like, reply (auto-prefixes @handle), and post with the on-screen keyboard. Instagram DMs accept typed messages and auto-reply; Facebook Messenger has quick replies. |
+| **Reality Check** (appears at four milestones) | Take a 10-second breath (4-4-4 animation), end the night via the put-down confirmation, or tap “Keep scrolling anyway.” Keys are ignored while a Reality Check is open. |
 | **1 / 2 / 3** | Switch to TikTok / Instagram / Facebook (also works from the title screen to start straight in that app). |
-| **Esc** | Pause / close panels. In-app sheets and overlays intercept Escape first. |
+| **Esc** | Pause / close panels. In-app sheets, creator pages, post modals and overlays intercept Escape first. |
 | **M** | Mute / unmute sound. |
 | **Home indicator** (bottom bar inside the phone) | Go home. On lock screen / title: unlock. |
 | **Power hit zone** (right edge of the phone) | Lock / turn screen off; click again to wake to lock screen. |
 | **Volume hit zones** (left edge) | Toggle media volume with a toast. |
-| **HUD left panel** | Live clock, chapter, stats, feed switcher chips, Pause, Put the phone down. |
+| **HUD left panel** | Live clock, chapter, stats, Doom Index, feed switcher chips, Pause, Put the phone down. |
+| **Right side rail** | Tonight’s Slide, rotating inner monologue, and the live “What this is doing to you” card (sleep left, stress response, attention, comparison; Doom Index bar; button into the research). |
 | **Title screen swatches** or **Pause → Customize** | Customize hand and phone live. |
-| **Final ending screen** | Copy recap, start another night, change hand/phone, read the research. |
+| **Final ending screen** | Copy recap (now includes Doom Index and sleep math), read *What tonight cost you*, start another night, change hand/phone, read the research. |
 
 The whole game uses a fixed cinematic 1600×900 stage scaled to fit your viewport. On a portrait phone, the game asks you to rotate or use a laptop instead — and points out the irony.
 
@@ -159,9 +239,25 @@ npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # type-check + production build to dist/
 npm run preview    # serve the production build
 npm run typecheck  # tsc --noEmit
+npm test           # Vitest unit/content-integrity checks (11 tests)
+npm run playtest   # automated browser playthrough (85 checks) — with the dev server running
 ```
 
 No environment variables, API keys, backend, or runtime network requests are required. Everything — images, fonts, audio synthesis and game logic — is local.
+
+### Automated playtest
+
+`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves screenshots: it opens the research tabs, unlocks the phone, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, sends an Instagram DM and waits for the auto-reply, searches TikTok and asserts the **exact** result video opens, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions / search-to-post / Reels algorithm sheet, triggers all Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows and forecast, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending.
+
+```bash
+# terminal 1
+npm run dev
+# terminal 2
+npm run playtest
+# options: HEADED=1 (watch it), SHOT_DIR=./docs/playtest, CHROME_PATH=/path/to/chrome, BASE_URL=http://localhost:5173
+```
+
+The playtest fails on any console error or uncaught page error. `npm test` separately guards content integrity: unique item IDs, every referenced media file present under `public/`, real author/commenter keys, valid overlays, rich profiles for all 19 new creators, plus store logic (follow sync, `jumpToReel`, Reality Check milestones, ending snapshots, Doom Index math, feed mix and algorithm reasoning).
 
 ### Tech stack
 
@@ -171,6 +267,7 @@ No environment variables, API keys, backend, or runtime network requests are req
 - **lucide-react** for UI glyphs; hand-built SVG marks for brand-style app icons, Facebook reactions, and custom mini-app icons
 - **Web Audio API** for a procedural sound engine (room-tone brown noise, tap/click, like pop, scroll whoosh, message send/receive tones, iOS-style notification chime, camera shutter, lock/unlock) — no bundled audio files
 - **@fontsource-variable/inter** and **@fontsource/grand-hotel** (the Instagram-style script wordmark)
+- **playwright-core** (dev) for the automated browser playtest; **Vitest** (dev) for unit & content-integrity tests
 - No analytics, no cookies, no server. Customization and sound preference persist via `localStorage`.
 
 ### Project structure
@@ -180,27 +277,32 @@ public/
   assets/
     hero/       5 calibrated hero photographs (one per skin tone)
     media/      51 stock photos used for posts, reels, stories, mini apps
-    avatars/    creator + commenter portraits
+    avatars/    creator + commenter portraits (originals + 2026 roster)
   favicon.svg
+scripts/
+  playtest.mjs      automated 85-check Chrome playthrough (screenshots, console-error gate)
 src/
-  App.tsx             stage scaling, global shortcuts, idle clock, rotate hint
+  App.tsx             stage scaling, global shortcuts, idle clock, Reality Check mount, rotate hint
   main.tsx
   components/
     phoneGeometry.ts  photo-screen calibration constants
     PhoneRig.tsx      hero image, mirrored right hand, screen glow, bumper ring, hardware hit zones, scene backdrop
     PhoneUI.tsx       screen content router, status bar, notch, banners, home indicator, toasts, screen-off
-    apps/             TikTokApp.tsx, InstagramApp.tsx, FacebookApp.tsx
+    apps/             TikTokApp.tsx, InstagramApp.tsx, FacebookApp.tsx, IGCreatorProfile.tsx (full IG creator page)
     os/               LockScreen.tsx, HomeScreen.tsx, MiniApps.tsx (19 mini apps)
-    shared/           ReelVideo.tsx, useReelDeck.ts (swipe/drag/wheel pager), Sheets.tsx (comments/share/more), FakeKeyboard.tsx, StoryViewer.tsx, Icons.tsx, NotifIcon.tsx
-    ui/               TitleScreen.tsx, CustomizeControls.tsx, HUD.tsx, Modals.tsx (pause/customize/help/put-down/research), EndingScreen.tsx
+    shared/           ReelVideo.tsx (incl. poll/stat overlays), useReelDeck.ts, Sheets.tsx, AlgorithmSheet.tsx (“Why am I seeing this?”), FakeKeyboard.tsx, StoryViewer.tsx, Icons.tsx, NotifIcon.tsx
+    ui/               TitleScreen.tsx, CustomizeControls.tsx, HUD.tsx (+ SideRail danger readout), Modals.tsx (5-tab research), RealityCheck.tsx, EndingScreen.tsx
   game/
     types.ts          data model
-    store.ts          Zustand store: clock, battery, events, stats, adaptive feed, interactions, messages, endings, preferences
-    helpers.ts        phase arc, monologues, verdicts, ending insights
-    content/          tiktok.ts, instagram.ts, facebook.ts, people.ts, story.ts, research.ts, config.ts
+    store.ts          Zustand store: clock, battery, events, stats, adaptive feed, follows, jumpToReel, Reality Checks, algorithm/searches, endings, preferences
+    helpers.ts        phase arc, monologues, verdicts, ending insights, algorithm reasoning, creator item queries
+    store.test.ts     Vitest: content integrity + store/danger/algorithm logic
+    content/          tiktok.ts, tiktok-2026.ts, instagram.ts, instagram-2026.ts, facebook.ts, facebook-2026.ts,
+                      people.ts (new creator profiles), danger.ts (Reality Checks, Doom Index, body readout, night cost),
+                      research.ts (danger zones, timeline, warning signs, fact cards, 16 sources), story.ts, config.ts
   styles/             base.css, phone.css, sheets.css, tiktok.css, instagram.css, facebook.css, os.css, modals.css
   utils/              time.ts, sound.ts
-docs/screenshots/     README screenshots
+docs/screenshots/     README screenshots (incl. new danger/reality-check/creator/why/cost shots)
 .github/workflows/    GitHub Pages deployment
 ```
 
@@ -216,26 +318,33 @@ A seeded PRNG makes the draw deterministic per state, and the chosen seed advanc
 
 ### Adding or editing content
 
-All feed content lives in `src/game/content/`. A `ReelItem` needs `creator` (a key in `PEOPLE`), `caption`, `sound`, stats, `media`, `overlays`, `tags`, `valence` and `comments`. Overlay styles available: `chip`, `headline`, `quote`, `note`, `message`, `tweet`, `breaking`, `lowerThird`, `ticker`, `subtitle`, `meme`; overlays with the same style replace each other sequentially, and `at` controls when they appear (0–1 across `duration` seconds). A `PostItem` is used for Instagram/Facebook feeds and supports photo, carousel, reel preview, link preview, marketplace, sponsored and text-only styles. Pools, skins/finishes/wallpapers and story lists are registered in `content/config.ts`.
+All feed content lives in `src/game/content/` — the original pools in `tiktok.ts`, `instagram.ts`, `facebook.ts` and the 2026 roster in `tiktok-2026.ts`, `instagram-2026.ts`, `facebook-2026.ts`, concatenated in `config.ts` (`ALL_TT_REELS`, `ALL_IG_REELS`, `ALL_IG_POSTS`, `ALL_FB_POSTS`, `ALL_FB_REELS`). A `ReelItem` needs `creator` (a key in `PEOPLE`), `caption`, `sound`, stats, `media`, `overlays`, `tags`, `valence` and `comments`.
 
-Story beats (notifications and incoming chat messages) are in `content/story.ts`. The help modal's numbers in `src/game/helpers.ts → getPhase()` define chapter boundaries.
+Overlay styles: `chip`, `headline`, `quote`, `note`, `message`, `tweet`, `breaking`, `lowerThird`, `ticker`, `subtitle`, `meme`, plus **`poll`** (uses `text`, optional `sub`, and `options: [{ label, pct }]` for vote bars) and **`stat`** (uses `sub` for the big number, `text` for the caption, optional `kicker`). Overlays with the same style replace each other sequentially, and `at` controls when they appear (0–1 across `duration` seconds); center overlays of *different* styles would overlap, so use one center style per beat or chain the same style.
+
+A `PostItem` is used for Instagram/Facebook feeds and supports photo, carousel, reel preview, link preview, marketplace, sponsored and text-only styles. Pools, skins/finishes/wallpapers and story lists are registered in `content/config.ts`.
+
+**Adding a creator with a full profile:** add an entry to `PEOPLE` in `people.ts` with `name`, `handle`, `avatar` (file under `public/assets/avatars/`), `verified`, `followers`, `following`, `category`, `location`, `link`, `linkLabel`, `bio`, `archetype`, and `platforms`; give at least one item the matching `creator`/`author` key. Search, creator pages, similar-account lists, the “feed’s file,” TikTok Following, and the build-time integrity tests all pick the person up automatically. Avatars are lazy-loaded from `assets/avatars/`; `npm test` fails if any referenced media/avatar file is missing, if IDs collide, or if a commenter key isn’t in `PEOPLE`.
+
+Story beats (notifications and incoming chat messages) are in `content/story.ts`. Reality Check timings and sourced copy are in `content/danger.ts → REALITY_MILESTONES`; the five research tabs and the Danger content live in `components/ui/Modals.tsx` and `content/research.ts`. The chapter boundaries in `src/game/helpers.ts → getPhase()` match the help modal.
 
 ---
 
 ## Accuracy, realism & design notes
 
 - **What's intentionally faithful:** aspect ratios, bottom navigation structure, button placement, iconography, header treatments, interaction patterns (double-tap like, reaction picker, story progress bars, comment sheets expanding with the keyboard, link previews, marketplace grids, notification banners), system-level chrome (status bar, notch, Dynamic Island-style cut-out, home indicator, lock screen widgets, app badges) and the emotional texture of each feed's content.
-- **What's intentionally satirical / fictional:** every account, post, comment, headline, message, ad, statistic within a post, and product. No real news events, people, or brands are depicted. The "Daily Brief Wire" AI-slop posts, the "47% screen time" alert use fictional or clearly framed comedic numbers; research figures cited in the research modal come from the sources listed above.
+- **What's intentionally satirical / fictional:** every account, post, comment, headline, message, ad, statistic within a post, and product — including all 19 new creators, their bios, courses, follower counts, archetypes, and the “feed’s file” notes on their profiles. No real news events, people, influencers, or brands are depicted. The “Daily Brief Wire” AI-slop posts and the “47% screen time” alert use fictional or clearly framed comedic numbers; research figures cited in the research modal, Reality Checks, stat cards and ending recap come from the sources listed above. The 2026 roster’s personas (cortisol coach, tiny-mic doctor, tradwife homesteader, finance hype bro, dating coach, momfluencer restock, “that girl” 5-to-9, AI automation grifter, anti-doomscroll creator, drama recapper, looksmaxxing coach, quiet-luxury travel, glucose biohacker, van-life couple, DJ, founder, corporate UGC, midnight comfort cooking, gym 75-Hard) are satirical composites inspired by the broader 2026 creator-culture reporting cited in the sources — not portraits of real people.
 - **Trademarks & affiliation:** DOOMSCROLL is a work of commentary and parody. It is **not affiliated with, endorsed by, or sponsored by** TikTok, ByteDance, Instagram, Facebook, or Meta. Names and recognizable interface conventions are referenced to depict and critique the real-world experience; all trademarks belong to their respective owners.
-- **Images:** hero photograph is Pexels photo #6278759 ("Person Holding Black iPhone" by Artem Podrez). Additional stock photographs are from Pexels and Unsplash. Creator/commenter avatars are from randomuser.me. All are used under their respective free licenses for this demo; see credits below.
+- **Images:** hero photograph is Pexels photo #6278759 ("Person Holding Black iPhone" by Artem Podrez). Additional stock photographs are from Pexels and Unsplash (the 2026 items reuse the same curated local photo library with new motion, grades, timing and overlays). Creator/commenter avatars are from randomuser.me (new 2026 portraits fetched for this build and stored locally). All are used under their respective free licenses for this demo; see credits below.
 - **Audio:** fully procedural via Web Audio API — no samples, music, or third-party audio files.
-- **Performance:** one scaled 1600×900 stage, CSS transforms/animations for motion, lazy image decoding in long feeds. The app is a single static bundle; the JS is ~620 KB minified (~185 KB gzip) and all media is local.
+- **Performance:** one scaled 1600×900 stage, CSS transforms/animations for motion, lazy image decoding in long feeds. The app is a single static bundle; the JS is ~780 KB minified (~231 KB gzip) and all media is local.
 
 ---
 
 ## Credits & licenses
 
-- **Code, game design, writing, UI/CSS, content, calibration & build:** built for this project, 2026. Code released under the [MIT License](LICENSE).
+- **Code, game design, writing, UI/CSS, content, calibration, 2026 depth expansion & build:** built for this project, 2026. Code released under the [MIT License](LICENSE).
+- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 85 assertions + screenshots) and `src/game/store.test.ts` (Vitest content-integrity and logic tests).
 - **Hero photograph:** [Pexels #6278759 — "Person Holding Black iPhone"](https://www.pexels.com/photo/person-holding-black-iphone-6278759/) by Artem Podrez, used under the Pexels license. Five hand-skin-tone variants were derived from this photo for customization.
 - **Stock photography:** [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license) images used under their respective free licenses. A full mapping of which stock photo belongs to which post is in `src/game/content/` and `src/components/os/MiniApps.tsx`.
 - **Avatars:** [randomuser.me](https://randomuser.me/) portraits and generated LEGO-style placeholder faces.

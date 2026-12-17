@@ -55,7 +55,7 @@ export function TitleScreen() {
             <ArrowRight size={21} />
           </button>
           <button type="button" className="title-secondary" onClick={() => { sound.tap(); setModal('research'); }}>
-            <BookOpen size={16} /><span>What the research says about doomscrolling</span>
+            <BookOpen size={16} /><span>The danger of doomscrolling — what the research says</span>
           </button>
         </div>
 

@@ -231,8 +231,8 @@ kbd {
 
 /* ─────────────  Side rail (right)  ───────────── */
 .side-rail {
-  position: absolute; right: 44px; top: 54px; width: 300px; z-index: 120; pointer-events: none;
-  display: flex; flex-direction: column; gap: 18px;
+  position: absolute; right: 44px; top: 46px; width: 300px; z-index: 120; pointer-events: none;
+  display: flex; flex-direction: column; gap: 12px;
   animation: railIn .6s cubic-bezier(.2, .8, .2, 1) both;
 }
 @keyframes railIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
@@ -267,6 +267,28 @@ kbd {
 .irl-row svg { margin-top: 2px; flex: none; opacity: .75; }
 .irl-row strong { display: block; font-size: 12px; font-weight: 650; color: rgba(255,255,255,.9); }
 .irl-row span { display: block; font-size: 11px; color: rgba(255,255,255,.48); margin-top: 2px; }
+
+/* ─────────────  Side rail: "What this is doing to you"  ───────────── */
+.thought-text { font-size: 21px; }
+.danger-card { padding: 14px 15px 12px; }
+.danger-card .side-label { margin-bottom: 8px; }
+.danger-doom-track { height: 5px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; margin-bottom: 5px; }
+.danger-doom-track i { display: block; height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.danger-doom-note { font-size: 10.5px; font-weight: 620; letter-spacing: -.005em; margin-bottom: 5px; }
+.danger-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); color: rgba(255,255,255,.72); }
+.danger-row svg { margin-top: 2px; flex: none; opacity: .78; }
+.danger-row strong { display: block; font-size: 11.5px; font-weight: 620; color: rgba(255,255,255,.72); }
+.danger-row strong b { font-weight: 730; color: #fff; margin-left: 2px; }
+.danger-row span { display: block; font-size: 10.2px; line-height: 1.35; color: rgba(255,255,255,.46); margin-top: 1px; }
+.danger-row.tone-ok strong b { color: #8fe6cf; }
+.danger-row.tone-warn strong b { color: #f7bd78; }
+.danger-row.tone-bad strong b { color: #ff8f8f; }
+.danger-row.tone-bad svg { color: #ff8f8f; opacity: 1; }
+.danger-irl { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 8px; margin-top: 2px; border-top: 1px solid rgba(255,255,255,.07); font-size: 9.8px; color: rgba(255,255,255,.42); }
+.danger-irl span { display: inline-flex; align-items: center; gap: 4px; }
+.danger-more { pointer-events: auto; width: 100%; margin-top: 9px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255, 122, 110, .13); border: 1px solid rgba(255, 130, 120, .28); color: #ffc9be; font-size: 11px; font-weight: 660; transition: background .16s, transform .16s, color .16s; }
+.danger-more:hover { background: rgba(255, 122, 110, .24); color: #fff; transform: translateY(-1px); }
+.danger-more svg:last-child { opacity: .7; }
 
 /* ─────────────  Title screen  ───────────── */
 .title-scrim {
@@ -322,7 +344,7 @@ kbd {
 .title-cta-text { display: flex; flex-direction: column; line-height: 1.2; flex: 1; }
 .title-cta-text strong { font-size: 15.5px; font-weight: 750; letter-spacing: -.015em; }
 .title-cta-text em { font-style: normal; font-size: 11px; color: rgba(18, 19, 24, .6); margin-top: 3px; }
-.title-secondary { display: inline-flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,.7); max-width: 190px; padding: 8px 0; transition: color .15s; }
+.title-secondary { display: inline-flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,.7); max-width: 242px; padding: 8px 0; transition: color .15s; }
 .title-secondary:hover { color: #fff; }
 .title-secondary svg { flex: none; opacity: .75; }
 .title-footnote { margin: 11px 0 0; font-size: 11.5px; color: rgba(255,255,255,.5); }

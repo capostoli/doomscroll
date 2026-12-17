@@ -6,7 +6,8 @@ import { TitleScreen } from './components/ui/TitleScreen';
 import { HUD, SideRail } from './components/ui/HUD';
 import { EndingScreen } from './components/ui/EndingScreen';
 import { Modals } from './components/ui/Modals';
-import { useGame, isCoreApp } from './game/store';
+import { RealityCheck } from './components/ui/RealityCheck';
+import { useGame } from './game/store';
 import { sound } from './utils/sound';
 
 function RotateHint() {
@@ -73,6 +74,7 @@ export default function App() {
       const typing = !!target?.closest('input, textarea, [contenteditable="true"]');
       if (typing) return;
       const st = useGame.getState();
+      if (st.realityCheck) return;
       if (st.modal !== null) {
         if (e.key === 'Escape') {
           if (st.modal === 'research' || st.modal === 'customize' || st.modal === 'help' || st.modal === 'putdown') {
@@ -95,7 +97,7 @@ export default function App() {
       } else if (e.key === 'Escape') {
         if (st.phase === 'playing' && !st.locked && !st.displayOff) {
           // In-app sheets and overlays own the Escape key while they are open.
-          const appOverlayOpen = document.querySelector('.sheet-layer, .story-viewer, .tt-creator-page, .tt-create-overlay, .ig-create, .ig-overlay-panel, .fb-overlay, .photo-lightbox');
+          const appOverlayOpen = document.querySelector('.sheet-layer, .story-viewer, .tt-creator-page, .tt-create-overlay, .ig-create, .ig-overlay-panel, .ig-creator-page, .ig-post-modal, .fb-overlay, .photo-lightbox');
           if (!appOverlayOpen) {
             st.setModal('pause');
             e.preventDefault();
@@ -132,6 +134,7 @@ export default function App() {
             </>
           )}
           {phase === 'ending' && <EndingScreen />}
+          {phase === 'playing' && <RealityCheck />}
           <Modals />
         </div>
       </div>

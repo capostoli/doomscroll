@@ -14,6 +14,7 @@ import type { InteractionState, PostItem, ReelItem } from '../../game/types';
 import { ReelVideo } from '../shared/ReelVideo';
 import { useReelDeck } from '../shared/useReelDeck';
 import { CommentSheet, ShareSheet, MoreSheet, type MoreOption } from '../shared/Sheets';
+import { AlgorithmSheet } from '../shared/AlgorithmSheet';
 import { ReactionIcon, REACTION_META, type ReactionType, FacebookWordmark, VerifiedBadge } from '../shared/Icons';
 import { StoryViewer } from '../shared/StoryViewer';
 import { FakeKeyboard } from '../shared/FakeKeyboard';
@@ -95,7 +96,8 @@ function FBPostCard({
   const liked = !!inter.liked;
   const reaction: ReactionType | undefined = inter.reaction || (liked ? 'like' : undefined);
   const reacted = !!reaction || liked;
-  const followed = !!inter.followedAuthor;
+  const followedKeys = useGame((s) => s.followed);
+  const followed = followedKeys.includes(authorKey(item));
   const media = item.media || [];
 
   useEffect(() => {
@@ -308,6 +310,9 @@ function FBPostCard({
 
 /* ─────────────────────────  FB feed engine  ───────────────────────── */
 
+// Preserve each feed's scroll offset across tab switches (like the real app).
+const FB_FEED_SCROLL: Record<string, number> = {};
+
 function FBFeed({
   feedKey,
   poolId,
@@ -325,6 +330,7 @@ function FBFeed({
   const ensureFeed = useGame((s) => s.ensureFeed);
   const loadMore = useGame((s) => s.loadMore);
   const [sheet, setSheet] = useState<{ type: 'comments' | 'share' | 'more'; itemId: string } | null>(null);
+  const [whyItem, setWhyItem] = useState<PostItem | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastLoad = useRef(0);
 
@@ -332,11 +338,17 @@ function FBFeed({
     ensureFeed(feedKey, poolId, initial);
   }, [feedKey, poolId, initial, ensureFeed]);
 
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && FB_FEED_SCROLL[feedKey]) el.scrollTop = FB_FEED_SCROLL[feedKey];
+  }, [feedKey]);
+
   const items = ids.map((id) => getItemById(id)).filter(Boolean) as PostItem[];
   const sheetItem = sheet ? (getItemById(sheet.itemId) as PostItem | undefined) : null;
 
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
+    FB_FEED_SCROLL[feedKey] = el.scrollTop;
     const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
     if (remaining < el.clientHeight * 1.0) {
       const now = performance.now();
@@ -352,7 +364,7 @@ function FBFeed({
     return [
       { key: 'save', label: inter.saved ? 'Unsave post' : 'Save post', sub: inter.saved ? undefined : 'Add this to your saved items.', icon: <Bookmark size={19} />, onClick: () => { useGame.getState().engage(item.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You will not look at it again.', 'bookmark', 'good'); } },
       { key: 'hide', label: 'Hide post', sub: 'See fewer posts like this.', icon: <EyeOff size={19} />, onClick: () => { useGame.getState().engage(item.id, 'notInterested'); toast('Post hidden. We’ll show you something similar in a minute.', 'eyeOff'); } },
-      { key: 'why', label: 'Why am I seeing this?', sub: 'Because you or people like you stopped on similar posts.', icon: <Info size={19} />, onClick: () => toast('You stopped. That is the whole reason.', 'info') },
+      { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this post surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(item) },
       { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { useGame.getState().engage(item.id, 'link'); toast('Link copied', 'link', 'good'); } },
       { key: 'report', label: 'Report post', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
     ];
@@ -370,8 +382,9 @@ function FBFeed({
       <div className="fb-feed-loading"><Loader2 size={18} className="spin" /><span>Loading more posts…</span></div>
       <div className="fb-feed-end">You’re all caught up on the posts we chose for you. There are more. There are always more.</div>
       {sheet && sheetItem && sheet.type === 'comments' && <CommentSheet item={sheetItem} variant="facebook" theme="light" onClose={() => setSheet(null)} />}
-      {sheet && sheetItem && sheet.type === 'share' && <ShareSheet item={sheetItem} variant="facebook" theme="light" onClose={() => setSheet(null)} />}
+      {sheet && sheetItem && sheet.type === 'share' && <ShareSheet item={sheetItem} variant="facebook" theme="light" onClose={() => setSheet(null)} onWhy={() => setWhyItem(sheetItem)} />}
       {sheet && sheetItem && sheet.type === 'more' && <MoreSheet title="Post options" options={moreOptions(sheetItem)} theme="light" variant="facebook" onClose={() => setSheet(null)} />}
+      {whyItem && <AlgorithmSheet item={whyItem} variant="facebook" theme="light" onClose={() => setWhyItem(null)} />}
     </div>
   );
 }
@@ -537,7 +550,7 @@ function FBMarketplaceTab() {
 
 /* ─────────────────────────  FB overlays: search, messenger, menu, composer  ───────────────────────── */
 
-function FBSearchOverlay({ onClose }: { onClose: () => void }) {
+function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenPost: (postId: string) => void }) {
   useFbPrevStatus('black');
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(true);
@@ -588,7 +601,7 @@ function FBSearchOverlay({ onClose }: { onClose: () => void }) {
           <>
             <div className="fb-panel-heading">Results for “{query.trim()}”</div>
             {results.map((p) => (
-              <button type="button" className="fb-search-result" key={p.id} onClick={() => { toast('You opened a post from search. There is no way back to your evening.', 'search'); onClose(); }}>
+              <button type="button" className="fb-search-result" key={p.id} onClick={() => { useGame.getState().registerSearch(); onOpenPost(p.id); }}>
                 <img src={authorAvatar(p)} alt="" />
                 <div><strong>{getAuthor(p).name}</strong><span>{p.caption.slice(0, 72)}…</span><em>{p.group || 'Public post'} · {p.timeLabel}</em></div>
                 {p.media?.[0] && <img className="fb-search-res-thumb" src={p.media[0]} alt="" />}
@@ -740,19 +753,22 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
   const [sheet, setSheet] = useState<null | 'comments' | 'share' | 'more'>(null);
   const [moreOptions, setMoreOptions] = useState<MoreOption[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [whyItem, setWhyItem] = useState<ReelItem | null>(null);
   const interactions = useGame((s) => s.interactions);
+  const followedKeys = useGame((s) => s.followed);
   const userComments = useGame((s) => s.userComments);
   const engage = useGame((s) => s.engage);
   const item = deck.item;
 
   const openMore = () => {
     if (!item) return;
-    const inter = useGame.getState().interactions[item.id] || {};
+    const cur = item;
+    const inter = useGame.getState().interactions[cur.id] || {};
     setMoreOptions([
-      { key: 'save', label: inter.saved ? 'Unsave reel' : 'Save reel', icon: <Bookmark size={19} />, onClick: () => { engage(item.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You’ll forget by morning.', 'bookmark', 'good'); } },
-      { key: 'copy', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { engage(item.id, 'link'); toast('Link copied', 'link', 'good'); } },
-      { key: 'why', label: 'Why am I seeing this?', sub: 'Because you watched a similar reel to the end.', icon: <Info size={19} />, onClick: () => toast('You watched it to the end. That is the whole reason.', 'info') },
-      { key: 'not', label: 'Not interested', icon: <EyeOff size={19} />, onClick: () => { engage(item.id, 'notInterested'); toast('You’ll see fewer reels like this. (Until you watch one.)', 'eyeOff'); } },
+      { key: 'save', label: inter.saved ? 'Unsave reel' : 'Save reel', icon: <Bookmark size={19} />, onClick: () => { engage(cur.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You’ll forget by morning.', 'bookmark', 'good'); } },
+      { key: 'copy', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { engage(cur.id, 'link'); toast('Link copied', 'link', 'good'); } },
+      { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this reel surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(cur) },
+      { key: 'not', label: 'Not interested', icon: <EyeOff size={19} />, onClick: () => { engage(cur.id, 'notInterested'); toast('You’ll see fewer reels like this. (Until you watch one.)', 'eyeOff'); } },
       { key: 'report', label: 'Report reel', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
     ]);
     setSheet('more');
@@ -766,7 +782,7 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
   const p = getAuthor(item);
   const authorImg = authorAvatar(item);
   const liked = !!inter.liked;
-  const followed = !!inter.followedAuthor;
+  const followed = followedKeys.includes(authorKey(item));
   const paused = deck.paused;
   const duration = item.duration || 12;
   const captionLong = item.caption.length > 90;
@@ -839,7 +855,7 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
           <div className="fb-reel-user">
             <img src={authorImg} alt="" />
             <strong>{p.name}</strong>
-            <button type="button" className={`fb-reel-follow ${followed ? 'on' : ''}`} onClick={() => { engage(item.id, 'follow'); if (!followed) toast(`Following ${p.name}`, 'userCheck', 'good'); }}>{followed ? 'Following' : 'Follow'}</button>
+            <button type="button" className={`fb-reel-follow ${followed ? 'on' : ''}`} onClick={() => { engage(item.id, 'follow'); toast(followed ? `Unfollowed ${p.name}` : `Following ${p.name}`, 'userCheck', 'good'); }}>{followed ? 'Following' : 'Follow'}</button>
           </div>
           <p className={`fb-reel-caption ${expandedId === item.id ? 'expanded' : ''}`}>
             {expandedId === item.id || !captionLong ? item.caption : item.caption.slice(0, 86) + '…'}
@@ -852,8 +868,45 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
       </div>
 
       {sheet === 'comments' && <CommentSheet item={item} variant="facebook" theme="dark" onClose={() => setSheet(null)} />}
-      {sheet === 'share' && <ShareSheet item={item} variant="facebook" theme="dark" onClose={() => setSheet(null)} />}
+      {sheet === 'share' && <ShareSheet item={item} variant="facebook" theme="dark" onClose={() => setSheet(null)} onWhy={() => setWhyItem(item)} />}
       {sheet === 'more' && <MoreSheet title="Reel options" options={moreOptions} theme="dark" variant="facebook" onClose={() => setSheet(null)} />}
+      {whyItem && <AlgorithmSheet item={whyItem} variant="facebook" theme="dark" onClose={() => setWhyItem(null)} />}
+    </div>
+  );
+}
+
+/* ─────────────────────────  FB post modal (from Search / creator links)  ───────────────────────── */
+
+function FBPostModal({ itemId, onClose }: { itemId: string; onClose: () => void }) {
+  useFbPrevStatus('black');
+  const item = getItemById(itemId) as PostItem | undefined;
+  const [sheet, setSheet] = useState<{ type: 'comments' | 'share' | 'more'; itemId: string } | null>(null);
+  const [whyItem, setWhyItem] = useState<PostItem | null>(null);
+  if (!item) return null;
+  const buildMore = (): MoreOption[] => {
+    const inter = useGame.getState().interactions[item.id] || {};
+    return [
+      { key: 'save', label: inter.saved ? 'Unsave post' : 'Save post', sub: 'Add this to your saved items.', icon: <Bookmark size={19} />, onClick: () => { useGame.getState().engage(item.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You will not look at it again.', 'bookmark', 'good'); } },
+      { key: 'hide', label: 'Hide post', sub: 'See fewer posts like this.', icon: <EyeOff size={19} />, onClick: () => { useGame.getState().engage(item.id, 'notInterested'); toast('Post hidden. We’ll show you something similar in a minute.', 'eyeOff'); } },
+      { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this post surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(item) },
+      { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { useGame.getState().engage(item.id, 'link'); toast('Link copied', 'link', 'good'); } },
+      { key: 'report', label: 'Report post', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
+    ];
+  };
+  return (
+    <div className="fb-overlay fb-post-modal" data-no-swipe>
+      <div className="fb-overlay-top">
+        <button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button>
+        <strong>Post</strong>
+        <span />
+      </div>
+      <div className="fb-post-modal-scroll">
+        <FBPostCard item={item} onSheet={(type, id) => setSheet({ type, itemId: id })} />
+      </div>
+      {sheet && sheet.type === 'comments' && <CommentSheet item={item} variant="facebook" theme="light" onClose={() => setSheet(null)} />}
+      {sheet && sheet.type === 'share' && <ShareSheet item={item} variant="facebook" theme="light" onClose={() => setSheet(null)} onWhy={() => setWhyItem(item)} />}
+      {sheet && sheet.type === 'more' && <MoreSheet title="Post options" options={buildMore()} theme="light" variant="facebook" onClose={() => setSheet(null)} />}
+      {whyItem && <AlgorithmSheet item={whyItem} variant="facebook" theme="light" onClose={() => setWhyItem(null)} />}
     </div>
   );
 }
@@ -863,14 +916,15 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
 export function FacebookApp() {
   const [tab, setTab] = useState<FBTab>('home');
   const [overlay, setOverlay] = useState<null | 'search' | 'messages' | 'menu' | 'composer'>(null);
+  const [focusPostId, setFocusPostId] = useState<string | null>(null);
   const setStatusColor = useGame((s) => s.setStatusColor);
   const setModal = useGame((s) => s.setModal);
   const notifications = useGame((s) => s.notifications);
   const unread = notifications.filter((n) => n.unread && (n.target === 'facebook' || n.app === 'facebook')).length;
 
   useEffect(() => {
-    setStatusColor(tab === 'reels' ? 'white' : 'black');
-  }, [tab, setStatusColor]);
+    setStatusColor(tab === 'reels' && !focusPostId ? 'white' : 'black');
+  }, [tab, focusPostId, setStatusColor]);
 
   // close overlays when tab changes via menu
   const goTab = (t: FBTab) => {
@@ -915,10 +969,11 @@ export function FacebookApp() {
       {tab === 'marketplace' && <FBMarketplaceTab />}
       {tab === 'reels' && <FBReelsView onExit={() => { setTab('home'); sound.tap(); }} />}
 
-      {overlay === 'search' && <FBSearchOverlay onClose={() => setOverlay(null)} />}
+      {overlay === 'search' && <FBSearchOverlay onClose={() => setOverlay(null)} onOpenPost={(postId) => { setOverlay(null); setFocusPostId(postId); }} />}
       {overlay === 'messages' && <FBMessengerOverlay onClose={() => setOverlay(null)} />}
       {overlay === 'menu' && <FBMenuOverlay onClose={() => setOverlay(null)} onNavigate={goTab} onCustomize={() => { setOverlay(null); setModal('customize'); }} />}
       {overlay === 'composer' && <FBComposer onClose={() => setOverlay(null)} />}
+      {focusPostId && <FBPostModal itemId={focusPostId} onClose={() => setFocusPostId(null)} />}
     </div>
   );
 }

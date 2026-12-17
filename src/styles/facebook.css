@@ -368,3 +368,9 @@
 .fb-reels-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 34; background: rgba(255,255,255,.18); pointer-events: none; }
 .fb-reels-progress span { display: block; height: 100%; background: rgba(255,255,255,.86); animation: progressFill linear infinite; }
 .fb-reels-progress span.paused { animation-play-state: paused; }
+
+/* 2026 depth: post detail overlay opened from Search */
+.fb-post-modal { z-index: 133; background: #f0f2f5; }
+.fb-post-modal .fb-overlay-top { background: #fff; }
+.fb-post-modal-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 64px; scrollbar-width: none; }
+.fb-post-modal-scroll::-webkit-scrollbar { display: none; }

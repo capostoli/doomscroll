@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import type {
   AppId,
   BannerNotification,
@@ -27,7 +27,8 @@ import {
   INITIAL_NOTIFICATIONS,
   STORY_EVENTS,
 } from './content/story';
-import { DEFAULT_CUSTOMIZATION, getItemById, getPool, POOLS } from './content/config';
+import { DEFAULT_CUSTOMIZATION, getItemById, getPool } from './content/config';
+import { REALITY_MILESTONES } from './content/danger';
 import { START_MIN, END_MIN, clockLabel, clockParts } from '../utils/time';
 import { sound, haptic } from '../utils/sound';
 
@@ -100,6 +101,14 @@ function makeSession() {
     dateBase: new Date(),
     idleSeconds: 0,
     statusColor: 'white' as 'white' | 'black',
+    // â”€â”€ Depth systems â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    realityCheck: null as string | null,
+    realityChecksSeen: [] as string[],
+    realityChecksYielded: [] as string[],
+    breathsTaken: 0,
+    algorithmsOpened: 0,
+    searchCount: 0,
+    lowestFocus: 92,
   };
 }
 
@@ -250,6 +259,13 @@ interface AppState {
   dateBase: Date;
   idleSeconds: number;
   statusColor: 'white' | 'black';
+  realityCheck: string | null;
+  realityChecksSeen: string[];
+  realityChecksYielded: string[];
+  breathsTaken: number;
+  algorithmsOpened: number;
+  searchCount: number;
+  lowestFocus: number;
   // prefs
   custom: Customization;
   soundOn: boolean;
@@ -286,6 +302,14 @@ interface AppState {
   finishGame: (reason: EndingReason) => void;
   applyStoryDread: (amount?: number) => void;
   viewedNotification: () => void;
+  // depth actions
+  toggleFollowAuthor: (authorKey: string) => void;
+  jumpToReel: (feedKey: string, poolId: string, itemId: string) => void;
+  resolveRealityCheck: (choice: 'continue' | 'putdown', opts?: { breathed?: boolean }) => void;
+  markBreath: () => void;
+  registerAlgorithmOpen: () => void;
+  registerSearch: () => void;
+  resetInterests: () => void;
 }
 
 const prefs = loadPrefs();
@@ -496,6 +520,19 @@ export const useGame = create<AppState>((set, get) => ({
       focus: clampStat(s.stats.focus - dm * 0.03),
     };
 
+    // â”€â”€ Reality checks: the game interrupts the loop at a few milestones â”€â”€
+    let realityCheck = s.realityCheck;
+    let realityChecksSeen = s.realityChecksSeen;
+    if (!alarm && !realityCheck && s.phase === 'playing') {
+      const crossed = REALITY_MILESTONES
+        .filter((m) => m.elapsed > prevElapsed && m.elapsed <= elapsed && !s.realityChecksSeen.includes(m.id))
+        .sort((a, b) => b.elapsed - a.elapsed);
+      if (crossed.length) {
+        realityCheck = crossed[0].id;
+        realityChecksSeen = [...s.realityChecksSeen, ...crossed.map((m) => m.id)];
+      }
+    }
+
     set({
       timeMin: next,
       battery,
@@ -505,6 +542,9 @@ export const useGame = create<AppState>((set, get) => ({
       notifications,
       banners,
       chats,
+      realityCheck,
+      realityChecksSeen,
+      lowestFocus: Math.min(s.lowestFocus, stats.focus),
     });
 
     if (alarm) get().finishGame('alarm');
@@ -512,7 +552,7 @@ export const useGame = create<AppState>((set, get) => ({
 
   tick: () => {
     const s = get();
-    if (s.phase !== 'playing' || s.locked || s.displayOff || s.modal) return;
+    if (s.phase !== 'playing' || s.locked || s.displayOff || s.modal || s.realityCheck) return;
     s.advanceMin(1);
   },
 
@@ -541,7 +581,13 @@ export const useGame = create<AppState>((set, get) => ({
       numb: Math.max(s.peaks.numb, stats.numb),
     };
     const viewedByApp = { ...s.viewedByApp, [app]: (s.viewedByApp[app] || 0) + 1 };
-    set({ viewedIds: [...s.viewedIds, id], stats, peaks, viewedByApp });
+    set({
+      viewedIds: [...s.viewedIds, id],
+      stats,
+      peaks,
+      viewedByApp,
+      lowestFocus: Math.min(s.lowestFocus, stats.focus),
+    });
     const cost = item.kind === 'reel' ? (surface === 'reels' ? 3 : 2) : isAd ? 1 : 2;
     get().advanceMin(cost);
   },
@@ -594,13 +640,18 @@ export const useGame = create<AppState>((set, get) => ({
         }
         break;
       }
-      case 'follow': {
-        if (cur.followedAuthor) {
+      case 'follow':
+      case 'followAuthor': {
+        // `followed` (author keys) is the single source of truth so every surface
+        // (feed cards, reels, creator pages, Following tab) stays in sync.
+        const isFollowing = followed.includes(authorKey);
+        if (isFollowing) {
           next.followedAuthor = false;
           counters.follows = Math.max(0, counters.follows - 1);
           const idx = followed.indexOf(authorKey);
           if (idx >= 0) followed.splice(idx, 1);
           addInterest(-1.2);
+          sound.unliked();
         } else {
           next.followedAuthor = true;
           counters.follows += 1;
@@ -609,21 +660,6 @@ export const useGame = create<AppState>((set, get) => ({
           advance = 1;
           sound.pop();
           haptic(10);
-        }
-        break;
-      }
-      case 'followAuthor': {
-        if (cur.followedAuthor) {
-          next.followedAuthor = false;
-          const idx = followed.indexOf(authorKey);
-          if (idx >= 0) followed.splice(idx, 1);
-        } else {
-          next.followedAuthor = true;
-          if (!followed.includes(authorKey)) followed.push(authorKey);
-          addInterest(3.0);
-          counters.follows += 1;
-          advance = 1;
-          sound.pop();
         }
         break;
       }
@@ -689,6 +725,77 @@ export const useGame = create<AppState>((set, get) => ({
     }
     if (advance > 0) get().advanceMin(advance);
     if (toastText) get().pushToast(toastText);
+  },
+
+  toggleFollowAuthor: (authorKey) => {
+    const s = get();
+    if (s.phase !== 'playing') return;
+    const on = !s.followed.includes(authorKey);
+    const followed = on ? [...s.followed, authorKey] : s.followed.filter((k) => k !== authorKey);
+    const counters = { ...s.counters, follows: Math.max(0, s.counters.follows + (on ? 1 : -1)) };
+    set({ followed, counters });
+    if (on) {
+      const st = get().stats;
+      set({ stats: { ...st, spark: clampStat(st.spark + 0.8) } });
+      sound.pop();
+      haptic(10);
+      get().advanceMin(1);
+    } else {
+      sound.unliked();
+    }
+  },
+
+  jumpToReel: (feedKey, poolId, itemId) => {
+    const s = get();
+    const feed = s.feeds[feedKey];
+    if (!feed) {
+      set({ feeds: { ...s.feeds, [feedKey]: { ids: [itemId], index: 0 } } });
+      return;
+    }
+    const existing = feed.ids.indexOf(itemId);
+    if (existing >= 0) {
+      set({ feeds: { ...s.feeds, [feedKey]: { ...feed, index: existing } } });
+      return;
+    }
+    const ids = [...feed.ids];
+    const at = Math.max(0, Math.min(ids.length, feed.index + 1));
+    ids.splice(at, 0, itemId);
+    set({ feeds: { ...s.feeds, [feedKey]: { ids, index: at } } });
+    void poolId;
+  },
+
+  resolveRealityCheck: (choice, opts) => {
+    const s = get();
+    const rc = s.realityCheck;
+    if (!rc) return;
+    if (choice === 'putdown') {
+      set({ realityCheck: null, modal: 'putdown' });
+      return;
+    }
+    const breathed = !!opts?.breathed;
+    set({
+      realityCheck: null,
+      // "Yielded" specifically means: tapped “keep scrolling anyway” without pausing.
+      realityChecksYielded:
+        breathed || s.realityChecksYielded.includes(rc) ? s.realityChecksYielded : [...s.realityChecksYielded, rc],
+      stats: { ...s.stats, spark: clampStat(s.stats.spark - (breathed ? 0.4 : 1.5)) },
+    });
+    sound.tap();
+  },
+
+  markBreath: () => {
+    const s = get();
+    if (!s.realityCheck || s.breathsTaken > 0) return;
+    set({ breathsTaken: s.breathsTaken + 1 });
+  },
+
+  registerAlgorithmOpen: () => set({ algorithmsOpened: get().algorithmsOpened + 1 }),
+
+  registerSearch: () => set({ searchCount: get().searchCount + 1 }),
+
+  resetInterests: () => {
+    set({ interests: {} });
+    get().pushToast('Suggested content reset. The feed is starting over — for tonight.', 'sparkles', 'good');
   },
 
   setReaction: (id, reaction) => {
@@ -892,6 +999,13 @@ export const useGame = create<AppState>((set, get) => ({
       peakDread: s.peaks.dread,
       peakEnvy: s.peaks.envy,
       peakNumb: s.peaks.numb,
+      lowestFocus: Math.min(s.lowestFocus, s.stats.focus),
+      realityChecksSeen: s.realityChecksSeen.length,
+      realityChecksYielded: s.realityChecksYielded.length,
+      breathsTaken: s.breathsTaken,
+      algorithmsOpened: s.algorithmsOpened,
+      searches: s.searchCount,
+      creatorsFollowed: [...s.followed],
     };
     set({
       phase: 'ending',
@@ -903,6 +1017,7 @@ export const useGame = create<AppState>((set, get) => ({
       toasts: [],
       locked: true,
       displayOff: false,
+      realityCheck: null,
     });
     sound.whooshEnd();
   },
@@ -918,3 +1033,4 @@ export const useTimeInfo = () => {
 };
 
 export type { AppState };
+

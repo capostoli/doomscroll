@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
   Moon, Sun, Sunrise, Clock3, Heart, Repeat2, BookOpen, Settings2, Copy, Check, RotateCcw, ArrowRight, Smartphone, MessageCircle,
-  BatteryMedium, AlarmClock, BedDouble, Sparkles, Share2, Eye, UserRound, Coffee,
+  AlarmClock, BedDouble, Eye, Flame,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { computeEndingInsights, computeVerdict, endingLabel, getPhase } from '../../game/helpers';
+import { computeEndingInsights, computeVerdict, endingLabel } from '../../game/helpers';
 import { getItemById } from '../../game/content/config';
-import { RESEARCH_SOURCES, WIND_DOWN_TIPS } from '../../game/content/research';
+import { WIND_DOWN_TIPS, getSource } from '../../game/content/research';
+import { computeNightCost } from '../../game/content/danger';
 import { clockLabel, formatDuration, START_MIN } from '../../utils/time';
-import { Icon } from '../shared/Icons';
 
 export function EndingScreen() {
   const phase = useGame((s) => s.phase);
@@ -42,13 +42,16 @@ export function EndingScreen() {
     };
     const keys = tipKeysByDominant[verdict.dominant] || tipKeysByDominant.balanced;
     const tips = Array.from(new Set(keys)).map((i) => WIND_DOWN_TIPS[i]);
-    const sources = verdict.dominant === 'dread'
-      ? [RESEARCH_SOURCES[3], RESEARCH_SOURCES[1], RESEARCH_SOURCES[7]]
-      : verdict.dominant === 'envy'
-        ? [RESEARCH_SOURCES[4], RESEARCH_SOURCES[5], RESEARCH_SOURCES[2]]
-        : verdict.dominant === 'numb'
-          ? [RESEARCH_SOURCES[6], RESEARCH_SOURCES[8], RESEARCH_SOURCES[9]]
-          : [RESEARCH_SOURCES[0], RESEARCH_SOURCES[8], RESEARCH_SOURCES[9]];
+    const sourceIds =
+      verdict.dominant === 'dread'
+        ? ['american-brain-foundation', 'frontiers-meta-2026', 'infinite-scrolling']
+        : verdict.dominant === 'envy'
+          ? ['sharma-2022', 'doomscrolling-scale-2022', 'guardian-2022']
+          : verdict.dominant === 'numb'
+            ? ['frontiers-sleep-2025', 'aasm-2026', 'guardian-2022']
+            : ['wikipedia-doomscrolling', 'aasm-2026', 'guardian-2022'];
+    const sources = sourceIds.map(getSource);
+    const cost = computeNightCost(ending);
     const elapsed = ending.timeMin - START_MIN;
     const morningTitle = ending.reason === 'alarm'
       ? 'Your alarm goes off while the phone is still in your hand.'
@@ -64,11 +67,11 @@ export function EndingScreen() {
         : elapsed < 200
           ? 'The posts blurred together by the end. The things you actually wanted to remember — the idea, the person, the rest — were never in the feed.'
           : 'You texted back the people who matter, or you meant to. The feed will still be here tonight. The morning was only here once.';
-    return { verdict, insights, mix, tips, sources, morningTitle, morningBody, topTag };
+    return { verdict, insights, mix, tips, sources, morningTitle, morningBody, topTag, cost };
   }, [ending]);
 
   if (phase !== 'ending' || !ending || !analysis) return null;
-  const { verdict, insights, mix, tips, sources, morningTitle, morningBody, topTag } = analysis;
+  const { verdict, insights, mix, tips, sources, morningTitle, morningBody, topTag, cost } = analysis;
   const elapsed = ending.timeMin - START_MIN;
   const c = ending.counters;
   const replyNames: Record<string, string> = { mom: 'Mom', alex: 'Alex', work: 'Daniel (Work)' };
@@ -76,7 +79,7 @@ export function EndingScreen() {
   const totalActions = c.likes + c.comments + c.saves + c.shares + c.reposts + c.follows + c.storyViews;
 
   const copyRecap = () => {
-    const text = `DOOMSCROLL — ${verdict.title}\nPut the phone down at ${endingLabel(ending.timeMin)} · ${formatDuration(elapsed)} lost · ${ending.viewedIds.length} posts · Dread ${Math.round(ending.stats.dread)} / Envy ${Math.round(ending.stats.envy)} / Numbness ${Math.round(ending.stats.numb)}\nPlay the night yourself: https://capostoli.github.io/doomscroll/`;
+    const text = `DOOMSCROLL — ${verdict.title}\n${ending.reason === 'alarm' ? 'The 6:00 AM alarm ended it' : `Put the phone down at ${endingLabel(ending.timeMin)}`} · ${formatDuration(elapsed)} lost · ${ending.viewedIds.length} posts seen · Doom index ${cost.doomIndex} (${cost.doomLabel})\nDread ${Math.round(ending.stats.dread)} / Envy ${Math.round(ending.stats.envy)} / Numbness ${Math.round(ending.stats.numb)} / Focus ${Math.round(ending.stats.focus)}\nTonight’s sleep if you close your eyes now: ${ending.reason === 'alarm' ? 'none' : cost.sleepLeftLabel}.\nPlay the night yourself: https://capostoli.github.io/doomscroll/`;
     try {
       void navigator.clipboard?.writeText(text);
     } catch {
@@ -112,6 +115,7 @@ export function EndingScreen() {
               <span><Eye size={14} /> <b>{ending.viewedIds.length}</b> posts seen</span>
               <span><Repeat2 size={14} /> <b>{ending.switches}</b> app switches</span>
               <span><Heart size={14} /> <b>{totalActions}</b> tap{totalActions === 1 ? '' : 's'}</span>
+              <span style={{ color: cost.doomColor }}><Flame size={14} /> Doom index <b>{cost.doomIndex}</b> · {cost.doomLabel}</span>
             </div>
           </div>
           <div className="ending-hero-right">
@@ -130,6 +134,36 @@ export function EndingScreen() {
                 {mix.map((m) => <div key={m.key}><span style={{ background: m.color }} /><strong>{m.pct}%</strong><em>{m.label}</em><small>{m.note}</small></div>)}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="ending-cost" aria-label="What tonight cost you">
+          <div className="ending-cost-head">
+            <div>
+              <div className="ending-col-head">
+                <span className="ending-col-num">00</span>
+                <div>
+                  <h2>What tonight cost you</h2>
+                  <p>The feed kept its minutes. Here is the invoice it doesn’t show you.</p>
+                </div>
+              </div>
+              <div className="ending-cost-trade"><Clock3 size={14} /><span>{formatDuration(elapsed)} of attention could have been {cost.trade}</span></div>
+              <div className="ending-cost-sleep"><BedDouble size={14} /><span>{cost.sleepNote}</span></div>
+            </div>
+            <div className="ending-cost-doom" style={{ borderColor: `${cost.doomColor}55`, background: `${cost.doomColor}14` }}>
+              <div className="ending-cost-doom-ring" style={{ color: cost.doomColor }}>
+                <strong>{cost.doomIndex}</strong><span>/ 100</span>
+              </div>
+              <div><em>DOOM INDEX</em><strong style={{ color: cost.doomColor }}>{cost.doomLabel}</strong><span>Built from time lost, sleep spent and the mood of what you scrolled.</span></div>
+            </div>
+          </div>
+          <div className="ending-cost-rows">
+            {cost.rows.map((r) => (
+              <div className={`ending-cost-row tone-${r.tone}`} key={r.key}>
+                <div className="ending-cost-row-top"><span>{r.label}</span><strong>{r.value}</strong></div>
+                <p>{r.note}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -165,7 +199,7 @@ export function EndingScreen() {
                   <span>{s.title}</span><em>{s.publisher} · {s.year}</em>
                 </a>
               ))}
-              <button type="button" className="ending-more-research" onClick={() => setModal('research')}>Read all {RESEARCH_SOURCES.length} sources &amp; the full explainer <ArrowRight size={13} /></button>
+              <button type="button" className="ending-more-research" onClick={() => setModal('research')}>Read the danger, all the sources &amp; the full explainer <ArrowRight size={13} /></button>
             </div>
           </div>
 
@@ -179,6 +213,7 @@ export function EndingScreen() {
               </div>
               <h3>{morningTitle}</h3>
               <p>{morningBody}</p>
+              <div className="morning-forecast"><strong>Tomorrow’s forecast</strong><span>{cost.morningForecast}</span></div>
               <div className="morning-facts">
                 <div><Moon size={14} /><span>Tonight’s sleep window</span><strong>{elapsed >= 373 ? '0h 00m' : elapsed >= 340 ? 'under 1h' : 'still possible'}</strong></div>
                 <div><AlarmClock size={14} /><span>Your 9:00 AM shift</span><strong>{ending.reason === 'alarm' ? 'starts in 3h' : 'still ahead'}</strong></div>

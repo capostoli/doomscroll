@@ -1,4 +1,4 @@
-export type AppId = 'tiktok' | 'instagram' | 'facebook';
+﻿export type AppId = 'tiktok' | 'instagram' | 'facebook';
 
 export type MiniAppId =
   | 'messages'
@@ -93,6 +93,19 @@ export interface Person {
   verified?: boolean;
   followers?: string;
   bio?: string;
+  /** Extended creator profile fields (used on full creator pages). */
+  following?: string;
+  category?: string;
+  location?: string;
+  link?: string;
+  /** Internal archetype label, shown in the "why" sheet and recaps as satire. */
+  archetype?: string;
+  /** One-line pinned "quote" / bio link label shown on creator pages. */
+  linkLabel?: string;
+  /** Platforms this creator actually posts on. */
+  platforms?: AppId[];
+  /** How many accounts this creator follows (fallback derived if omitted). */
+  followersExact?: number;
 }
 
 export interface CommentSeed {
@@ -125,7 +138,9 @@ export type OverlayStyle =
   | 'chip'
   | 'ticker'
   | 'lowerThird'
-  | 'meme';
+  | 'meme'
+  | 'poll'
+  | 'stat';
 
 export interface ReelOverlay {
   style: OverlayStyle;
@@ -135,6 +150,8 @@ export interface ReelOverlay {
   at?: number;
   accent?: string;
   position?: 'top' | 'center' | 'bottom' | 'lower';
+  /** For `poll` overlays: the options and their vote shares. */
+  options?: Array<{ label: string; pct: number }>;
 }
 
 export type Motion = 'zoomIn' | 'zoomOut' | 'panLeft' | 'panRight' | 'panUp' | 'handheld' | 'static';
@@ -313,6 +330,14 @@ export interface EndingSnapshot {
   peakDread: number;
   peakEnvy: number;
   peakNumb: number;
+  lowestFocus?: number;
+  /** Reality checks: how many appeared, how many were dismissed with "keep scrolling", breaths taken. */
+  realityChecksSeen?: number;
+  realityChecksYielded?: number;
+  breathsTaken?: number;
+  algorithmsOpened?: number;
+  searches?: number;
+  creatorsFollowed?: string[];
 }
 
 export type ModalId = null | 'customize' | 'pause' | 'research' | 'help' | 'insights' | 'putdown';
@@ -326,3 +351,4 @@ export interface SettingsState {
   brightness: number;
   trueTone: boolean;
 }
+

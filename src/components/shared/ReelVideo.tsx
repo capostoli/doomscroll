@@ -106,6 +106,32 @@ export function ReelVideo({
                 );
               case 'subtitle':
                 return timedWrap(o, 'ov-pos-bottom', <div className="ov ov-subtitle">{o.text}</div>);
+              case 'poll':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <div className="ov ov-poll">
+                    <div className="ov-poll-head"><span>POLL</span><em>{o.sub || 'Tap to vote'}</em></div>
+                    <div className="ov-poll-q">{o.text}</div>
+                    <div className="ov-poll-opts">
+                      {(o.options || [{ label: 'Yes', pct: 68 }, { label: 'No', pct: 32 }]).map((op, idx) => (
+                        <div className="ov-poll-opt" key={idx}>
+                          <span className="ov-poll-fill" style={{ width: `${op.pct}%` }} />
+                          <strong>{op.label}</strong>
+                          <em>{op.pct}%</em>
+                        </div>
+                      ))}
+                    </div>
+                  </div>,
+                );
+              case 'stat':
+                return timedWrap(
+                  o, 'ov-pos-center',
+                  <div className="ov ov-stat">
+                    <div className="ov-stat-num">{o.sub || '87%'}</div>
+                    <div className="ov-stat-label">{o.text}</div>
+                    {o.kicker && <div className="ov-stat-foot">{o.kicker}</div>}
+                  </div>,
+                );
               default:
                 return timedWrap(o, 'ov-pos-center', <div className="ov ov-meme">{o.text}</div>);
             }

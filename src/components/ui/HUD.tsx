@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownToLine, BookOpen, Clock3, Heart, HelpCircle, Moon, Pause, Play, Power, Volume2, VolumeX, AlarmClock, Sparkles, BatteryLow, BatteryMedium,
+  Activity, Eye, Flame, ArrowRight,
 } from 'lucide-react';
-import { useGame, isCoreApp } from '../../game/store';
+import { useGame } from '../../game/store';
 import { getMonologues, getPhase } from '../../game/helpers';
+import { computeDoomIndex, doomBand, computeBodyReadout } from '../../game/content/danger';
 import { clockLabel, clockParts, dateInfo, formatCount, formatDuration, hoursUntilAlarm, START_MIN, END_MIN } from '../../utils/time';
 import { SKIN_MAP, FINISH_MAP, WALLPAPER_MAP, PHONE_HERO } from '../../game/content/config';
 import { OSAppIcon } from '../shared/Icons';
@@ -44,7 +46,8 @@ export function HUD() {
   const unlockToHome = useGame((s) => s.unlockToHome);
   const wakeFromTap = useGame((s) => s.wakeFromTap);
   const started = timeMin - START_MIN;
-
+  const doom = computeDoomIndex(stats, timeMin);
+  const doomInfo = doomBand(doom);
   const phaseInfo = getPhase(timeMin);
   const parts = clockParts(timeMin);
   const step = Math.min(7, Math.max(1, Math.round((started / (END_MIN - START_MIN)) * 7) + (phaseInfo.segment === 0 ? 0 : 0)));
@@ -95,6 +98,7 @@ export function HUD() {
             <StatBar label="Focus" value={stats.focus} color="#6fdcc4" hint={stats.focus < 48 ? 'Eroding' : undefined} />
           </div>
           <div className="hud-stat-foot">
+            <span title={`Doom index ${doom}: how much of tonight the loop has taken`} style={{ color: doomInfo.color }}><Flame size={12} /> Doom index {doom} · {doomInfo.label}</span>
             <span><Sparkles size={12} /> Dopamine {Math.round(stats.spark)}</span>
             <span><Clock3 size={12} /> {views} posts seen</span>
             <span><ArrowDownToLine size={12} /> {switches} app switch{switches === 1 ? '' : 'es'}</span>
@@ -144,6 +148,13 @@ export function HUD() {
   );
 }
 
+const READOUT_ICON = {
+  sleep: Moon,
+  stress: Activity,
+  attention: Sparkles,
+  compare: Eye,
+} as const;
+
 export function SideRail() {
   const phase = useGame((s) => s.phase);
   const timeMin = useGame((s) => s.timeMin);
@@ -151,12 +162,16 @@ export function SideRail() {
   const battery = useGame((s) => s.battery);
   const locked = useGame((s) => s.locked);
   const displayOff = useGame((s) => s.displayOff);
+  const setModal = useGame((s) => s.setModal);
   const timeStr = clockLabel(timeMin);
   const phaseInfo = getPhase(timeMin);
   const elapsed = timeMin - START_MIN;
   const pct = Math.max(0, Math.min(100, (elapsed / (END_MIN - START_MIN)) * 100));
   const until = hoursUntilAlarm(timeMin);
   const thoughts = useMemo(() => getMonologues(timeMin, stats), [timeMin, stats]);
+  const doom = computeDoomIndex(stats, timeMin);
+  const band = doomBand(doom);
+  const readouts = computeBodyReadout(stats, timeMin);
   const [ti, setTi] = useState(0);
 
   useEffect(() => {
@@ -201,11 +216,26 @@ export function SideRail() {
         <p className="thought-text">“{thought}”</p>
       </div>
 
-      <div className="side-card irl-card">
-        <div className="side-label"><span>IN REAL LIFE</span></div>
-        <div className="irl-row"><Moon size={14} /><div><strong>{phaseInfo.dawn > 0.45 ? 'The sky is turning grey.' : 'The room is dark and quiet.'}</strong><span>{phaseInfo.dawn > 0.45 ? 'Birds are starting outside.' : 'Everyone else is asleep.'}</span></div></div>
-        <div className="irl-row">{battery <= 20 ? <BatteryLow size={14} /> : <BatteryMedium size={14} />}<div><strong>{battery}% battery</strong><span>{battery <= 20 ? 'Low Power Mode is on.' : 'No charger within arm’s reach.'}</span></div></div>
-        <div className="irl-row"><AlarmClock size={14} /><div><strong>9:00 AM — Opening shift</strong><span>Alarm set for 6:00 AM.</span></div></div>
+      <div className="side-card danger-card">
+        <div className="side-label"><span>WHAT THIS IS DOING TO YOU</span><em style={{ color: band.color }}>Doom {doom}</em></div>
+        <div className="danger-doom-track" title={`Doom index ${doom}: ${band.note}`}><i style={{ width: `${Math.max(4, doom)}%`, background: band.color }} /></div>
+        <div className="danger-doom-note" style={{ color: band.color }}>{band.label} — {band.note}</div>
+        {readouts.map((r) => {
+          const Icon = READOUT_ICON[r.key];
+          return (
+            <div className={`danger-row tone-${r.tone}`} key={r.key}>
+              <Icon size={14} />
+              <div><strong>{r.label}: <b>{r.value}</b></strong><span>{r.detail}</span></div>
+            </div>
+          );
+        })}
+        <div className="danger-irl">
+          <span>{phaseInfo.dawn > 0.45 ? 'Grey sky outside' : 'Dark, quiet room'} · {battery <= 20 ? 'Low Power Mode' : `${battery}% battery`}</span>
+          <span><AlarmClock size={11} /> {battery <= 20 ? <BatteryLow size={11} /> : <BatteryMedium size={11} />} 6:00 alarm · 9:00 shift</span>
+        </div>
+        <button type="button" className="danger-more" onClick={() => { setModal('research'); }}>
+          <Heart size={12} /> Why this is dangerous — the research <ArrowRight size={12} />
+        </button>
       </div>
     </aside>
   );

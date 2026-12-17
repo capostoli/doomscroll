@@ -1,18 +1,30 @@
 import type { ClockStyle, ContentItem, Customization, HandSide, PhoneFinish, SkinTone, WallpaperId } from '../types';
 import { TIKTOK_REELS } from './tiktok';
+import { TIKTOK_REELS_2026 } from './tiktok-2026';
 import { IG_POSTS, IG_REELS, IG_STORIES } from './instagram';
+import { IG_POSTS_2026, IG_REELS_2026 } from './instagram-2026';
 import { FB_POSTS, FB_REELS, FB_STORIES } from './facebook';
+import { FB_POSTS_2026, FB_REELS_2026 } from './facebook-2026';
+
+export const ALL_TT_REELS = [...TIKTOK_REELS, ...TIKTOK_REELS_2026];
+export const ALL_IG_REELS = [...IG_REELS, ...IG_REELS_2026];
+export const ALL_IG_POSTS = [...IG_POSTS, ...IG_POSTS_2026];
+export const ALL_FB_POSTS = [...FB_POSTS, ...FB_POSTS_2026];
+export const ALL_FB_REELS = [...FB_REELS, ...FB_REELS_2026];
 
 export const POOLS = {
-  ttForYou: TIKTOK_REELS,
-  igReels: IG_REELS,
-  igHome: IG_POSTS,
-  fbHome: FB_POSTS,
-  fbFriends: FB_POSTS.filter((p) =>
-    ['fb-lost-dog', 'fb-ashley-engaged', 'fb-brenda-pancakes', 'fb-mike-day47', 'fb-linda-italy', 'fb-biscuit-lost', 'fb-jerry-storm', 'fb-karen-lawn'].includes(p.id),
+  ttForYou: ALL_TT_REELS,
+  igReels: ALL_IG_REELS,
+  igHome: ALL_IG_POSTS,
+  fbHome: ALL_FB_POSTS,
+  fbFriends: ALL_FB_POSTS.filter((p) =>
+    [
+      'fb-lost-dog', 'fb-ashley-engaged', 'fb-brenda-pancakes', 'fb-mike-day47', 'fb-linda-italy', 'fb-biscuit-lost',
+      'fb-jerry-storm', 'fb-karen-lawn', 'fb-pastor-jim', 'fb-linda-lake-memory', 'fb-bob-jerky',
+    ].includes(p.id),
   ),
-  fbGroups: FB_POSTS.filter((p) => !!p.group),
-  fbReels: FB_REELS,
+  fbGroups: ALL_FB_POSTS.filter((p) => !!p.group),
+  fbReels: ALL_FB_REELS,
 } satisfies Record<string, ContentItem[]>;
 
 export type PoolId = keyof typeof POOLS;

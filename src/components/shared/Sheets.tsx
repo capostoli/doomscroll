@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { X, Heart, Send, Link2, Repeat2, EyeOff, Flag, Copy, Bookmark, UserPlus, Volume2, Share } from 'lucide-react';
+import { X, Heart, Send, Link2, Repeat2, EyeOff, Flag, Copy, Bookmark, UserPlus, Volume2, Share, Info } from 'lucide-react';
 import type { ContentItem } from '../../game/types';
 import { useGame } from '../../game/store';
 import { buildComments, getAuthor, totalComments } from '../../game/helpers';
@@ -233,11 +233,13 @@ export function ShareSheet({
   variant,
   theme,
   onClose,
+  onWhy,
 }: {
   item: ContentItem;
   variant: SheetVariant;
   theme: SheetTheme;
   onClose: () => void;
+  onWhy?: () => void;
 }) {
   useSheetStatus(theme);
   const engage = useGame((s) => s.engage);
@@ -280,8 +282,9 @@ export function ShareSheet({
   };
 
   const actions = [
-    { key: 'repost', label: 'Repost', icon: <Repeat2 size={22} />, onClick: repost, active: !!inter.reposted },
+    { key: 'repost', label: variant === 'facebook' ? 'Repost' : 'Repost', icon: <Repeat2 size={22} />, onClick: repost, active: !!inter.reposted },
     { key: 'copy', label: 'Copy link', icon: <Link2 size={22} />, onClick: copyLink },
+    ...(onWhy ? [{ key: 'why', label: 'Why am I seeing this?', icon: <Info size={22} />, onClick: () => { onClose(); onWhy(); } }] : []),
     { key: 'not', label: 'Not interested', icon: <EyeOff size={22} />, onClick: notInterested },
     ...(variant === 'tiktok' ? [{ key: 'save', label: inter.saved ? 'Favorited' : 'Add to Favorites', icon: <Bookmark size={22} fill={inter.saved ? 'currentColor' : 'none'} />, onClick: () => { engage(item.id, 'save'); pushToast(inter.saved ? 'Removed from Favorites' : 'Added to Favorites', 'bookmark', 'good'); }, active: !!inter.saved }] : []),
     { key: 'report', label: 'Report', icon: <Flag size={22} />, onClick: report },
