@@ -94,9 +94,14 @@ export function PhoneRig() {
     transformOrigin: `${IMG_CX_LOCAL}px ${IMG_CY_LOCAL}px`,
     transform: custom.hand === 'right' ? 'scaleX(-1)' : 'none',
   };
-  const bumperStyle: CSSProperties = {
-    background: `linear-gradient(138deg, ${finish.c1} 0%, ${finish.c2} 38%, ${finish.c1} 62%, ${finish.c2} 100%)`,
-  };
+  const bumperStyle = {
+    // Light from top-left: lighter stop on top/left, darker stop on right/bottom.
+    borderTopColor: finish.c1,
+    borderLeftColor: finish.c1,
+    borderRightColor: finish.c2,
+    borderBottomColor: finish.c2,
+    '--finish-ring': finish.c1,
+  } as CSSProperties;
   const rigStyle = {
     '--finish-glow': finish.glow,
     '--spill': spill,

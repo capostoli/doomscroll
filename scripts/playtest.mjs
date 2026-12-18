@@ -159,6 +159,14 @@ try {
   await c('.home-indicator-hit').catch(() => {});
   await shot('home');
 
+  // Firefox-safe phone corners: border-ring bumper (no content-box mask) + clip-path on the screen.
+  const phoneCornerCss = await page.evaluate(() => {
+    const bumper = getComputedStyle(document.querySelector('.phone-bumper'));
+    const screen = getComputedStyle(document.querySelector('.phone-screen'));
+    return { border: bumper.borderTopWidth, mask: bumper.maskImage, clip: screen.clipPath };
+  });
+  check('phone frame uses a border ring and clip-path (no Firefox square-corner mask bug)', phoneCornerCss.border === '8px' && phoneCornerCss.mask === 'none' && phoneCornerCss.clip.includes('round'), JSON.stringify(phoneCornerCss));
+
   // Home / OS realism: live calendar + clock icons, a working App Library (with Files & Health), read counts.
   const calIcon = (await text('.home-app[aria-label="Calendar"]')).replace(/\s+/g, ' ');
   const nowForIcon = new Date();

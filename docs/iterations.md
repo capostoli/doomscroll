@@ -3,7 +3,7 @@
 This was a live-site audit → fix → verify loop across 100 iterations. Verification uses:
 
 - `npm test` — **17 Vitest tests** (content integrity, store, platform consistency, asset lists, read trackers, share guard)
-- `npm run playtest` — **114 Playwright checks** in a real Chrome window (console-error gate included)
+- `npm run playtest` — **115 Playwright checks** in a real Chrome window (console-error gate included)
 - `npm run build` + production preview smoke test (no dev-only debug hook)
 - Targeted screenshots and DOM audits at 1600×900
 
@@ -109,3 +109,7 @@ This was a live-site audit → fix → verify loop across 100 iterations. Verifi
 | 98 | Production smoke | Served `dist/` without dev hook: Health opens from App Library, IG DM badge = 5, 3 Messenger chats, 0 console errors, 0 failed responses. | Preview smoke test |
 | 99 | Documentation | README updated to 149 items, 53 TikTok reels, 32 IG posts, App Library, Messenger, 114 checks, 17 tests. | README diff |
 | 100 | Wrap-up | Recorded this log and queued the verified build for GitHub Pages deployment. | Playtest + docs |
+
+## Post-deploy Firefox fix (iteration 101)
+
+The browser-reported square/copper corners at the bottom of the phone were caused by `.phone-bumper` using a CSS `mask` (`content-box` + `exclude`) to draw a ring. Chromium respects the rounded outer mask; Firefox renders that mask with square outer corners, leaving copper wedges around the rounded screen. Replaced it with a real `border` ring (no mask) and added `clip-path: inset(0 round 42px)` to `.phone-screen` / `.screen-content` so composited/transformed children stay clipped in Gecko. Verified with real Firefox (Playwright Firefox, DPR 1 / 1.5 / 2 and forced GPU prefs) and Chrome at the same time; added a playtest regression check. The 100-iteration table above now maps to **115** browser checks.

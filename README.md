@@ -1,4 +1,4 @@
-# DOOMSCROLL
+﻿# DOOMSCROLL
 
 **A game about losing time.** It's 11:47 PM. You're just checking your phone. One hand, one phone, three feeds engineered to keep you here.
 
@@ -256,14 +256,14 @@ npm run build      # type-check + production build to dist/
 npm run preview    # serve the production build
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest unit/content-integrity checks (17 tests)
-npm run playtest   # automated browser playthrough (114 checks) — with the dev server running
+npm run playtest   # automated browser playthrough (115 checks) — with the dev server running
 ```
 
 No environment variables, API keys, backend, or runtime network requests are required. Everything — images, fonts, audio synthesis and game logic — is local.
 
 ### Automated playtest
 
-`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves 114 screenshots-backed checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending.
+`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves 115 screenshots-backed checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending.
 
 ```bash
 # terminal 1
@@ -297,7 +297,7 @@ public/
     avatars/    creator + commenter portraits (original library + 19 AI 2026 portraits ai_*.jpg)
   favicon.svg
 scripts/
-  playtest.mjs      automated 114-check Chrome playthrough (screenshots, console-error gate)
+  playtest.mjs      automated 115-check Chrome playthrough (screenshots, console-error gate)
 src/
   App.tsx             stage scaling, global shortcuts, idle clock, Reality Check mount, rotate hint
   main.tsx
@@ -363,7 +363,7 @@ Story beats (notifications and incoming chat messages) are in `content/story.ts`
 ## Credits & licenses
 
 - **Code, game design, writing, UI/CSS, content, calibration, 2026 depth expansion & build:** built for this project, 2026. Code released under the [MIT License](LICENSE).
-- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 114 assertions + screenshots) and `src/game/store.test.ts` (17 Vitest content-integrity and logic tests).
+- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 115 assertions + screenshots) and `src/game/store.test.ts` (17 Vitest content-integrity and logic tests).
 - **Hero photograph:** [Pexels #6278759 — "Person Holding Black iPhone"](https://www.pexels.com/photo/person-holding-black-iphone-6278759/) by Artem Podrez, used under the Pexels license. Five hand-skin-tone variants were derived from this photo for customization.
 - **Stock photography:** [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license) images used under their respective free licenses. A full mapping of which stock photo belongs to which post is in `src/game/content/` and `src/components/os/MiniApps.tsx`.
 - **AI-generated editorial imagery & motion reels:** 58 stills (`public/assets/media/ai_*.jpg`), 19 fictional creator portraits (`public/assets/avatars/ai_*.jpg`), and 6 looping 5-second clips (`public/assets/video/ai_*.mp4`, played muted) generated for this project with Google **Nano Banana 3** and **Muse Video 2** via the OpenCode API. All depict fictional people, scenes and personas; no real individuals, brands, logos or readable text are depicted.
