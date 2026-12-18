@@ -14,6 +14,7 @@
  * Env:
  *   BASE_URL=http://localhost:5173
  *   CHROME_PATH=/path/to/chrome     (auto-detected on Windows / macOS / Linux)
+ *   BROWSER=firefox                 (default: chrome; uses Playwright Firefox)
  *   HEADED=1                        (watch the run)
  *   SHOT_DIR=./docs/playtest       (defaults to a temp folder)
  */
@@ -24,12 +25,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright-core');
+const playwright = require('playwright-core');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE_URL = process.env.BASE_URL || 'http://localhost:5173';
 const SHOT_DIR = process.env.SHOT_DIR || path.join(os.tmpdir(), 'doomscroll-playtest');
 const HEADED = process.env.HEADED === '1' || process.env.HEADED === 'true';
+// BROWSER=firefox runs the same 115 checks in Playwright's Firefox build (requires `npx playwright-core install firefox`).
+const BROWSER = (process.env.BROWSER || 'chrome').toLowerCase();
 
 function findChrome() {
   if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
@@ -61,8 +64,17 @@ function check(name, ok, extra = '') {
   return !!ok;
 }
 
-const browser = await chromium.launch({ executablePath: findChrome(), headless: !HEADED });
-const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+const browser = BROWSER === 'firefox'
+  ? await playwright.firefox.launch({ headless: !HEADED })
+  : await playwright.chromium.launch({ executablePath: findChrome(), headless: !HEADED });
+// Headless Firefox throttles CSS animations to ~1 fps when its window is hidden, which makes
+// forced clicks land on mid-transition elements. Emulate prefers-reduced-motion there so the
+// functional flow is tested deterministically; Chrome still runs with normal motion.
+const context = await browser.newContext({
+  viewport: { width: 1600, height: 900 },
+  deviceScaleFactor: 1,
+  reducedMotion: BROWSER === 'firefox' ? 'reduce' : 'no-preference',
+});
 const page = await context.newPage();
 
 page.on('console', (m) => {
@@ -138,7 +150,7 @@ try {
   const tabLabels = ['Why it hooks us', 'The numbers', 'What helps', 'Sources'];
   for (let i = 0; i < tabLabels.length; i++) {
     await c(`.research-tabs button:nth-child(${i + 2})`);
-    await wait(220);
+    await wait(380);
     const t = await text('.research-card');
     const ok = i === 0 ? t.includes('How the feed decides what you see next')
       : i === 1 ? t.includes('The numbers behind the night') && t.includes('correlational')
@@ -167,6 +179,9 @@ try {
   });
   check('phone frame uses a border ring and clip-path (no Firefox square-corner mask bug)', phoneCornerCss.border === '8px' && phoneCornerCss.mask === 'none' && phoneCornerCss.clip.includes('round'), JSON.stringify(phoneCornerCss));
 
+  const svgIcons = { grid: await count('.home-page-0 .home-app .os-svg'), dock: await count('.home-dock .os-svg') };
+  check('home screen draws all 20 app icons as vector SVGs (crisp in Chrome & Firefox)', svgIcons.grid === 16 && svgIcons.dock === 4, JSON.stringify(svgIcons));
+
   // Home / OS realism: live calendar + clock icons, a working App Library (with Files & Health), read counts.
   const calIcon = (await text('.home-app[aria-label="Calendar"]')).replace(/\s+/g, ' ');
   const nowForIcon = new Date();
@@ -174,17 +189,17 @@ try {
   check('home Calendar icon shows today’s real weekday and date', calIcon.includes(expectedWeekday) && calIcon.includes(String(nowForIcon.getDate())), calIcon);
   check('home page has two working page dots (no decorative third dot)', (await count('.home-dots button')) === 2);
   await c('.home-dots button:nth-child(2)');
-  await wait(450);
+  await wait(900);
   check('App Library lists all 22 apps including Files and Health', (await count('.app-library-app')) === 22 && (await count('.app-library-app[aria-label="Files"]')) === 1 && (await count('.app-library-app[aria-label="Health"]')) === 1);
   await shot('app-library');
   await c('.app-library-app[aria-label="Files"]');
-  await wait(450);
+  await wait(500);
   check('Files is reachable from the App Library', await visible('.mini-files'));
   await c('.home-indicator-hit');
-  await wait(450);
+  await wait(500);
   check('returning from an app remembers the Home page you left', (await page.locator('.home-page-1').getAttribute('style') || '').includes('-390px'));
   await c('.home-dots button:nth-child(1)');
-  await wait(450);
+  await wait(900);
 
   // Mail badge + header agree, and reading an unread email decrements both.
   await c('.home-app[aria-label="Mail"]');
@@ -465,7 +480,7 @@ try {
   check('tapping a creator’s video opens that exact video', !(await visible('.tt-creator-page')) && ttCenter2 === firstCreatorItem, `clicked=${firstCreatorItem} center=${ttCenter2}`);
 
   // Following tab shows followed creators’ videos (claire was followed on IG)
-  await page.locator('.tt-tabs button', { hasText: 'Following' }).click({ force: true });
+  await tapTop(page.locator('.tt-tabs button', { hasText: 'Following' }).first());
   await wait(500);
   check('Following tab opens', await visible('.tt-following-page'));
   const followTiles = await count('.tt-following-tile');
@@ -569,6 +584,7 @@ try {
   check('picking a reaction updates the button & counters', (await stateOf('s.counters.likes')) === reactionBefore + 1 && (await text('.fb-reaction-summary')).includes('You'));
 
   // Facebook Messenger: real typed messages, typing indicator, one auto-reply, badge decrements.
+  await ensurePhoneReady();
   const fbBadgeBefore = await page.locator('.fb-header-badge').innerText().catch(() => '0');
   await tapTop('.fb-msg-icon');
   await wait(450);

@@ -3,7 +3,7 @@
 This was a live-site audit → fix → verify loop across 100 iterations. Verification uses:
 
 - `npm test` — **17 Vitest tests** (content integrity, store, platform consistency, asset lists, read trackers, share guard)
-- `npm run playtest` — **115 Playwright checks** in a real Chrome window (console-error gate included)
+- `npm run playtest` — **116 Playwright checks** in real Chrome and (with `BROWSER=firefox`) real Firefox (console-error gate included)
 - `npm run build` + production preview smoke test (no dev-only debug hook)
 - Targeted screenshots and DOM audits at 1600×900
 
@@ -113,3 +113,13 @@ This was a live-site audit → fix → verify loop across 100 iterations. Verifi
 ## Post-deploy Firefox fix (iteration 101)
 
 The browser-reported square/copper corners at the bottom of the phone were caused by `.phone-bumper` using a CSS `mask` (`content-box` + `exclude`) to draw a ring. Chromium respects the rounded outer mask; Firefox renders that mask with square outer corners, leaving copper wedges around the rounded screen. Replaced it with a real `border` ring (no mask) and added `clip-path: inset(0 round 42px)` to `.phone-screen` / `.screen-content` so composited/transformed children stay clipped in Gecko. Verified with real Firefox (Playwright Firefox, DPR 1 / 1.5 / 2 and forced GPU prefs) and Chrome at the same time; added a playtest regression check. The 100-iteration table above now maps to **115** browser checks.
+
+## Post-deploy iOS icon + dual-browser pass (iterations 102–108)
+
+1. Replaced every Lucide/CSS home-screen icon with a hand-built 64×64 vector SVG icon (`IOSAppIcons.tsx`): continuous-corner squircle, vector gradients, top sheen, custom glyphs for TikTok, Instagram, Facebook, Messages, Photos (overlapping pinwheel petals), Camera, Mail, Calendar (clipped red header + live weekday/day), Clock (live hands + ticks), Weather, Notes, Reminders, Music, Maps, Calculator key grid, Settings gear, Phone, Safari compass, Wallet, Podcasts, Files and Health.
+2. Removed the white coach rings around TikTok/Instagram/Facebook and restyled badges to borderless iOS red pills so the icons read cleanly in screenshots.
+3. Measured and removed a full-page `backdrop-filter` blur on the sliding App Library page (slow in Firefox software rendering).
+4. Added `prefers-reduced-motion` support and optional `BROWSER=firefox` playtest mode so the full 116-check flow runs in both engines.
+5. Fixed test timing/banner handling for headless Firefox; both browsers now pass 116/116 checks.
+6. Added a 20-icon vector regression check (`16 grid + 4 dock .os-svg`) and visual DPR-2 screenshot comparisons of page 1, App Library, lock-screen icons, and title screen in Firefox 162 and Chrome.
+7. Confirmed Chrome and Firefox screenshots are visually identical for all 22 icons at 22–57px; `npm test` 17/17, `npm run build` passes.

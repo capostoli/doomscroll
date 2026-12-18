@@ -3,11 +3,11 @@
    ═══════════════════════════════════════════════════════════════ */
 .app-icon { position: relative; border-radius: 26%; overflow: hidden; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 7px rgba(0, 0, 0, .24); }
 .os-icon-wrap { position: relative; display: inline-block; flex: none; }
-.os-icon-wrap > .app-icon { width: 100%; height: 100%; }
+.os-svg { display: block; width: 100%; height: 100%; }
 .os-badge {
-  position: absolute; top: -5px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 11px; background: #ff3b30; color: #fff;
-  font-size: 11.5px; font-weight: 720; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255,255,255,.92);
-  line-height: 1; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); z-index: 2; letter-spacing: -.01em;
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5.5px; border-radius: 10px; background: #ff3b30; color: #fff;
+  font-size: 12px; font-weight: 650; display: flex; align-items: center; justify-content: center;
+  line-height: 1; box-shadow: 0 1px 3px rgba(0, 0, 0, .32); z-index: 2; letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .app-icon-tiktok { background: #050506; }
 .tiktok-icon-glow { position: absolute; width: 62%; height: 62%; border-radius: 50%; background: radial-gradient(circle, rgba(37, 244, 238, .34), transparent 64%); filter: blur(7px); transform: translate(-22%, -20%); }
@@ -89,9 +89,10 @@
 /* ─────────────  Home screen  ───────────── */
 .home-screen { overflow: hidden; color: #fff; }
 .home-pages { position: absolute; inset: 0; z-index: 2; overflow: hidden; touch-action: pan-y; }
-.home-page { position: absolute; top: 0; left: 0; width: 390px; height: 840px; display: flex; flex-direction: column; padding: 55px 16px 0; transition: transform .34s cubic-bezier(.22, .84, .24, 1); will-change: transform; }
+.home-page { position: absolute; top: 0; left: 0; width: 390px; height: 840px; display: flex; flex-direction: column; padding: 55px 16px 0; transition: transform .28s cubic-bezier(.22, .84, .24, 1); will-change: transform; }
 .home-page-0 { padding-bottom: 154px; }
-.home-page-1 { left: 390px; padding-bottom: 146px; background: linear-gradient(180deg, rgba(8, 11, 22, .2), rgba(8, 11, 22, .44)); backdrop-filter: blur(26px) saturate(1.2); -webkit-backdrop-filter: blur(26px) saturate(1.2); }
+/* No backdrop-filter here: blurring a full sliding page is slow in Firefox software rendering. */
+.home-page-1 { left: 390px; padding-bottom: 146px; background: linear-gradient(180deg, rgba(8, 11, 22, .36), rgba(8, 11, 22, .62)); }
 .home-bottom { position: absolute; left: 16px; right: 16px; bottom: 0; z-index: 4; display: flex; flex-direction: column; }
 .home-widgets { flex: none; display: grid; grid-template-columns: 1fr 1.06fr; gap: 9px; }
 .home-widget { min-width: 0; padding: 10px 11px 9px; border-radius: 22px; background: rgba(15, 17, 27, .46); border: 1px solid rgba(255, 255, 255, .11); backdrop-filter: blur(24px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 12px 30px rgba(0, 0, 0, .18); }
@@ -110,10 +111,7 @@
 .home-app { display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; transition: transform .14s ease; }
 .home-app:active { transform: scale(.92); }
 .home-app-label { font-size: 11px; font-weight: 560; letter-spacing: -.005em; color: rgba(255, 255, 255, .95); text-shadow: 0 1px 5px rgba(0, 0, 0, .5); white-space: nowrap; line-height: 1.15; }
-.home-app.coach-pulse .app-icon::after { content: ''; position: absolute; inset: -5px; border-radius: 34%; border: 2px solid rgba(255, 255, 255, .92); animation: coachRing 1.8s ease-out infinite; pointer-events: none; }
-.home-app.coach-pulse:nth-child(2) .app-icon::after { animation-delay: .32s; }
-.home-app.coach-pulse:nth-child(3) .app-icon::after { animation-delay: .64s; }
-@keyframes coachRing { 0% { transform: scale(.94); opacity: .92; } 100% { transform: scale(1.24); opacity: 0; } }
+/* The coach card already points at the three feeds; no extra white rings around the icons. */
 .home-coach { flex: none; display: flex; align-items: center; gap: 9px; margin-top: 12px; padding: 9px 11px; border-radius: 16px; background: rgba(250, 249, 246, .96); color: #111; box-shadow: 0 12px 32px rgba(0, 0, 0, .3); animation: coachIn .5s cubic-bezier(.2, .9, .25, 1) both; }
 @keyframes coachIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 .home-coach-icon { flex: none; width: 28px; height: 28px; border-radius: 9px; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; }
@@ -146,7 +144,6 @@
 .app-library-group.is-compact .app-library-apps { grid-template-columns: repeat(2, 1fr); }
 .app-library-app { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; transition: transform .14s ease; }
 .app-library-app:active { transform: scale(.92); }
-.app-library-app .os-icon-wrap { border-radius: 28%; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
 .app-library-app > span { max-width: 100%; font-size: 9.5px; font-weight: 560; letter-spacing: -.005em; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 4px rgba(0, 0, 0, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ─────────────  Mini apps: shared  ───────────── */

@@ -31,6 +31,9 @@ kbd {
 ::selection { background: rgba(254, 44, 85, .35); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
 
 /* ─────────────  Viewport & stage  ───────────── */
 .viewport {
