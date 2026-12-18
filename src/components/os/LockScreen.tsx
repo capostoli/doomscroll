@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Camera, Cloud, Flashlight, MapPin, Moon, Sun, Sunrise, CalendarDays } from 'lucide-react';
 import { useGame } from '../../game/store';
+import { WALLPAPER_PHOTOS } from '../../game/content/config';
 import { clockParts, dateInfo, START_MIN } from '../../utils/time';
 import { NotifIcon } from '../shared/NotifIcon';
 import { sound } from '../../utils/sound';
@@ -30,8 +31,12 @@ export function LockScreen() {
     openApp(target as never, { thread: n.thread });
   };
 
+  const wp = WALLPAPER_PHOTOS[custom.wallpaper];
+
   return (
     <div className={`lock-screen lock-clock-${custom.clock} wallpaper wp-${custom.wallpaper} ${flashOn ? 'flash-on' : ''}`}>
+      <div className="wallpaper-photo" style={{ backgroundImage: `url(${wp.image})` }} aria-hidden="true" />
+      <div className="wallpaper-shade" style={{ backgroundImage: wp.overlay }} aria-hidden="true" />
       <div className="wallpaper-glow" />
       <div className="wp-noise" />
       <div className="lock-top">

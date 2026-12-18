@@ -2,7 +2,7 @@
 
 This was a live-site audit → fix → verify loop across 100 iterations. Verification uses:
 
-- `npm test` — **17 Vitest tests** (content integrity, store, platform consistency, asset lists, read trackers, share guard)
+- `npm test` — **20 Vitest tests** (content integrity, AI-media coverage, avatar uniqueness, wallpapers, store, platform consistency, asset lists, read trackers, share guard)
 - `npm run playtest` — **116 Playwright checks** in real Chrome and (with `BROWSER=firefox`) real Firefox (console-error gate included)
 - `npm run build` + production preview smoke test (no dev-only debug hook)
 - Targeted screenshots and DOM audits at 1600×900
@@ -123,3 +123,20 @@ The browser-reported square/copper corners at the bottom of the phone were cause
 5. Fixed test timing/banner handling for headless Firefox; both browsers now pass 116/116 checks.
 6. Added a 20-icon vector regression check (`16 grid + 4 dock .os-svg`) and visual DPR-2 screenshot comparisons of page 1, App Library, lock-screen icons, and title screen in Firefox 162 and Chrome.
 7. Confirmed Chrome and Firefox screenshots are visually identical for all 22 icons at 22–57px; `npm test` 17/17, `npm run build` passes.
+
+## Photorealistic image-library pass (iterations 109–118)
+
+The goal: make the feed look like a real 2026 phone, not a template with reused stock photos.
+
+| # | Area | Change | Verified by |
+|---|---|---|---|
+| 109 | AI stills | Generated **118 new Nano Banana 3 images** (`opencode/gemini-nano-banana-3`): 117 feed stills + 1 new portrait (`ai_dre.jpg`). Brings the library to **175 AI stills + 20 AI portraits + 6 motion reels**. | Image contact-sheet review + file audit |
+| 110 | TikTok | Every original TikTok reel (24) now has its own bespoke 720×1280 editorial still. `tt-rent` is a stressed renter at a kitchen table, `tt-news-alert` a glowing emergency phone, `tt-truecrime` a reflected figure in a window, `tt-candles` wax pouring in a midnight studio, etc. **All 53 TikTok reels use AI stills.** | Playtest screenshot + unit test |
+| 111 | Instagram | All 14 original IG Reels and 18 original IG posts now use bespoke stills; carousels were completed to their real counts (`igp-patagonia` 5, `igp-maya-rooftop` 3, `igp-ines-lisbon` 4, `igp-theo-desk` 3, `igp-claudia-lifeupdate` 6) — 33 new original slides. **All 32 IG posts and their 80+ slides use AI stills.** | Unit test: media length === carousel |
+| 112 | 2026 carousels | Filled every 2026 carousel with bespoke follow-up slides (Gstaad fireplace/terrace/fondue, apology-pipeline jet/ring-light/poolside, team meeting/demo day/rooftop toast, Bali poolside/canning/chalet, van interior/camp breakfast, fridge restock, midnight burgers, etc.) — 38 new slides; removed all stock alternates. | Contact sheets + carousel test |
+| 113 | Facebook & stories | All 8 original Facebook Reels got bespoke stills (rain-window dog, potluck casserole, glowing-lemon slop, garage spin bike, dam release, diner proposal, church window). Older FB posts/stories were upgraded to AI stills where a matching scene existed (proposal, pancakes, spin bike, neighborhood night, receipt, dock, potluck, Japan alley, latte, run club, ring). **10 legacy local stock slots remain** (nine older Facebook local-news / house / pet / weather posts or second slides + one story, `fbst-jerry`); image balance ran out mid-pass, so those keep local stock photos. Reels remain 89/89 AI. | Screenshot review + file audit |
+| 114 | Avatars | All **80 main accounts** now have a unique portrait — no duplicate faces among main creators. New `ai_dre.jpg`; brand accounts (`dailybrief`, `weatherwire`, `nightdesk`, `asmr`, Aura, Fête, Agency) and pet accounts (Benny, Tax) use art from the new still library. All 5 LEGO placeholder commenter avatars replaced; contact chats Alex/Daniel no longer share faces with main creators; Trevor no longer shares the player's face. | Unit test: unique main portraits, zero LEGO |
+| 115 | Phone wallpapers | Replaced flat gradient-only lock/home backgrounds with **6 photographic wallpapers** drawn from the AI library (city dusk, Atlantic sunset, alpine terrace, dreamy bedroom, misty forest, neon night) plus tuned gradient scrims and real photo thumbnails in the customize panel. | Screenshot matrix of all 6 + unit test |
+| 116 | In-app surfaces | Photos library (24 tiles), Camera preview, Music art, Podcasts art, Safari favorites, FB Groups, FB Marketplace (8 listings), IG Create preview, IG profile grid + highlights, IG creator tagged/highlight fallbacks, TikTok inbox thumbs, notification thumbs and Explore/Home all draw from the new AI library. | Playtest + screenshots |
+| 117 | Performance | Next two reels are pre-warmed in the browser cache (image + video metadata) so swipes do not flash; new JPEGs centre-cropped and compressed (q82, 720×1280 / 900×1125; avatars 320×320 q86) cutting raw generation output from ~86 MB to ~22 MB added. | Production smoke test + asset totals |
+| 118 | Verification | `npm run typecheck` clean; `npm test` **20/20** (3 new tests: AI coverage/carousel completeness, unique main avatars/no placeholders, wallpapers); `npm run playtest` **116/116** with 0 console errors; `npm run build` passes (JS 833.72 KB / 245.81 KB gzip, CSS 257.10 KB / 46.81 KB gzip); production preview smoke test: 0 errors, 0 failed requests, all visible images loaded. | Commands + logs |

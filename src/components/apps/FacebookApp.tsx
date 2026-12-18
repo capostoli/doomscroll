@@ -407,7 +407,7 @@ function FBHomeHeader({ onCreate, onOpenStory }: { onCreate: () => void; onOpenS
       </div>
       <div className="fb-stories">
         <button type="button" className="fb-story-card fb-story-create" onClick={onCreate}>
-          <img src="assets/media/bedroom.jpg" alt="" />
+          <img src="assets/media/ai_igp-nina-400sqft_1.jpg" alt="" />
           <div className="fb-story-create-shade" />
           <span className="fb-story-avatar"><img src="assets/avatars/m19.jpg" alt="" /><i><Plus size={13} color="#fff" strokeWidth={3} /></i></span>
           <em>Create story</em>
@@ -447,8 +447,8 @@ function FBHome({ onCreate }: { onCreate: () => void }) {
 
 function FBFriendsTab() {
   const [reqs, setReqs] = useState([
-    { key: 'w44', name: 'Megan Hall', mutual: '12 mutual friends', img: 'assets/avatars/w44.jpg' },
-    { key: 'm57', name: 'Jason Pike', mutual: '4 mutual friends', img: 'assets/avatars/m57.jpg' },
+    { key: 'w55', name: 'Megan Hall', mutual: '12 mutual friends', img: 'assets/avatars/w55.jpg' },
+    { key: 'm17', name: 'Jason Pike', mutual: '4 mutual friends', img: 'assets/avatars/m17.jpg' },
   ]);
   const [added, setAdded] = useState<Record<string, boolean>>({});
   const header = (
@@ -466,7 +466,7 @@ function FBFriendsTab() {
       <div className="fb-section-card">
         <div className="fb-section-title"><strong>People you may know</strong><button type="button">See all</button></div>
         <div className="fb-pymk-row">
-          {['w55', 'm19', 'w12', 'm68', 'w85', 'm41'].map((img, i) => (
+          {['w50', 'm17', 'w9', 'm88', 'w85', 'm6'].map((img, i) => (
             <div className="fb-pymk-card" key={img}>
               <img src={`assets/avatars/${img}.jpg`} alt="" />
               <strong>{['Dana R.', 'Chris P.', 'Lily M.', 'Sam K.', 'Nora T.', 'Ben W.'][i]}</strong>
@@ -484,11 +484,11 @@ function FBFriendsTab() {
 function FBGroupsTab() {
   const [joined, setJoined] = useState<Record<string, boolean>>({});
   const groups = [
-    { name: 'Oak Street Neighborhood Watch', img: 'golden', members: '2.4K members', freq: '3 posts a day' },
-    { name: 'Recipes That Never Fail', img: 'pancakes', members: '148K members', freq: '12 posts a day' },
-    { name: 'Cedar Grove Weather Spotters', img: 'mountain_lake', members: '8.1K members', freq: '5 posts a day' },
-    { name: 'Truth & Health Uncensored', img: 'groceries', members: '61K members', freq: '27 posts a day' },
-    { name: 'Cedar Grove Lost Pets', img: 'puppy', members: '4.8K members', freq: '2 posts a day' },
+    { name: 'Oak Street Neighborhood Watch', img: 'ai_fb-deb-helicopters', members: '2.4K members', freq: '3 posts a day' },
+    { name: 'Recipes That Never Fail', img: 'ai_igp-pancakes_1', members: '148K members', freq: '12 posts a day' },
+    { name: 'Cedar Grove Weather Spotters', img: 'ai_fbr-dam-news', members: '8.1K members', freq: '5 posts a day' },
+    { name: 'Truth & Health Uncensored', img: 'ai_tt-marcus-ingredient', members: '61K members', freq: '27 posts a day' },
+    { name: 'Cedar Grove Lost Pets', img: 'ai_tt-rain-dog', members: '4.8K members', freq: '2 posts a day' },
   ];
   const header = (
     <div className="fb-groups-strip-wrap">
@@ -509,14 +509,14 @@ function FBGroupsTab() {
 }
 
 const LISTINGS = [
-  { img: 'gym2', price: '$900', title: '2019 Peloton — barely used', place: 'Cedar Grove · 12 mi', note: 'No lowballers. I know what I have.' },
-  { img: 'workspace', price: '$40', title: 'Standing desk (IKEA tabletop + rage)', place: 'Oak St · 2 mi', note: 'Cable situation not included.' },
-  { img: 'pancakes', price: 'Free', title: 'Sourdough starter — “Brenda Jr.”', place: 'Maple Ave · 3 mi', note: 'Must feed daily. She bites.' },
-  { img: 'apartment', price: '$120', title: 'IKEA couch — moving out Sunday', place: 'Cedar Grove · 6 mi', note: 'Some cat scratches. Adds character.' },
-  { img: 'beach', price: 'Free', title: 'Kayak with a small leak', place: 'Lake Norman · 18 mi', note: 'Bring a friend and a truck.' },
-  { img: 'books', price: '$15', title: 'Book lot — “self help” (unread)', place: 'Elm St · 4 mi', note: 'Includes 7 copies of Atomic Habits.' },
-  { img: 'groceries', price: '$25', title: 'Everything in my fridge (moving)', place: 'Cedar Grove · 7 mi', note: 'Includes half a jar of pickles.' },
-  { img: 'fashion', price: '$60', title: 'Zara sale haul — 7 of 9 items', place: 'Downtown · 9 mi', note: 'Keeping 2. Selling the rest.' },
+  { img: 'ai_fbr-peloton', price: '$900', title: '2019 Peloton — barely used', place: 'Cedar Grove · 12 mi', note: 'No lowballers. I know what I have.' },
+  { img: 'ai_igp-theo-desk_2', price: '$40', title: 'Standing desk (IKEA tabletop + rage)', place: 'Oak St · 2 mi', note: 'Cable situation not included.' },
+  { img: 'ai_igp-hannah-home_2', price: 'Free', title: 'Sourdough starter — “Brenda Jr.”', place: 'Maple Ave · 3 mi', note: 'Must feed daily. She bites.' },
+  { img: 'ai_igp-nina-400sqft_1', price: '$120', title: 'IKEA couch — moving out Sunday', place: 'Cedar Grove · 6 mi', note: 'Some cat scratches. Adds character.' },
+  { img: 'ai_igp-zoe-vantour_5', price: 'Free', title: 'Kayak with a small leak', place: 'Lake Norman · 18 mi', note: 'Bring a friend and a truck.' },
+  { img: 'ai_igp-rae-books_1', price: '$15', title: 'Book lot — “self help” (unread)', place: 'Elm St · 4 mi', note: 'Includes 7 copies of Atomic Habits.' },
+  { img: 'ai_igp-cass-fridge_2', price: '$25', title: 'Everything in my fridge (moving)', place: 'Cedar Grove · 7 mi', note: 'Includes half a jar of pickles.' },
+  { img: 'ai_tt-zara', price: '$60', title: 'Zara sale haul — 7 of 9 items', place: 'Downtown · 9 mi', note: 'Keeping 2. Selling the rest.' },
 ];
 const MP_FILTERS = [['all', 'All'], ['free', 'Free'], ['under100', 'Under $100'], ['local', 'Local pickup']] as const;
 
@@ -633,7 +633,7 @@ const FB_CHATS: FBChatSeed[] = [
     replies: ['ok but you’re coming to the wedding right??', 'no pressure but the seating chart is already made', 'also why are YOU still awake lol'],
   },
   {
-    key: 'trevor', name: 'Trevor Miller', img: 'assets/avatars/m19.jpg', time: '1h', online: false, unread: true,
+    key: 'trevor', name: 'Trevor Miller', img: 'assets/avatars/m32.jpg', time: '1h', online: false, unread: true,
     msgs: [{ me: false, text: 'Hey is this still available?' }, { me: false, text: 'My wife says I have to sell the Peloton' }],
     replies: ['Sweet. Can you do $600? Cash. Tonight?', 'I can be there in 20. I’ll bring my brother for the stairs.', 'Actually is the seat comfortable? Asking for me.'],
   },

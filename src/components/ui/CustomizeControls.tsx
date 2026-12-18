@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useGame } from '../../game/store';
 import {
-  CLOCK_OPTIONS, FINISH_OPTIONS, HAND_OPTIONS, SKIN_MAP, SKIN_OPTIONS, WALLPAPER_MAP, WALLPAPER_OPTIONS,
+  CLOCK_OPTIONS, FINISH_OPTIONS, HAND_OPTIONS, SKIN_MAP, SKIN_OPTIONS, WALLPAPER_MAP, WALLPAPER_OPTIONS, WALLPAPER_PHOTOS,
 } from '../../game/content/config';
 import { sound } from '../../utils/sound';
 import type { ClockStyle, HandSide, PhoneFinish, SkinTone, WallpaperId } from '../../game/types';
@@ -66,6 +66,7 @@ export function CustomizeControls({ tone = 'dark' }: { tone?: 'dark' | 'light' }
               type="button"
               key={w.id}
               className={`wp-chip wp-${w.id} ${custom.wallpaper === w.id ? 'active' : ''}`}
+              style={{ backgroundColor: '#111', backgroundImage: `url(${WALLPAPER_PHOTOS[w.id].image})` }}
               title={`${w.label} — ${w.sub}`}
               aria-label={w.label}
               aria-pressed={custom.wallpaper === w.id}

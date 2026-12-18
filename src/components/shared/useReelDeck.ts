@@ -64,6 +64,24 @@ export function useReelDeck(feedKey: string, poolId: string, app: AppId, surface
     if (ids.length <= center + 2) loadMore(feedKey, poolId);
   }, [center, ids.length, centerId, feedKey, poolId, loadMore]);
 
+  // Warm the browser cache for the upcoming two reels (photo + motion clip) so a swipe never flashes.
+  useEffect(() => {
+    for (const id of [ids[center + 1], ids[center + 2]]) {
+      if (!id) continue;
+      const upcoming = getItemById(id) as ReelItem | undefined;
+      if (!upcoming) continue;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = upcoming.media;
+      if (upcoming.video) {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.muted = true;
+        v.src = upcoming.video;
+      }
+    }
+  }, [center, ids]);
+
   // Register the active item view + reset playback state when the active slide settles.
   useEffect(() => {
     if (centerId) viewItem(centerId, app, surface);

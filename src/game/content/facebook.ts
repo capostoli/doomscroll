@@ -59,7 +59,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-ashley-engaged', app: 'facebook', author: 'ashley', location: 'Lake Norman, NC', timeLabel: '5h',
     caption: 'He put a ring on it!! 💍😭 After 6 years, 2 dogs, and one very questionable camping trip… I get to marry my best friend. Thank you everyone for the birthday wishes yesterday too!! 🎉💙',
-    media: [M('santorini')], mediaType: 'photo',
+    media: [M('ai_fbr-waffle-house')], mediaType: 'photo',
     likes: 12400, commentsCount: 1840, shares: 86,
     tags: ['relationship', 'envy', 'community'], valence: { envy: 9, spark: 11, dread: 1 },
     comments: [
@@ -71,7 +71,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-carl-food', app: 'facebook', author: 'carl', group: 'Truth & Health Uncensored', timeLabel: '6h', suggested: true,
     caption: 'I’ve been saying this for 10 years and everyone called me crazy. My cousin worked at a food plant in Ohio and he told me what they put in the “vitamins.” Now look at the allergy numbers. Do your own research before the algorithm hides this. They don’t want you healthy. SHARE before it’s gone!!!',
-    media: [M('groceries')], mediaType: 'photo',
+    media: [M('ai_tt-marcus-ingredient')], mediaType: 'photo',
     likes: 4200, commentsCount: 2840, shares: 3120,
     tags: ['conspiracy', 'health', 'ragebait', 'anxiety'], valence: { dread: 6, spark: 9, numb: 2, focus: -1 },
     comments: [
@@ -84,7 +84,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-brenda-pancakes', app: 'facebook', author: 'brenda', group: 'Recipes That Never Fail', timeLabel: '7h',
     caption: 'Grandma’s famous pancakes — only 3 ingredients and NO mixer!! 🥞 My grandkids ate 11 of them this morning before I could even take a picture of the stack. Save this so it shows up in your feed later! (Full recipe in the first comment ⬇️)',
-    media: [M('pancakes')], mediaType: 'photo',
+    media: [M('ai_igp-pancakes_1')], mediaType: 'photo',
     likes: 8400, commentsCount: 1240, shares: 2400,
     tags: ['food', 'comfort', 'family'], valence: { spark: 10, envy: 2, numb: 1 },
     comments: [
@@ -109,7 +109,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-trevor-peloton', app: 'facebook', author: 'trevor', timeLabel: '9h',
     caption: 'Moving sale — everything must go. 2019 Peloton, barely used (I did the intro ride twice), $900 OBO. No lowballers, I know what I have. Also a kayak with a small leak, free to a good home. Pickup only, bring a friend and a truck.',
-    media: [M('gym2')], mediaType: 'marketplace', price: '$900', location: 'Cedar Grove, 12 mi away', ctaLabel: 'Message seller',
+    media: [M('ai_fbr-peloton')], mediaType: 'marketplace', price: '$900', location: 'Cedar Grove, 12 mi away', ctaLabel: 'Message seller',
     likes: 240, commentsCount: 118, shares: 24,
     tags: ['relatable', 'community', 'finance'], valence: { spark: 11, envy: 1, numb: 1 },
     comments: [
@@ -121,7 +121,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-sharon-mailbox', app: 'facebook', author: 'sharon', group: 'What’s Happening in Cedar Grove', timeLabel: '2h',
     caption: '⚠️ PSA FOR ELM STREET: Multiple neighbors report someone checking mailboxes between 1 and 3 AM. One Ring camera caught a figure in a dark hoodie walking up driveways. Police say to keep porch lights on and bring packages inside. Stay safe everyone and please share with anyone on Elm!!',
-    media: [M('city_night')], mediaType: 'photo',
+    media: [M('ai_fb-deb-helicopters')], mediaType: 'photo',
     likes: 612, commentsCount: 204, shares: 421,
     tags: ['anxiety', 'community', 'dread'], valence: { dread: 10, spark: 8, numb: 1, focus: -1 },
     comments: [
@@ -135,7 +135,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-robert-dock', app: 'facebook', author: 'robert', timeLabel: '11h',
     caption: 'My granddaughter told me I need to “post more content.” Here is the view from my dock. I built it in 1987 with my two hands and a borrowed nail gun. 40 years later it’s still standing and so am I. Share if you respect real craftsmanship. 🔨',
-    media: [M('lake')], mediaType: 'photo',
+    media: [M('ai_fb-linda-lake-memory')], mediaType: 'photo',
     likes: 2400, commentsCount: 318, shares: 412,
     tags: ['comfort', 'community', 'family'], valence: { spark: 10, dread: -3, envy: 2, numb: -1 },
     comments: [
@@ -147,7 +147,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-tina-hack', app: 'facebook', author: 'tina', timeLabel: '4h', suggested: true,
     caption: 'I just found a hack that PAYS your internet bill 😱 (not clickbait!!) I signed up for 3 credit cards and now I get $40 back every month. I’ve saved $1,240 since March. Comment “INFO” and I’ll send you my link!! Only for the first 20 people because they limit it!!',
-    media: [M('money')], mediaType: 'photo', sponsored: true, ctaLabel: 'Learn more',
+    media: [M('ai_igp-priya-spend_2')], mediaType: 'photo', sponsored: true, ctaLabel: 'Learn more',
     likes: 98, commentsCount: 412, shares: 14,
     tags: ['finance', 'ragebait', 'envy'], valence: { envy: 4, dread: 4, spark: 7, numb: 1 },
     comments: [
@@ -255,7 +255,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'POV: you went to get the mail. He acts like you were gone for a war. 🐶❤️ #dogsoftiktok #pov',
     hashtags: ['dogsoftiktok', 'pov'],
     sound: 'original audio · ashley.nicole.xo', likes: 18400, commentsCount: 412, saves: 620, shares: 3120,
-    media: M('puppy'), motion: 'zoomIn', duration: 11, filter: 'warm',
+    media: M('ai_tt-rain-dog'), motion: 'zoomIn', duration: 11, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'POV: YOU WENT TO GET THE MAIL', position: 'top' },
       { style: 'headline', text: 'POV: you went to get the mail', position: 'top', at: 0.04 },
@@ -273,7 +273,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'The casserole that got me invited to every church potluck for 20 years 🥘 Recipe in the comments!! (It’s only 5 ingredients, I promise.) #recipe #potluck',
     hashtags: ['recipe', 'potluck', 'casserole'],
     sound: 'original audio · brenda.sue.cooks', likes: 47200, commentsCount: 1840, saves: 14200, shares: 8940,
-    media: M('cooking'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_fbr-casserole'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'RECIPE IN COMMENTS!!', position: 'top' },
       { style: 'headline', text: 'The casserole that got me invited to every potluck for 20 years', position: 'top', at: 0.04 },
@@ -291,7 +291,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'DOCTORS ARE SHOCKED!! This one weird fruit cleans your liver while you sleep 😱🍋 Comment AMEN to claim your blessing!! #health #natural',
     hashtags: ['health', 'natural', 'blessed'],
     sound: 'original audio · tinamarie.deals', likes: 112400, commentsCount: 8920, saves: 21400, shares: 48200,
-    media: M('groceries'), motion: 'zoomOut', duration: 13, filter: 'vivid',
+    media: M('ai_fbr-liver-fruit'), motion: 'zoomOut', duration: 13, filter: 'vivid',
     overlays: [
       { style: 'breaking', text: 'DOCTORS ARE SHOCKED: This one weird fruit cleans your liver while you sleep', sub: 'Big Pharma doesn’t want you to know about this', position: 'lower', at: 0.06 },
       { style: 'ticker', text: '● Comment AMEN to claim your blessing 🙏   ● Type YES if you want to be healed   ● Share to 10 friends before midnight   ● Doctors are speechless', position: 'bottom' },
@@ -309,7 +309,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'My wife said I wouldn’t last 10 minutes on Facebook Marketplace. Anyway: 2019 Peloton, $900 OBO. No lowballers, I know what I have. #marketplace #moving',
     hashtags: ['marketplace', 'moving', 'peloton'],
     sound: 'original audio · trevor.miller.94', likes: 21400, commentsCount: 920, saves: 480, shares: 6420,
-    media: M('gym2'), motion: 'handheld', duration: 12, filter: 'warm',
+    media: M('ai_fbr-peloton'), motion: 'handheld', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'FACEBOOK MARKETPLACE · 1 NEW MESSAGE', position: 'top' },
       { style: 'headline', text: 'My wife said I wouldn’t last 10 minutes on Facebook Marketplace', position: 'top', at: 0.04 },
@@ -327,7 +327,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'The doctor asked if I exercise. I said does pushing my luck count? He didn’t laugh. Nurses did. #dadjokes #retiredlife',
     hashtags: ['dadjokes', 'retiredlife'],
     sound: 'original audio · robert.hayes.65', likes: 34200, commentsCount: 640, saves: 1420, shares: 8900,
-    media: M('lake'), motion: 'panRight', duration: 12, filter: 'warm',
+    media: M('ai_fbr-doctor-joke'), motion: 'panRight', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'MY GRANDDAUGHTER SAID I NEED TO POST MORE', position: 'top' },
       { style: 'quote', text: 'The doctor asked if I exercise.\nI said: does pushing my luck count?', sub: 'He didn’t laugh. The nurses did.', position: 'center', at: 0.04 },
@@ -344,7 +344,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'BREAKING: County officials issue shelter-in-place ahead of controlled dam release. Residents along Cedar Creek asked to move to higher ground immediately. We’ll be live with updates. #breaking #news',
     hashtags: ['breaking', 'news', 'cedargrove'],
     sound: 'original audio · rick.sanders.news', likes: 84200, commentsCount: 3120, saves: 4820, shares: 21400,
-    media: M('rain'), motion: 'zoomIn', duration: 14, filter: 'cool',
+    media: M('ai_fbr-dam-news'), motion: 'zoomIn', duration: 14, filter: 'cool',
     overlays: [
       { style: 'breaking', text: 'BREAKING: Officials issue shelter-in-place ahead of emergency dam release', sub: 'Residents along Cedar Creek told to move to higher ground immediately', position: 'lower', at: 0.06 },
       { style: 'chip', text: 'LIVE · CEDAR GROVE LOCAL NEWS', position: 'top' },
@@ -362,7 +362,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'He proposed where we had our first date — the Waffle House parking lot 💍😭 (yes I said yes. yes I’m crying. yes the hash browns were scattered.) #engaged',
     hashtags: ['engaged', 'shesaidyes', 'wafflehouse'],
     sound: 'original audio · ashley.nicole.xo', likes: 96400, commentsCount: 2840, saves: 3200, shares: 18400,
-    media: M('beach'), motion: 'zoomIn', duration: 12, filter: 'warm',
+    media: M('ai_fbr-waffle-house'), motion: 'zoomIn', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'SHE SAID YES 💍', position: 'top' },
       { style: 'headline', text: 'He proposed where we had our first date', position: 'top', at: 0.04 },
@@ -380,7 +380,7 @@ export const FB_REELS: ReelItem[] = [
     caption: 'Type AMEN and claim this blessing 🙏 If you scroll past without typing, that’s between you and God. Watch what happens in the next 24 hours. ❤️ #blessed #faith',
     hashtags: ['blessed', 'faith', 'amen'],
     sound: 'original audio · linda.whitmore.52', likes: 184000, commentsCount: 48200, saves: 12400, shares: 89400,
-    media: M('beach'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    media: M('ai_fbr-amen'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
       { style: 'quote', text: 'Type AMEN and watch God work a miracle in your feed within 24 hours 🙏', sub: 'Don’t scroll past. This is your sign.', position: 'center', at: 0.05 },
       { style: 'ticker', text: '🙏 Type AMEN   ❤️ Share to 10 friends   ✨ Claim your blessing   🙏 Type AMEN   ❤️ Don’t scroll past', position: 'bottom' },
@@ -395,8 +395,8 @@ export const FB_REELS: ReelItem[] = [
 ];
 
 export const FB_STORIES = [
-  { id: 'fbst-deb', by: 'deb', media: M('golden'), overlay: 'Found this sweet boy on Oak St!! 🐾', caption: 'Anyone recognize him?' },
-  { id: 'fbst-mike', by: 'mike', media: M('gym'), overlay: 'Day 47 💪', caption: 'No excuses!' },
-  { id: 'fbst-breanda', by: 'brenda', media: M('cooking'), overlay: 'Potluck prep 🥘', caption: 'Who’s hungry?' },
+  { id: 'fbst-deb', by: 'deb', media: M('ai_tt-rain-dog'), overlay: 'Found this sweet boy on Oak St!! 🐾', caption: 'Anyone recognize him?' },
+  { id: 'fbst-mike', by: 'mike', media: M('ai_igr-dylan-75hard'), overlay: 'Day 47 💪', caption: 'No excuses!' },
+  { id: 'fbst-breanda', by: 'brenda', media: M('ai_fbr-casserole'), overlay: 'Potluck prep 🥘', caption: 'Who’s hungry?' },
   { id: 'fbst-jerry', by: 'jerry', media: M('mountain_lake'), overlay: 'Storm rolling in ⛈️', caption: 'Stay safe tonight!' },
 ];

@@ -309,11 +309,11 @@ type ActivityRow = {
 };
 
 const ACTIVITY_ROWS: ActivityRow[] = [
-  { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “the rooftop I showed him three years ago?? 😭”', time: '4m', type: 'likes', thumb: 'assets/media/paris.jpg' },
+  { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “the rooftop I showed him three years ago?? 😭”', time: '4m', type: 'likes', thumb: 'assets/media/ai_igp-maya-rooftop_1.jpg' },
   { img: 'assets/avatars/w21.jpg', name: 'claudiasundays', text: 'started following you', time: '11m', type: 'follows', followKey: 'claudia' },
   { img: 'assets/avatars/w36.jpg', name: 'readwithrae', text: 'replied to your story: “which book is this??”', time: '22m', type: 'comments' },
-  { img: 'assets/avatars/m86.jpg', name: 'mattsmallwood', text: 'and 14 others liked your comment', time: '1h', type: 'likes', thumb: 'assets/media/gym2.jpg' },
-  { img: 'assets/avatars/w65.jpg', name: 'interiorsbyines', text: 'started following you', time: '2h', type: 'follows', followKey: 'ines' },
+  { img: 'assets/avatars/m86.jpg', name: 'mattsmallwood', text: 'and 14 others liked your comment', time: '1h', type: 'likes', thumb: 'assets/media/ai_igp-runclub-reel_1.jpg' },
+  { img: 'assets/avatars/w14.jpg', name: 'interiorsbyines', text: 'started following you', time: '2h', type: 'follows', followKey: 'ines' },
   { img: 'assets/avatars/w68.jpg', name: 'fitwithtara', text: 'mentioned you in a comment: “this is your sign”', time: '3h', type: 'comments', followKey: 'tara' },
   { img: 'assets/avatars/m9.jpg', name: 'dato.drinks', text: 'liked your story', time: '4h', type: 'likes', followKey: 'dato' },
 ];
@@ -373,12 +373,12 @@ const DM_THREADS = [
     replies: ['the cable situation is still pending tbh', 'new standing desk setup is going to change my life (it won’t)', 'ok going to sleep for real lol'],
   },
   {
-    key: 'ines', name: 'Inès', handle: 'interiorsbyines', img: 'assets/avatars/w65.jpg', active: '2d', online: false, unread: 0, followers: '310K followers',
+    key: 'ines', name: 'Inès', handle: 'interiorsbyines', img: 'assets/avatars/w14.jpg', active: '2d', online: false, unread: 0, followers: '310K followers',
     msgs: [{ me: false, t: 'the apartment tour is up 🏡' }, { me: true, t: 'the dishwasher!!!' }] as DMMsg[],
     replies: ['the dishwasher is still my favorite child', 'I’m doing a part two on “how to make a rental feel like yours”', 'bonne nuit 🤍'],
   },
   {
-    key: 'camille', name: 'Camille', handle: 'camille.curated', img: 'assets/avatars/w14.jpg', active: '3h', online: true, unread: 2, followers: '1.4M followers',
+    key: 'camille', name: 'Camille', handle: 'camille.curated', img: 'assets/avatars/ai_camille.jpg', active: '3h', online: true, unread: 2, followers: '1.4M followers',
     msgs: [{ me: false, t: 'you’re still awake? good. the Gstaad photo dump is up 🤍' }, { me: false, t: 'tell me you saw the fireplace' }] as DMMsg[],
     replies: ['the fireplace is older than my parents, I told you', 'sleep well. tomorrow I’m posting the packing list.', '🤍'],
   },
@@ -482,7 +482,7 @@ function DMPanel({ onClose }: { onClose: () => void }) {
             <em>6am run club</em>
           </button>
           <button type="button" className="ig-dm-note" onClick={() => { markDmRead('camille'); setChat('camille'); sound.tap(); }}>
-            <span className="ig-dm-note-avatar"><img src="assets/avatars/w14.jpg" alt="" /></span>
+            <span className="ig-dm-note-avatar"><img src="assets/avatars/ai_camille.jpg" alt="" /></span>
             <em>back in Paris</em>
           </button>
         </div>
@@ -1099,7 +1099,7 @@ function IGCreate({ onClose }: { onClose: () => void }) {
         <button type="button" className="ig-create-next" onClick={() => { pushToast('Shared to Close Friends. (Your Close Friends list is empty.)', 'check', 'good'); onClose(); }}>Next</button>
       </div>
       <div className="ig-create-preview">
-        <img src="assets/media/bedroom.jpg" alt="" />
+        <img src="assets/media/ai_tt-2016.jpg" alt="" />
         <div className="ig-create-shade" />
         <div className="ig-create-preview-text"><Sparkles size={24} /><strong>Camera Roll · Tonight</strong><span>1 photo · 0 of you looking awake</span></div>
         <span className="ig-create-chip">Close Friends</span>
@@ -1123,8 +1123,8 @@ function IGProfile() {
   const pushToast = useGame((s) => s.pushToast);
   const setModal = useGame((s) => s.setModal);
   const custom = useGame((s) => s.custom);
-  const thumbs = useMemo(() => ['santorini', 'latte', 'books', 'pancakes', 'interior', 'paris', 'cat2', 'beach', 'coffee', 'cafe', 'fashion2', 'bowl'], []);
-  const highlights = [['Sleep', 'bedroom'], ['Books', 'books'], ['2025', 'beach'], ['Soft', 'pancakes'], ['Travel', 'santorini']];
+  const thumbs = useMemo(() => ['ai_tt-4000-weeks', 'ai_igp-claudia-slow_1', 'ai_igr-books-ruin', 'ai_igp-pancakes_1', 'ai_igp-nina-400sqft_1', 'ai_igr-manifest', 'ai_tt-cat-rent', 'ai_igr-sunday-reset', 'ai_igp-claudia-slow_2', 'ai_igr-cafe-ranking', 'ai_tt-2016', 'ai_igp-maya-rooftop_1'], []);
+  const highlights = [['Sleep', 'ai_tt-dani-40min'], ['Books', 'ai_igr-books-ruin'], ['2025', 'ai_igp-claudia-lifeupdate_2'], ['Soft', 'ai_igp-pancakes_1'], ['Travel', 'ai_igp-camille-gstaad_4']];
   return (
     <div className="ig-profile">
       <div className="ig-profile-top">

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useGame } from './store';
-import { ALL_FB_POSTS, ALL_FB_REELS, ALL_IG_POSTS, ALL_IG_REELS, ALL_TT_REELS, POOLS } from './content/config';
-import { PEOPLE } from './content/people';
+import { ALL_FB_POSTS, ALL_FB_REELS, ALL_IG_POSTS, ALL_IG_REELS, ALL_TT_REELS, POOLS, WALLPAPER_PHOTOS } from './content/config';
+import { PEOPLE, personAvatar } from './content/people';
 import { REALITY_MILESTONES, computeDoomIndex, computeNightCost, doomBand, computeFeedMix, computeBodyReadout } from './content/danger';
 import { computeAlgorithmReasons, computeEndingInsights, computeVerdict, creatorsForApp, instagramItemsBy, tiktokItemsBy } from './helpers';
 import { START_MIN, END_MIN } from '../utils/time';
@@ -153,6 +153,45 @@ describe('content integrity (2026 roster + originals)', () => {
     const missing = PHOTO_LIBRARY.filter((name) => !PUBLIC_FILES.has(`assets/media/${name}.jpg`));
     expect(missing).toEqual([]);
     expect(PHOTO_LIBRARY.length).toBeGreaterThanOrEqual(24);
+    expect(new Set(PHOTO_LIBRARY).size).toBe(PHOTO_LIBRARY.length);
+  });
+
+  it('uses a bespoke local AI editorial still for every reel and every Instagram post slide', () => {
+    const allReels = [...ALL_TT_REELS, ...ALL_IG_REELS, ...ALL_FB_REELS] as ReelItem[];
+    expect(allReels.length).toBeGreaterThanOrEqual(89);
+    expect(allReels.filter((r) => !/^assets\/media\/ai_[\w-]+\.jpg$/.test(r.media)).map((r) => r.id)).toEqual([]);
+    for (const post of ALL_IG_POSTS as PostItem[]) {
+      expect(post.media?.length, post.id).toBeGreaterThan(0);
+      for (const m of post.media || []) {
+        expect(m, post.id).toMatch(/^assets\/media\/ai_[\w-]+\.jpg$/);
+        expect(PUBLIC_FILES.has(m), `${post.id}: ${m}`).toBe(true);
+      }
+      if (post.carousel) expect(post.media?.length, `${post.id} carousel`).toBe(post.carousel);
+    }
+  });
+
+  it('gives every main creator and account a unique, non-placeholder portrait', () => {
+    const main = Object.entries(PEOPLE).filter(([, p]) => !!p.followers);
+    const avatars = main.map(([key, p]) => [key, personAvatar(p)] as const);
+    expect(avatars.filter(([, a]) => !PUBLIC_FILES.has(a))).toEqual([]);
+    const seen = new Set<string>();
+    const duplicates: string[] = [];
+    for (const [key, a] of avatars) {
+      if (seen.has(a)) duplicates.push(`${key}:${a}`);
+      seen.add(a);
+    }
+    expect(duplicates).toEqual([]);
+    for (const [key, p] of Object.entries(PEOPLE)) {
+      expect(personAvatar(p), key).not.toMatch(/lego/i);
+      expect(PUBLIC_FILES.has(personAvatar(p)), `${key}: ${personAvatar(p)}`).toBe(true);
+    }
+  });
+
+  it('ships a real photographic wallpaper for every lock-screen choice', () => {
+    for (const [id, wp] of Object.entries(WALLPAPER_PHOTOS)) {
+      expect(wp.image, id).toMatch(/^assets\/media\/ai_[\w-]+\.jpg$/);
+      expect(PUBLIC_FILES.has(wp.image), `${id}: ${wp.image}`).toBe(true);
+    }
   });
 });
 

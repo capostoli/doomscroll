@@ -190,7 +190,12 @@ export function MessagesMini() {
 
 /* ─────────────────────────  PHOTOS  ───────────────────────── */
 
-export const PHOTO_LIBRARY = ['city_night', 'cat2', 'coffee', 'golden', 'pizza', 'beach', 'fashion', 'pancakes', 'santorini', 'rain', 'forest', 'books', 'latte', 'dog', 'paris', 'bowl', 'space', 'japan', 'italy', 'lake', 'clothes', 'cafe', 'gym2', 'mountain_lake'];
+export const PHOTO_LIBRARY = [
+  'ai_tt-4000-weeks', 'ai_tt-cat-rent', 'ai_igp-claudia-slow_1', 'ai_tt-rain-dog', 'ai_igp-maya-rooftop_3', 'ai_igr-sunday-reset',
+  'ai_igp-claudia-slow_2', 'ai_igp-pancakes_1', 'ai_igp-claudia-lifeupdate_1', 'ai_tt-dani-40min', 'ai_igp-patagonia_3', 'ai_igr-books-ruin',
+  'ai_igr-what-i-eat', 'ai_igp-hannah-home_3', 'ai_igr-japan-dump', 'ai_igp-brooke-bali_2', 'ai_tt-news-alert', 'ai_igr-manifest',
+  'ai_igp-camille-gstaad_4', 'ai_igp-patagonia_2', 'ai_tt-zara', 'ai_igr-cafe-ranking', 'ai_igr-dylan-75hard', 'ai_igp-patagonia_5',
+];
 
 export function PhotosMini() {
   useTone('black');
@@ -504,7 +509,7 @@ export function CameraMini() {
     <div className={`mini-app mini-camera ${flash ? 'shutter-flash' : ''}`}>
       <div className="cam-top"><span className="cam-pill"><Flashlight size={12} /> AUTO</span><span className="cam-live"><i /> LIVE</span><span className="cam-pill">9:16</span></div>
       <div className="cam-viewfinder">
-        <img src={MEDIA('bedroom')} alt="" />
+        <img src={MEDIA('ai_igp-nina-400sqft_1')} alt="" />
         <div className="cam-viewfinder-dark" />
         <div className="cam-grid-lines"><i /><i /><i /><i /></div>
         <div className="cam-focus-box" />
@@ -512,7 +517,7 @@ export function CameraMini() {
       </div>
       <div className="cam-modes">{(['VIDEO', 'PHOTO', 'PORTRAIT'] as const).map((m) => <button type="button" key={m} className={mode === m ? 'active' : ''} onClick={() => { setMode(m); sound.tap(); }}>{m}</button>)}</div>
       <div className="cam-controls">
-        <button type="button" className="cam-thumb"><img src={MEDIA('bedroom')} alt="" /><span>{count > 0 ? count : ''}</span></button>
+        <button type="button" className="cam-thumb"><img src={MEDIA('ai_igp-nina-400sqft_1')} alt="" /><span>{count > 0 ? count : ''}</span></button>
         <button type="button" className="cam-shutter" onClick={shoot} aria-label="Take photo"><span /></button>
         <button type="button" className="cam-flip" onClick={() => { useGame.getState().pushToast('Front camera: would you like to see your face right now?', 'camera'); }}><RotateCw size={22} /></button>
       </div>
@@ -536,7 +541,7 @@ export function MusicMini() {
   return (
     <div className="mini-app mini-music">
       <div className="music-top"><button type="button" onClick={() => useGame.getState().goHome()}><ChevronLeft size={22} /></button><span>NOW PLAYING</span><button type="button"><MoreHorizontal size={22} /></button></div>
-      <div className="music-art"><img src={MEDIA('city_night')} alt="" /><div className="music-art-grad" /><div className="music-art-meta"><small>LATE NIGHT LOOP</small><strong>One More</strong><span>The Feeds</span></div></div>
+      <div className="music-art"><img src={MEDIA('ai_igr-ari-nightlife')} alt="" /><div className="music-art-grad" /><div className="music-art-meta"><small>LATE NIGHT LOOP</small><strong>One More</strong><span>The Feeds</span></div></div>
       <div className={`music-wave ${playing ? 'playing' : ''}`}>{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ animationDelay: `${i * 0.07}s`, height: `${20 + ((i * 37) % 70)}%` }} />)}</div>
       <div className="music-progress"><div className="music-bar"><span style={{ width: `${(progress / 232) * 100}%` }} /></div><div className="music-times"><span>{fmt(progress)}</span><span>-{fmt(232 - progress)}</span></div></div>
       <div className="music-controls">
@@ -740,7 +745,7 @@ export function SafariMini() {
         <div className="safari-search"><Search size={16} /><span>Search or enter website</span><Mic size={16} /></div>
         <div className="safari-section-title">Favorites</div>
         <div className="safari-favs">
-          {[['News', 'city_dusk'], ['Recipes', 'pancakes'], ['Jobs', 'workspace'], ['Sleep', 'rain'], ['Rent', 'apartment'], ['Weather', 'beach'], ['Flights', 'planewing'], ['Memes', 'cat']].map(([l, img]) => (
+          {[['News', 'ai_tt-news-alert'], ['Recipes', 'ai_igp-pancakes_1'], ['Jobs', 'ai_tt-layoff'], ['Sleep', 'ai_tt-dani-40min'], ['Rent', 'ai_tt-rent'], ['Weather', 'ai_tt-flood'], ['Flights', 'ai_tt-private-jet'], ['Memes', 'ai_tt-cat-rent']].map(([l, img]) => (
             <button type="button" key={l} onClick={() => { useGame.getState().pushToast('This bookmark is just a tab you feel guilty about.', 'compass'); }}>
               <span className="safari-fav-icon"><img src={MEDIA(img)} alt="" /></span><span>{l}</span>
             </button>
@@ -795,10 +800,10 @@ export function WalletMini() {
 export function PodcastsMini() {
   useTone('white');
   const eps = [
-    { t: 'Just One More', s: 'Midnight Loop · Ep. 4 · 38 min', img: 'city_night' },
-    { t: 'The Slot Machine in Your Pocket', s: 'Hidden Brainwaves · 42 min', img: 'macbook' },
-    { t: 'Nobody Is Sleeping', s: 'The 2 AM Show · 31 min', img: 'bedroom' },
-    { t: 'Why You Can’t Put It Down', s: 'Midnight Loop · Ep. 3 · 44 min', img: 'rain' },
+    { t: 'Just One More', s: 'Midnight Loop · Ep. 4 · 38 min', img: 'ai_tt-4000-weeks' },
+    { t: 'The Slot Machine in Your Pocket', s: 'Hidden Brainwaves · 42 min', img: 'ai_tt-ai-money' },
+    { t: 'Nobody Is Sleeping', s: 'The 2 AM Show · 31 min', img: 'ai_tt-headache' },
+    { t: 'Why You Can’t Put It Down', s: 'Midnight Loop · Ep. 3 · 44 min', img: 'ai_tt-dani-40min' },
   ];
   const [sel, setSel] = useState(0);
   return (

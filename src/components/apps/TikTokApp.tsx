@@ -114,11 +114,11 @@ function TikTokPages({
   const savedReels = Object.entries(interactions).filter(([, v]) => v.saved).map(([id]) => getItemById(id)).filter((i): i is ReelItem => !!i && i.kind === 'reel');
 
   const inboxRows = [
-    { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “this is so real”', time: '2m', thumb: 'assets/media/santorini.jpg', unread: true, kind: 'likes' },
-    { img: 'assets/avatars/m32.jpg', name: 'Daily Brief Now', text: 'replied to your comment: “Source?”', time: '14m', thumb: 'assets/media/city_night.jpg', unread: true, kind: 'comments' },
-    { img: 'assets/avatars/w32.jpg', name: 'datingdiary', text: 'started following you', time: '1h', unread: true, kind: 'followers', followBack: true, followKey: 'nia' },
+    { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “this is so real”', time: '2m', thumb: 'assets/media/ai_igp-maya-rooftop_1.jpg', unread: true, kind: 'likes' },
+    { img: 'assets/media/ai_tt-news-alert.jpg', name: 'Daily Brief Now', text: 'replied to your comment: “Source?”', time: '14m', thumb: 'assets/media/ai_tt-news-alert.jpg', unread: true, kind: 'comments' },
+    { img: 'assets/avatars/w35.jpg', name: 'datingdiary', text: 'started following you', time: '1h', unread: true, kind: 'followers', followBack: true, followKey: 'nia' },
     { img: 'assets/avatars/m57.jpg', name: 'deeppill.podcast', text: 'liked your comment “what water bottle”', time: '1h', unread: true, kind: 'likes' },
-    { img: 'assets/avatars/w44.jpg', name: 'chloe.talks', text: 'replied to your comment: “2016 was 10 years ago?!”', time: '2h', unread: false, kind: 'comments' },
+    { img: 'assets/avatars/w33.jpg', name: 'chloe.talks', text: 'replied to your comment: “2016 was 10 years ago?!”', time: '2h', unread: false, kind: 'comments' },
     { img: 'assets/avatars/m11.jpg', name: '4am.bro', text: 'started following you', time: '3h', unread: false, kind: 'followers', followBack: true, followKey: 'cole' },
     { img: 'assets/avatars/w90.jpg', name: 'redflag.radio', text: 'liked your comment “#4 is the one”', time: '4h', unread: false, kind: 'likes' },
   ];

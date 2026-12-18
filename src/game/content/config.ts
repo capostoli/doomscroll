@@ -82,6 +82,34 @@ export const WALLPAPER_OPTIONS: Array<Option<WallpaperId>> = [
   { id: 'noir', label: 'Noir', sub: 'Black sand' },
 ];
 
+/** Photographic lock/home-screen wallpapers drawn from the game's bespoke editorial library. */
+export const WALLPAPER_PHOTOS: Record<WallpaperId, { image: string; overlay: string }> = {
+  midnight: {
+    image: 'assets/media/ai_tt-4000-weeks.jpg',
+    overlay: 'linear-gradient(180deg, rgba(5,9,24,.46) 0%, rgba(7,11,28,.22) 36%, rgba(3,5,14,.84) 100%)',
+  },
+  ember: {
+    image: 'assets/media/ai_igp-claudia-lifeupdate_5.jpg',
+    overlay: 'linear-gradient(180deg, rgba(24,10,14,.44) 0%, rgba(42,16,18,.22) 36%, rgba(14,5,9,.84) 100%)',
+  },
+  aurora: {
+    image: 'assets/media/ai_igp-camille-gstaad_3.jpg',
+    overlay: 'linear-gradient(180deg, rgba(7,16,38,.48) 0%, rgba(14,22,48,.24) 38%, rgba(4,8,18,.86) 100%)',
+  },
+  bloom: {
+    image: 'assets/media/ai_igr-manifest.jpg',
+    overlay: 'linear-gradient(180deg, rgba(32,14,34,.46) 0%, rgba(44,22,46,.22) 36%, rgba(15,8,22,.86) 100%)',
+  },
+  mono: {
+    image: 'assets/media/ai_igp-patagonia_3.jpg',
+    overlay: 'linear-gradient(180deg, rgba(130,134,140,.42) 0%, rgba(52,54,58,.34) 38%, rgba(6,7,9,.86) 100%)',
+  },
+  noir: {
+    image: 'assets/media/ai_igr-ari-nightlife.jpg',
+    overlay: 'linear-gradient(180deg, rgba(6,6,11,.42) 0%, rgba(10,8,18,.22) 38%, rgba(2,2,4,.88) 100%)',
+  },
+};
+
 export const CLOCK_OPTIONS: Array<Option<ClockStyle>> = [
   { id: 'ios', label: 'iOS' },
   { id: 'editorial', label: 'Editorial' },

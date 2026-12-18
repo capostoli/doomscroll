@@ -4,7 +4,7 @@ import { useGame } from '../../game/store';
 import { clockParts, dateInfo, formatDuration, START_MIN } from '../../utils/time';
 import { OSAppIcon, type OSAppIconName } from '../shared/Icons';
 import { sound } from '../../utils/sound';
-import { INITIAL_MAIL_UNREAD, MAIL_UNREAD_INDICES } from '../../game/content/config';
+import { INITIAL_MAIL_UNREAD, MAIL_UNREAD_INDICES, WALLPAPER_PHOTOS } from '../../game/content/config';
 import type { MiniAppId, ScreenId } from '../../game/types';
 
 interface AppDef {
@@ -127,8 +127,12 @@ export function HomeScreen() {
     }
   };
 
+  const wp = WALLPAPER_PHOTOS[custom.wallpaper];
+
   return (
     <div className={`home-screen wallpaper wp-${custom.wallpaper}`}>
+      <div className="wallpaper-photo" style={{ backgroundImage: `url(${wp.image})` }} aria-hidden="true" />
+      <div className="wallpaper-shade" style={{ backgroundImage: wp.overlay }} aria-hidden="true" />
       <div className="wallpaper-glow" />
       <div className="wp-noise" />
       <div className="home-pages" onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd} onPointerCancel={() => { swipeRef.current = null; }}>

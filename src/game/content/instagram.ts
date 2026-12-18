@@ -7,7 +7,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Sunday reset (on a Wednesday, because time is fake) 🤍 candles, clean sheets, a little cry, a lot of lemon water. #sundayreset #slowliving',
     hashtags: ['sundayreset', 'slowliving', 'romanticize'],
     sound: 'original audio · claudiasundays · rainy window + piano', likes: 184200, commentsCount: 3204, saves: 96200, shares: 14100,
-    media: M('livingroom'), motion: 'panLeft', duration: 14, filter: 'warm',
+    media: M('ai_igr-sunday-reset'), motion: 'panLeft', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'SUNDAY RESET · 12:41 AM EDITION', position: 'top' },
       { style: 'headline', text: 'Sunday reset at 12:41 AM because time is fake', position: 'top', at: 0.04 },
@@ -26,7 +26,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Come tour my 54 m² apartment in Lisbon 🏡 €1,150/month. There’s a dishwasher and I cried in front of the landlord. #hometour #lisbon #smallspaces',
     hashtags: ['hometour', 'lisbon', 'smallspaces'],
     sound: 'original audio · interiorsbyines', likes: 312800, commentsCount: 4810, saves: 128400, shares: 22100,
-    media: M('italy'), motion: 'panRight', duration: 14, filter: 'warm',
+    media: M('ai_igr-lisbon-apartment'), motion: 'panRight', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'HOME TOUR · LISBON, PT', position: 'top' },
       { style: 'headline', text: '54 m² in Lisbon for less than my last studio in New York', position: 'top', at: 0.04 },
@@ -45,7 +45,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Get ready with me for absolutely nowhere ✨ step 1: serums I cannot afford. step 2: again. #grwm #skincare #nightroutine',
     hashtags: ['grwm', 'skincare', 'nightroutine'],
     sound: 'original audio · amara.glows · “soft focus”', likes: 94200, commentsCount: 1802, saves: 22100, shares: 6100,
-    media: M('skin'), motion: 'zoomIn', duration: 12, filter: 'warm',
+    media: M('ai_igr-grwm-nothing'), motion: 'zoomIn', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'GRWM · NO PLANS · 1:06 AM', position: 'top' },
       { style: 'headline', text: 'Get ready with me for absolutely nowhere', position: 'top', at: 0.04 },
@@ -63,7 +63,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'POV: you joined a run club to make friends and now you’re training for a marathon you never agreed to 🏃‍♂️ #runclub #marathon #pov',
     hashtags: ['runclub', 'marathon', 'pov'],
     sound: 'original audio · luke.runs', likes: 47200, commentsCount: 912, saves: 4800, shares: 9200,
-    media: M('beach'), motion: 'handheld', duration: 14, filter: 'cool',
+    media: M('ai_igr-run-club'), motion: 'handheld', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'POV: RUN CLUB · WEEK 6', position: 'top' },
       { style: 'headline', text: 'POV: you joined a run club to make friends', position: 'top', at: 0.04 },
@@ -81,7 +81,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'What I eat in a day as a girl with a lot of feelings 🥗 (everything is a bowl if you believe hard enough) #whatieatinaday #foodtok',
     hashtags: ['whatieatinaday', 'foodtok', 'bowls'],
     sound: 'original audio · sofia.eats', likes: 71200, commentsCount: 2210, saves: 18400, shares: 4200,
-    media: M('bowl'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_igr-what-i-eat'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'WHAT I EAT IN A DAY', position: 'top' },
       { style: 'headline', text: 'What I eat in a day as a girl with a lot of feelings', position: 'top', at: 0.04 },
@@ -99,7 +99,7 @@ export const IG_REELS: ReelItem[] = [
     caption: '5 books that will ruin you (in a good way) 📚 save this and then never open it, it’s fine. #booktok #reading #bookrecs',
     hashtags: ['booktok', 'reading', 'bookrecs'],
     sound: 'original audio · readwithrae · “library rain”', likes: 62800, commentsCount: 1420, saves: 51200, shares: 9800,
-    media: M('books'), motion: 'panUp', duration: 14, filter: 'warm',
+    media: M('ai_igr-books-ruin'), motion: 'panUp', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'BOOK RECS · SAVE NOW, READ NEVER', position: 'top' },
       { style: 'headline', text: '5 books that will ruin you (in a good way)', position: 'top', at: 0.04 },
@@ -117,7 +117,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Manifesting my dream life from my childhood bedroom ✨ (step 1: romanticize the mess) #manifestation #romanticizeyourlife #slowliving',
     hashtags: ['manifestation', 'romanticizeyourlife', 'slowliving'],
     sound: 'original audio · maya_lin', likes: 132400, commentsCount: 2800, saves: 68200, shares: 11200,
-    media: M('bedroom'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    media: M('ai_igr-manifest'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'ROMANTICIZE YOUR LIFE', position: 'top' },
       { style: 'quote', text: 'I am the main character of a life I haven’t lived yet.', sub: 'and she’s taking notes.', position: 'center', at: 0.05 },
@@ -135,7 +135,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'POV: your ex’s new girlfriend watched all 14 of your story highlights 😭 and left a fire emoji on the one from 2022. #ex #storytime #pov',
     hashtags: ['ex', 'storytime', 'pov'],
     sound: 'original audio · datingdiary', likes: 201300, commentsCount: 4900, saves: 9200, shares: 24100,
-    media: M('cafe'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    media: M('ai_igr-ex-girlfriend'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'POV · 1:24 AM', position: 'top' },
       { style: 'message', text: '🔥 reacted to your story', sub: 'ava.lately · 1:22 AM', position: 'center', at: 0.06 },
@@ -153,7 +153,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Photo dump from somewhere you can’t afford 💙 booked it on credit, don’t tell my dad. #photodump #japan #travel',
     hashtags: ['photodump', 'japan', 'travel'],
     sound: 'original audio · juneandthesea · “tokyo drift (slowed)”', likes: 356200, commentsCount: 3900, saves: 44200, shares: 18200,
-    media: M('japan2'), motion: 'panRight', duration: 13, filter: 'vivid',
+    media: M('ai_igr-japan-dump'), motion: 'panRight', duration: 13, filter: 'vivid',
     overlays: [
       { style: 'chip', text: 'PHOTO DUMP · TOKYO, JP', position: 'top' },
       { style: 'headline', text: 'Photo dump from somewhere you can’t afford 💙', position: 'top', at: 0.04 },
@@ -171,7 +171,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'I turned a 28 m² studio into a “cozy sanctuary” and my landlord immediately raised the rent 🕯️ #smallspaces #renterlife #homedecor',
     hashtags: ['smallspaces', 'renterlife', 'homedecor'],
     sound: 'original audio · theo.builds', likes: 88400, commentsCount: 2100, saves: 38200, shares: 9200,
-    media: M('interior'), motion: 'panLeft', duration: 13, filter: 'warm',
+    media: M('ai_igr-studio-rent'), motion: 'panLeft', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'RENter MAKEOVER · 28 m²', position: 'top' },
       { style: 'headline', text: 'I turned a 28 m² studio into a “cozy sanctuary”', position: 'top', at: 0.04 },
@@ -189,7 +189,7 @@ export const IG_REELS: ReelItem[] = [
     caption: '5 signs you’re not tired, you’re burned out (from a productivity coach who learned the hard way) 🫧 #burnout #productivity #boundaries',
     hashtags: ['burnout', 'productivity', 'boundaries'],
     sound: 'original audio · naomi.unplugged', likes: 118300, commentsCount: 3100, saves: 64800, shares: 21200,
-    media: M('workspace'), motion: 'zoomOut', duration: 14, filter: 'cool',
+    media: M('ai_igr-burned-out'), motion: 'zoomOut', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'FROM A RECOVERING WORKAHOLIC', position: 'top' },
       { style: 'headline', text: '5 signs you’re not tired, you’re burned out', position: 'top', at: 0.04 },
@@ -208,7 +208,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Ranking every café in my neighborhood by how good the lighting is for content (part 3) ☕️ #cafehopping #matcha #coffeetok',
     hashtags: ['cafehopping', 'matcha', 'coffeetok'],
     sound: 'original audio · dato.drinks', likes: 54200, commentsCount: 980, saves: 8900, shares: 6100,
-    media: M('cafe'), motion: 'handheld', duration: 13, filter: 'warm',
+    media: M('ai_igr-cafe-ranking'), motion: 'handheld', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'CAFÉ RANKING · PART 3', position: 'top' },
       { style: 'headline', text: 'Ranking every café in my neighborhood by how good the lighting is for content', position: 'top', at: 0.04 },
@@ -226,7 +226,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'If he wanted to, he would. A gentle reminder that you are not asking for too much 🤍 (yes this is your sign to stop texting him) #reminder #relationships',
     hashtags: ['reminder', 'relationships', 'softgirl'],
     sound: 'original audio · sofia.eats · “slow down”', likes: 242000, commentsCount: 5600, saves: 88200, shares: 31200,
-    media: M('latte'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    media: M('ai_igr-if-he-wanted'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'A GENTLE REMINDER', position: 'top' },
       { style: 'quote', text: 'If he wanted to, he would.', sub: 'and you are not asking for too much.', position: 'center', at: 0.05 },
@@ -244,7 +244,7 @@ export const IG_REELS: ReelItem[] = [
     caption: 'Date night with the person who lets me steal his fries 🍟 (he’s 6′4, emotionally available, and does the dishes) #couple #datenight #slowlife',
     hashtags: ['couple', 'datenight', 'slowlife'],
     sound: 'original audio · maya_lin', likes: 164200, commentsCount: 2800, saves: 12400, shares: 9800,
-    media: M('food_table'), motion: 'panLeft', duration: 12, filter: 'warm',
+    media: M('ai_igr-date-night'), motion: 'panLeft', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'DATE NIGHT · NO PHONES AT THE TABLE (EXCEPT THIS ONE)', position: 'top' },
       { style: 'headline', text: 'Date night with the person who lets me steal his fries 🍟', position: 'top', at: 0.04 },
@@ -264,7 +264,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-patagonia', app: 'instagram', author: 'june', location: 'Patagonia, Argentina',
     timeLabel: '3 hours ago', suggested: true,
     caption: 'patagonia photo dump (pt. 2) 🏔️ no service for nine days, didn’t miss a thing. swipe for the sunrise that made me cry in front of strangers →',
-    media: [M('mountain_lake'), M('lake'), M('fog_forest'), M('forest')], mediaType: 'photo', carousel: 5,
+    media: [M('ai_igp-patagonia_1'), M('ai_igp-patagonia_2'), M('ai_igp-patagonia_3'), M('ai_igp-patagonia_4'), M('ai_igp-patagonia_5')], mediaType: 'photo', carousel: 5,
     likes: 18422, commentsCount: 312,
     tags: ['travel', 'envy', 'luxury'], valence: { envy: 11, spark: 9, dread: 1 },
     comments: [
@@ -277,7 +277,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-pancakes', app: 'instagram', author: 'sofia', location: 'Los Angeles, CA',
     timeLabel: '5 hours ago',
     caption: 'made the internet’s favorite pancakes at 11am and pretended it was “brunch” 🥞 recipe in stories (it’s just flour and delusion)',
-    media: [M('pancakes')], mediaType: 'photo',
+    media: [M('ai_igp-pancakes_1')], mediaType: 'photo',
     likes: 4201, commentsCount: 86,
     tags: ['food', 'comfort', 'envy'], valence: { spark: 11, envy: 4, numb: 1 },
     comments: [
@@ -288,7 +288,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-sponsored-aura', app: 'instagram', author: 'brand_aura', timeLabel: 'Sponsored',
     caption: 'The only 3-step night routine you need. Clinically proven to make you look like you slept 8 hours — even when you didn’t. ✨',
-    media: [M('skin')], mediaType: 'photo', sponsored: true, ctaLabel: 'Shop now',
+    media: [M('ai_igp-sponsored-aura_1')], mediaType: 'photo', sponsored: true, ctaLabel: 'Shop now',
     likes: 1820, commentsCount: 451,
     tags: ['beauty', 'envy'], valence: { envy: 5, numb: 2, spark: 5, focus: -1 },
     comments: [
@@ -300,7 +300,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-maya-rooftop', app: 'instagram', author: 'maya', location: 'Brooklyn, NY',
     timeLabel: '1 hour ago', suggested: false,
     caption: 'He did it on the rooftop I showed him three years ago 💍 I can’t breathe. I’m engaged. I’m engaged!!! 😭',
-    media: [M('paris'), M('beach')], mediaType: 'photo', carousel: 3,
+    media: [M('ai_igp-maya-rooftop_1'), M('ai_igp-maya-rooftop_2'), M('ai_igp-maya-rooftop_3')], mediaType: 'photo', carousel: 3,
     likes: 12804, commentsCount: 642,
     tags: ['relationship', 'envy', 'dating'], valence: { envy: 13, spark: 12, dread: 2 },
     comments: [
@@ -314,7 +314,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-ines-lisbon', app: 'instagram', author: 'ines', location: 'Lisbon, Portugal',
     timeLabel: '8 hours ago', suggested: true,
     caption: 'one year in Lisbon 🕊️ 54 m², two plants I haven’t killed, and every corner finally feels like ours. swipe for the kitchen →',
-    media: [M('livingroom'), M('interior'), M('apartment')], mediaType: 'photo', carousel: 4,
+    media: [M('ai_igp-ines-lisbon_1'), M('ai_igp-ines-lisbon_2'), M('ai_igp-ines-lisbon_3'), M('ai_igp-ines-lisbon_4')], mediaType: 'photo', carousel: 4,
     likes: 9620, commentsCount: 204,
     tags: ['home', 'envy', 'inspiration'], valence: { envy: 11, spark: 8, dread: 1 },
     comments: [
@@ -326,7 +326,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-theo-desk', app: 'instagram', author: 'theo', location: 'Chicago, IL',
     timeLabel: '4 hours ago',
     caption: 'built a standing desk out of a $40 IKEA tabletop and four hours of rage. worth it. (swipe for the cable situation I’m choosing to ignore) →',
-    media: [M('workspace'), M('code')], mediaType: 'photo', carousel: 3,
+    media: [M('ai_igp-theo-desk_1'), M('ai_igp-theo-desk_2'), M('ai_igp-theo-desk_3')], mediaType: 'photo', carousel: 3,
     likes: 842, commentsCount: 38,
     tags: ['home', 'relatable', 'tech'], valence: { spark: 9, envy: 3, focus: 0 },
     comments: [
@@ -337,7 +337,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-runclub-reel', app: 'instagram', author: 'luke', timeLabel: '7 hours ago', suggested: true,
     caption: 'POV: you joined a run club to make friends and now you’re training for a marathon you never agreed to 🏃‍♂️ (send help)',
-    media: [M('beach')], mediaType: 'reel', videoBadge: '212K',
+    media: [M('ai_igp-runclub-reel_1')], mediaType: 'reel', videoBadge: '212K',
     likes: 4820, commentsCount: 91,
     tags: ['fitness', 'relatable', 'inspiration'], valence: { envy: 5, spark: 10, dread: 1 },
     comments: [
@@ -349,7 +349,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-rae-books', app: 'instagram', author: 'rae', location: 'Seattle, WA',
     timeLabel: '9 hours ago', suggested: true,
     caption: '41 books behind schedule, but here are the 5 that rearranged my brain this year 📚 save this and then never open it (it’s fine, I get it)',
-    media: [M('books')], mediaType: 'photo',
+    media: [M('ai_igp-rae-books_1')], mediaType: 'photo',
     likes: 8942, commentsCount: 188,
     tags: ['inspiration', 'envy', 'comfort'], valence: { envy: 4, spark: 9, dread: 2, focus: 1 },
     comments: [
@@ -361,7 +361,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-claudia-slow', app: 'instagram', author: 'claudia', location: 'Copenhagen, DK',
     timeLabel: '6 hours ago',
     caption: 'slow mornings are a personality trait actually ☕️ no alarm, no plans, no thoughts — just this latte and a window to stare out of.',
-    media: [M('latte'), M('coffee')], mediaType: 'photo', carousel: 2,
+    media: [M('ai_igp-claudia-slow_1'), M('ai_igp-claudia-slow_2')], mediaType: 'photo', carousel: 2,
     likes: 6240, commentsCount: 142,
     tags: ['comfort', 'envy', 'travel'], valence: { envy: 6, spark: 10, numb: -1 },
     comments: [
@@ -373,7 +373,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-amara-datenight', app: 'instagram', author: 'amara', location: 'London, UK',
     timeLabel: '2 hours ago',
     caption: 'date night with the person who lets me steal his fries 🍟 (yes he’s the one, no I won’t be taking questions at this time)',
-    media: [M('food_table')], mediaType: 'photo',
+    media: [M('ai_igp-amara-datenight_1')], mediaType: 'photo',
     likes: 11241, commentsCount: 264,
     tags: ['relationship', 'envy', 'food'], valence: { envy: 9, spark: 10, dread: 1 },
     comments: [
@@ -384,7 +384,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-sponsored-fete', app: 'instagram', author: 'brand_fete', timeLabel: 'Sponsored',
     caption: 'Dinner that looks like you have your life together — in 12 minutes. Chef-designed, zero decisions, one very good candle-lit table. 🕯️',
-    media: [M('salad'), M('bowl')], mediaType: 'photo', carousel: 2, sponsored: true, ctaLabel: 'Get 40% off',
+    media: [M('ai_igp-sponsored-fete_1'), M('ai_igp-sponsored-fete_2')], mediaType: 'photo', carousel: 2, sponsored: true, ctaLabel: 'Get 40% off',
     likes: 942, commentsCount: 112,
     tags: ['food', 'envy'], valence: { envy: 3, numb: 2, spark: 5, focus: -1 },
     comments: [
@@ -395,7 +395,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-luke-discipline', app: 'instagram', author: 'luke', timeLabel: '10 hours ago', suggested: true,
     caption: 'week 9/16. reminding myself that discipline is just choosing what you want most over what you want right now. (I really want fries.)',
-    media: [M('gym2')], mediaType: 'photo',
+    media: [M('ai_igp-luke-discipline_1')], mediaType: 'photo',
     likes: 3420, commentsCount: 68,
     tags: ['fitness', 'envy', 'inspiration'], valence: { envy: 5, spark: 10, dread: 1 },
     comments: [
@@ -406,7 +406,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-dato-cafe-reel', app: 'instagram', author: 'dato', timeLabel: '3 hours ago', suggested: true,
     caption: 'ranking every café in my neighborhood by how good the lighting is for content (part 3) ☕️ the chain got a 2.0 and I stand by it',
-    media: [M('cafe')], mediaType: 'reel', videoBadge: '88.4K',
+    media: [M('ai_igp-dato-cafe-reel_1')], mediaType: 'reel', videoBadge: '88.4K',
     likes: 2140, commentsCount: 42,
     tags: ['food', 'envy', 'comfort'], valence: { envy: 4, spark: 10, numb: 1 },
     comments: [
@@ -418,7 +418,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-claudia-lifeupdate', app: 'instagram', author: 'claudia', location: 'Ericeira, Portugal',
     timeLabel: '1 day ago', suggested: true,
     caption: 'life update: I quit my job, deleted the app, moved closer to the ocean, and started saying yes to things that scare me. this is your sign. 🌊',
-    media: [M('santorini'), M('italy'), M('beach')], mediaType: 'photo', carousel: 6,
+    media: [M('ai_igp-claudia-lifeupdate_1'), M('ai_igp-claudia-lifeupdate_2'), M('ai_igp-claudia-lifeupdate_3'), M('ai_igp-claudia-lifeupdate_4'), M('ai_igp-claudia-lifeupdate_5'), M('ai_igp-claudia-lifeupdate_6')], mediaType: 'photo', carousel: 6,
     likes: 24820, commentsCount: 512,
     tags: ['inspiration', 'envy', 'career', 'travel'], valence: { envy: 12, spark: 11, dread: 3 },
     comments: [
@@ -431,7 +431,7 @@ export const IG_POSTS: PostItem[] = [
     kind: 'post', id: 'igp-nina-400sqft', app: 'instagram', author: 'nina', location: 'Portland, OR',
     timeLabel: '5 hours ago',
     caption: 'romanticizing my 400 sq ft apartment because it’s mine and I pay for it with my own money 🕯️ (the radiator is decorative)',
-    media: [M('bedroom')], mediaType: 'photo',
+    media: [M('ai_igp-nina-400sqft_1')], mediaType: 'photo',
     likes: 5240, commentsCount: 102,
     tags: ['home', 'comfort', 'relatable', 'envy'], valence: { envy: 6, spark: 10, numb: -1 },
     comments: [
@@ -442,7 +442,7 @@ export const IG_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'igp-sofia-cat', app: 'instagram', author: 'sofia', timeLabel: '2 hours ago',
     caption: 'POV: your roommate is the only one in a good mood (he doesn’t pay rent) 🐈',
-    media: [M('cat2')], mediaType: 'photo',
+    media: [M('ai_igp-sofia-cat_1')], mediaType: 'photo',
     likes: 6420, commentsCount: 121,
     tags: ['cute', 'comfort', 'relatable'], valence: { spark: 12, dread: -3, numb: -1 },
     comments: [
@@ -456,10 +456,10 @@ export const IG_POSTS: PostItem[] = [
 IG_POSTS[5].valence = { spark: 9, envy: 3, focus: 0 };
 
 export const IG_STORIES: StorySeed[] = [
-  { id: 'story-maya', by: 'maya', media: M('paris'), caption: 'he said “come here” and I knew 🥹💍', overlay: 'She said yes 💍', music: 'Love Story (Taylor’s Version)', location: 'Brooklyn, NY' },
-  { id: 'story-claudia', by: 'claudia', media: M('latte'), caption: 'slow morning. no thoughts. just foam.', overlay: 'slow morning ☕️', music: 'original audio', location: 'Copenhagen' },
-  { id: 'story-sofia', by: 'sofia', media: M('pancakes'), caption: 'tap to vote: extra syrup or criminal behavior?', overlay: 'SYRUP? 🥞', music: 'original audio' },
-  { id: 'story-luke', by: 'luke', media: M('beach'), caption: '6:14 AM. 5K done. who am I.', overlay: '5K before work 🏃', music: 'original audio' },
-  { id: 'story-ines', by: 'ines', media: M('apartment'), caption: 'found this chair on the street. it’s from 1962 and so am I (spiritually).', overlay: 'street find ✨', music: 'original audio', location: 'Lisbon' },
-  { id: 'story-june', by: 'june', media: M('japan'), caption: 'missing this place a little extra tonight', overlay: 'take me back 🏮', music: 'Tokyo drift (slowed)' },
+  { id: 'story-maya', by: 'maya', media: M('ai_igp-maya-rooftop_2'), caption: 'he said “come here” and I knew 🥹💍', overlay: 'She said yes 💍', music: 'Love Story (Taylor’s Version)', location: 'Brooklyn, NY' },
+  { id: 'story-claudia', by: 'claudia', media: M('ai_igp-claudia-slow_1'), caption: 'slow morning. no thoughts. just foam.', overlay: 'slow morning ☕️', music: 'original audio', location: 'Copenhagen' },
+  { id: 'story-sofia', by: 'sofia', media: M('ai_tt-pancakes'), caption: 'tap to vote: extra syrup or criminal behavior?', overlay: 'SYRUP? 🥞', music: 'original audio' },
+  { id: 'story-luke', by: 'luke', media: M('ai_igr-run-club'), caption: '6:14 AM. 5K done. who am I.', overlay: '5K before work 🏃', music: 'original audio' },
+  { id: 'story-ines', by: 'ines', media: M('ai_igp-ines-lisbon_4'), caption: 'found this chair on the street. it’s from 1962 and so am I (spiritually).', overlay: 'street find ✨', music: 'original audio', location: 'Lisbon' },
+  { id: 'story-june', by: 'june', media: M('ai_igr-japan-dump'), caption: 'missing this place a little extra tonight', overlay: 'take me back 🏮', music: 'Tokyo drift (slowed)' },
 ];

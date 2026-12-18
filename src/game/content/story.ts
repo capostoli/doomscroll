@@ -39,7 +39,7 @@ export const INITIAL_CHATS: ChatThread[] = [
     ],
   },
   {
-    id: 'alex', person: 'alex', name: 'Alex', avatarUrl: 'assets/avatars/m86.jpg', unread: 0,
+    id: 'alex', person: 'alex', name: 'Alex', avatarUrl: 'assets/avatars/m25.jpg', unread: 0,
     messages: [
       { id: 'alex-0', from: 'them', text: 'yo did you see that video I sent you 😭', time: '9:18 PM' },
       { id: 'alex-1', from: 'me', text: 'which one', time: '9:21 PM' },
@@ -48,7 +48,7 @@ export const INITIAL_CHATS: ChatThread[] = [
     ],
   },
   {
-    id: 'work', person: 'daniel', name: 'Daniel (Work)', avatarUrl: 'assets/avatars/m45.jpg', unread: 0,
+    id: 'work', person: 'daniel', name: 'Daniel (Work)', avatarUrl: 'assets/avatars/m55.jpg', unread: 0,
     messages: [
       { id: 'work-0', from: 'them', text: 'Opening shift tomorrow at 9:00. The checklist is in your inbox.', time: '8:40 PM' },
       { id: 'work-1', from: 'them', text: 'Thanks again for covering. See you bright and early.', time: '8:41 PM' },
@@ -58,8 +58,8 @@ export const INITIAL_CHATS: ChatThread[] = [
 
 export const CHAT_INFO: Record<string, { name: string; avatarUrl: string; role: string }> = {
   mom: { name: 'Mom', avatarUrl: 'assets/avatars/w85.jpg', role: 'Mom' },
-  alex: { name: 'Alex', avatarUrl: 'assets/avatars/m86.jpg', role: 'Best friend' },
-  daniel: { name: 'Daniel (Work)', avatarUrl: 'assets/avatars/m45.jpg', role: 'Manager · Opening shift' },
+  alex: { name: 'Alex', avatarUrl: 'assets/avatars/m25.jpg', role: 'Best friend' },
+  daniel: { name: 'Daniel (Work)', avatarUrl: 'assets/avatars/m55.jpg', role: 'Manager · Opening shift' },
 };
 
 export interface StoryEvent {

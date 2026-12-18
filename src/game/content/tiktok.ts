@@ -7,7 +7,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'he called it a “small adjustment” 💀 small adjustment to my will to live\n#rent #adulting #brokegang',
     hashtags: ['rent', 'adulting', 'brokegang'],
     sound: 'original sound - rentgen.z', likes: 184200, commentsCount: 4207, saves: 3980, shares: 11200,
-    media: M('workspace'), motion: 'zoomIn', duration: 13, filter: 'cool',
+    media: M('ai_tt-rent'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'ADULTING', position: 'top' },
       { style: 'headline', text: 'POV: your landlord calls it a “small adjustment”', position: 'top', at: 0.05 },
@@ -26,7 +26,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'Officials are calling it a “routine test.” People across three states say it did not feel routine. More in comments 👇',
     hashtags: ['breaking', 'news', 'emergencyalert'],
     sound: 'original sound - dailybriefnow', likes: 486100, commentsCount: 18420, saves: 12900, shares: 39100,
-    media: M('city_night'), motion: 'handheld', duration: 14, filter: 'noir',
+    media: M('ai_tt-news-alert'), motion: 'handheld', duration: 14, filter: 'noir',
     overlays: [
       { style: 'breaking', text: 'Emergency alert sent to 40 million phones — officials blame a “software update”', sub: 'Residents report “sirens, then silence” across three states', position: 'lower', at: 0.08 },
       { style: 'ticker', text: '● LIVE  Officials: “Nothing to worry about”   ● Phones across 3 states lit up at 11:42 PM   ● Emergency lines “briefly overwhelmed”   ● Second alert expected “within days”', position: 'bottom' },
@@ -44,7 +44,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'the posting went back up today. same role. “AI-assisted.” $18/hr. I found out from LinkedIn.',
     hashtags: ['layoffs', 'ai', 'techlayoffs', 'work'],
     sound: 'original sound - tech.burnout', likes: 312400, commentsCount: 12400, saves: 8200, shares: 28400,
-    media: M('office'), motion: 'zoomOut', duration: 13, filter: 'cool',
+    media: M('ai_tt-layoff'), motion: 'zoomOut', duration: 13, filter: 'cool',
     overlays: [
       { style: 'message', text: 'Hey! Quick sync tomorrow? We’re “reshaping” the team and want to make sure you land softly.', sub: 'Your Manager · 4:58 PM', position: 'center', at: 0.08 },
       { style: 'headline', text: 'My old job is back online. Same tasks. $18/hr. “AI-assisted.”', position: 'top', at: 0.4 },
@@ -62,7 +62,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'They called it a once-in-500-year flood. This is the third one this year. #weather #climate',
     hashtags: ['weather', 'flood', 'climate'],
     sound: 'original sound - weatherwire', likes: 224900, commentsCount: 8900, saves: 4900, shares: 19800,
-    media: M('rain'), motion: 'zoomIn', duration: 14, filter: 'cool',
+    media: M('ai_tt-flood'), motion: 'zoomIn', duration: 14, filter: 'cool',
     overlays: [
       { style: 'breaking', text: '“Once-in-500-year” storm makes landfall — for the third time this year', sub: 'Forecasters warn next system could form by the weekend', position: 'lower', at: 0.06 },
       { style: 'chip', text: 'LIVE • WEATHER WIRE', position: 'top' },
@@ -80,7 +80,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'look at the dates. look at your water bottle. why is everyone tired at 2am? 👁️ #research #awake',
     hashtags: ['research', 'awake', '2am'],
     sound: 'original sound - deeppill.podcast', likes: 96200, commentsCount: 6120, saves: 7100, shares: 9200,
-    media: M('macbook'), motion: 'handheld', duration: 13, filter: 'vhs',
+    media: M('ai_tt-conspiracy'), motion: 'handheld', duration: 13, filter: 'vhs',
     overlays: [
       { style: 'tweet', text: 'Why are you tired at exactly 2:17 AM? The same time *they* updated the emergency system? Look at the date on your water bottle. Nothing is random.', sub: 'Dee @deeppill.podcast · 2:17 AM', position: 'center', at: 0.04 },
       { style: 'headline', text: 'I’m not saying it’s the water. I’m saying nobody has checked the water.', position: 'top', at: 0.42 },
@@ -98,7 +98,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'Come with me on a Tuesday ✈️ no job, no alarm, no thoughts #dayinmylife #travel',
     hashtags: ['dayinmylife', 'travel', 'tuesday'],
     sound: 'original sound - luxelivia', likes: 512000, commentsCount: 7200, saves: 21000, shares: 15600,
-    media: M('planewing'), motion: 'panRight', duration: 12, filter: 'warm',
+    media: M('ai_tt-private-jet'), motion: 'panRight', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'DAY IN MY LIFE — TUESDAY', position: 'top' },
       { style: 'headline', text: 'Come with me on a Tuesday ✈️', position: 'top', at: 0.04 },
@@ -117,7 +117,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: '5AM routine to become unrecognizable by December ❄️ day 47. no excuses. no sugar. no friends.',
     hashtags: ['5amclub', 'glowup', 'discipline'],
     sound: 'original sound - fitwithtara', likes: 289300, commentsCount: 5400, saves: 41200, shares: 19800,
-    media: M('workout'), motion: 'zoomIn', duration: 13, filter: 'warm',
+    media: M('ai_tt-5am'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'GLOW UP DIARIES · DAY 47', position: 'top' },
       { style: 'headline', text: '5AM routine to become unrecognizable by December', position: 'top', at: 0.04 },
@@ -136,7 +136,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'If you’re not awake at 4:30 AM cold-calling strangers, you don’t want it. Sorry. #mindset #5amclub',
     hashtags: ['mindset', '5amclub', 'hustle'],
     sound: 'original sound - 4am.bro', likes: 142800, commentsCount: 16200, saves: 3100, shares: 8700,
-    media: M('gym'), motion: 'handheld', duration: 12, filter: 'noir',
+    media: M('ai_tt-hustle'), motion: 'handheld', duration: 12, filter: 'noir',
     overlays: [
       { style: 'chip', text: '5AM CLUB', position: 'top' },
       { style: 'headline', text: 'If you’re not awake at 4:30 AM cold-calling strangers, you don’t want it.', position: 'top', at: 0.04 },
@@ -155,7 +155,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'He said “you up?” after THREE weeks of silence. So I replied with a screenshot of my new boyfriend. Storytime 👀',
     hashtags: ['storytime', 'dating', 'youup'],
     sound: 'original sound - datingdiary', likes: 402100, commentsCount: 8900, saves: 6700, shares: 21400,
-    media: M('cafe'), motion: 'zoomIn', duration: 14, filter: 'warm',
+    media: M('ai_tt-dating'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'STORYTIME', position: 'top' },
       { style: 'message', text: 'you up?', sub: 'Him · 12:41 AM', position: 'center', at: 0.06 },
@@ -174,7 +174,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: '5 “tiny” red flags most people ignore (#3 gave me chills). If they do #4, run. #relationships #therapy',
     hashtags: ['relationships', 'therapy', 'redflags'],
     sound: 'original sound - redflag.radio', likes: 168400, commentsCount: 6900, saves: 52100, shares: 20800,
-    media: M('journal'), motion: 'zoomOut', duration: 14, filter: 'warm',
+    media: M('ai_tt-redflags'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'THERAPIST REACTS', position: 'top' },
       { style: 'headline', text: '5 “tiny” red flags most people ignore', position: 'top', at: 0.04 },
@@ -193,7 +193,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: '8 months. no sugar. no excuses. she did that. comment DISCIPLINE for my PDF 💪 #transformation #gymtok',
     hashtags: ['transformation', 'gymtok', 'discipline'],
     sound: 'original sound - fitwithtara', likes: 611200, commentsCount: 9800, saves: 38400, shares: 19200,
-    media: M('gym2'), motion: 'zoomIn', duration: 11, filter: 'cool',
+    media: M('ai_tt-transformation'), motion: 'zoomIn', duration: 11, filter: 'cool',
     overlays: [
       { style: 'headline', text: '8 months. No sugar. No excuses.', position: 'top', at: 0.03 },
       { style: 'chip', text: 'SHE DID THAT', position: 'top', at: 0.35 },
@@ -211,7 +211,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'High-protein smash burger that tastes like a cheat meal. 15 minutes, one pan. 620 cal · 52g protein. Recipe pinned 📌',
     hashtags: ['recipe', 'highprotein', 'smashburger'],
     sound: 'original sound - chefmarco.cooks', likes: 74400, commentsCount: 2200, saves: 96200, shares: 8100,
-    media: M('burger'), motion: 'zoomIn', duration: 11, filter: 'warm',
+    media: M('ai_tt-burger'), motion: 'zoomIn', duration: 11, filter: 'warm',
     overlays: [
       { style: 'chip', text: '15 MINUTES · ONE PAN', position: 'top' },
       { style: 'headline', text: 'High-protein smash burger that tastes like a cheat meal', position: 'top', at: 0.04 },
@@ -228,7 +228,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'He discovered rain today 🥹 the way he keeps looking up at me like I made it. #goldenretriever #dogsoftiktok',
     hashtags: ['goldenretriever', 'dogsoftiktok', 'rain'],
     sound: 'original sound - goldenbenny', likes: 1200000, commentsCount: 14200, saves: 68400, shares: 92000,
-    media: M('golden'), motion: 'zoomIn', duration: 12, filter: 'warm',
+    media: M('ai_tt-rain-dog'), motion: 'zoomIn', duration: 12, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'POV: PURE JOY', position: 'top' },
       { style: 'headline', text: 'He discovered rain today 🥹', position: 'top', at: 0.05 },
@@ -246,7 +246,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'My landlord said no pets. My roommate: he doesn’t pay rent either. #catsoftiktok #landlord',
     hashtags: ['catsoftiktok', 'landlord', 'roommate'],
     sound: 'original sound - catnamedtax', likes: 882000, commentsCount: 9800, saves: 22100, shares: 44200,
-    media: M('cat'), motion: 'zoomIn', duration: 10, filter: 'warm',
+    media: M('ai_tt-cat-rent'), motion: 'zoomIn', duration: 10, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'CAUGHT IN 4K', position: 'top' },
       { style: 'headline', text: 'My landlord said no pets. My roommate:', position: 'top', at: 0.04 },
@@ -263,7 +263,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'I quit my $180k job to make candles. Month 6 update: sold 41 candles, cried twice, never happier? idk. ask me tomorrow.',
     hashtags: ['quityourjob', 'smallbusiness', 'candles'],
     sound: 'original sound - candlecorner.co', likes: 210300, commentsCount: 3400, saves: 9800, shares: 11200,
-    media: M('interior'), motion: 'panLeft', duration: 14, filter: 'warm',
+    media: M('ai_tt-candles'), motion: 'panLeft', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'LEAP OF FAITH · MONTH 6', position: 'top' },
       { style: 'headline', text: 'I quit my $180k job to make candles', position: 'top', at: 0.04 },
@@ -282,7 +282,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'I made $47,000 last month with ONE AI side hustle. No experience. No ads. Comment “START” and I’ll send you the link (I won’t). #sidehustle #ai',
     hashtags: ['sidehustle', 'ai', 'money'],
     sound: 'original sound - ai.with.brad', likes: 98200, commentsCount: 11200, saves: 14300, shares: 6400,
-    media: M('macbook'), motion: 'zoomIn', duration: 12, filter: 'vhs',
+    media: M('ai_tt-ai-money'), motion: 'zoomIn', duration: 12, filter: 'vhs',
     overlays: [
       { style: 'chip', text: 'NOT CLICKBAIT (CLICKBAIT)', position: 'top' },
       { style: 'headline', text: 'I made $47,000 last month with ONE AI side hustle', position: 'top', at: 0.03 },
@@ -301,7 +301,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: '5 signs your headache is actually something serious. I’m not saying it is. I’m saying check #4. #health #nurse',
     hashtags: ['health', 'nurse', 'headache'],
     sound: 'original sound - nightshift.jules', likes: 301000, commentsCount: 7200, saves: 88200, shares: 41200,
-    media: M('rain'), motion: 'zoomOut', duration: 13, filter: 'cool',
+    media: M('ai_tt-headache'), motion: 'zoomOut', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'NURSE EXPLAINS', position: 'top' },
       { style: 'headline', text: '5 signs your headache is actually something serious', position: 'top', at: 0.04 },
@@ -320,7 +320,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'She posted every day for a year. Then one photo gave her away. PART 4. #truecrime #storytime',
     hashtags: ['truecrime', 'storytime', 'part4'],
     sound: 'original sound - coldcaseclara', likes: 528000, commentsCount: 12400, saves: 58400, shares: 38200,
-    media: M('fog_forest'), motion: 'panLeft', duration: 14, filter: 'noir',
+    media: M('ai_tt-truecrime'), motion: 'panLeft', duration: 14, filter: 'noir',
     overlays: [
       { style: 'chip', text: 'PART 4 · THE REFLECTION', position: 'top' },
       { style: 'headline', text: 'She posted every day for a year. Then one photo gave her away.', position: 'top', at: 0.04 },
@@ -339,7 +339,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'You have about 4,000 weeks alive. You’re spending Tuesday night on your phone. This isn’t a guilt trip. It’s a mirror.',
     hashtags: ['4amthoughts', 'theinternet', 'mirror'],
     sound: 'original sound - thenightdesk', likes: 356000, commentsCount: 5600, saves: 71200, shares: 42000,
-    media: M('city_dusk'), motion: 'zoomOut', duration: 15, filter: 'noir',
+    media: M('ai_tt-4000-weeks'), motion: 'zoomOut', duration: 15, filter: 'noir',
     overlays: [
       { style: 'chip', text: 'A THOUGHT, AT 12:47 AM', position: 'top' },
       { style: 'quote', text: 'You have about 4,000 weeks alive.', position: 'center', at: 0.04 },
@@ -358,7 +358,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: '2016 was 10 years ago. You were probably watching this on Musical.ly. Go check your old posts. I’ll wait. #nostalgia #2016',
     hashtags: ['nostalgia', '2016', 'musically'],
     sound: 'original sound - chloe.talks', likes: 194000, commentsCount: 4100, saves: 8900, shares: 16000,
-    media: M('santorini'), motion: 'panRight', duration: 12, filter: 'vivid',
+    media: M('ai_tt-2016'), motion: 'panRight', duration: 12, filter: 'vivid',
     overlays: [
       { style: 'chip', text: '2016 WAS 10 YEARS AGO', position: 'top' },
       { style: 'headline', text: 'You were probably watching this on Musical.ly.', position: 'top', at: 0.04 },
@@ -377,7 +377,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'Repeat after me: I am not behind. I am exactly where I need to be. Save this for when you need it 🤍 #affirmations #softlife',
     hashtags: ['affirmations', 'softlife', 'reminder'],
     sound: 'original sound - calmwithkai · piano loop', likes: 242000, commentsCount: 3800, saves: 112000, shares: 28800,
-    media: M('rain'), motion: 'zoomOut', duration: 15, filter: 'cool',
+    media: M('ai_tt-affirmation'), motion: 'zoomOut', duration: 15, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'READ THIS TWICE', position: 'top' },
       { style: 'quote', text: 'I am not behind.\nI am exactly where\nI need to be.', sub: 'breathe. you’re okay.', position: 'center', at: 0.04 },
@@ -395,7 +395,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'POV: the Zara sale knows I have no self-control. Keeping 2 of 9 items. Don’t judge me, judge the prices. #tryonhaul #zara',
     hashtags: ['tryonhaul', 'zara', 'sale'],
     sound: 'original sound - shopwithtess', likes: 88400, commentsCount: 2400, saves: 12100, shares: 5400,
-    media: M('fashion'), motion: 'zoomIn', duration: 12, filter: 'vivid',
+    media: M('ai_tt-zara'), motion: 'zoomIn', duration: 12, filter: 'vivid',
     overlays: [
       { style: 'chip', text: 'TRY ON HAUL · SALE EDITION', position: 'top' },
       { style: 'headline', text: 'POV: the Zara sale knows I have no self-control', position: 'top', at: 0.04 },
@@ -412,7 +412,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'the syrup hitting the plate at exactly 0:07. That’s it. That’s the video. 🥞 #asmr #satisfying #waitforit',
     hashtags: ['asmr', 'satisfying', 'waitforit'],
     sound: 'original sound - glassnhoney', likes: 96200, commentsCount: 1400, saves: 28200, shares: 9200,
-    media: M('pancakes'), motion: 'zoomIn', duration: 11, filter: 'warm',
+    media: M('ai_tt-pancakes'), motion: 'zoomIn', duration: 11, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'WAIT FOR IT…', position: 'top' },
       { style: 'headline', text: 'the syrup hitting the plate at exactly 0:07', position: 'top', at: 0.08 },
@@ -429,7 +429,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     caption: 'What $50 gets you at the grocery store now. I filmed the whole receipt so you know it’s real. #groceries #inflation #receipt',
     hashtags: ['groceries', 'inflation', 'receipt'],
     sound: 'original sound - rentgen.z', likes: 264000, commentsCount: 9800, saves: 10400, shares: 34200,
-    media: M('groceries'), motion: 'panRight', duration: 14, filter: 'cool',
+    media: M('ai_tt-groceries'), motion: 'panRight', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'RECEIPT TOUR', position: 'top' },
       { style: 'headline', text: 'What $50 gets you at the grocery store now', position: 'top', at: 0.04 },

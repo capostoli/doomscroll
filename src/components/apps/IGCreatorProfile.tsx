@@ -45,11 +45,11 @@ export function IGCreatorProfile({
   }, [items]);
 
   const highlightImg = (it: ContentItem | undefined): string => {
-    if (!it) return 'assets/media/cafe.jpg';
+    if (!it) return 'assets/media/ai_igr-cafe-ranking.jpg';
     if (it.kind === 'reel') return it.media;
-    return it.media?.[0] || 'assets/media/cafe.jpg';
+    return it.media?.[0] || 'assets/media/ai_igr-cafe-ranking.jpg';
   };
-  const fallbackImgs = ['assets/media/beach.jpg', 'assets/media/pancakes.jpg', 'assets/media/cafe.jpg'];
+  const fallbackImgs = ['assets/media/ai_igp-ines-lisbon_4.jpg', 'assets/media/ai_igp-pancakes_1.jpg', 'assets/media/ai_igr-cafe-ranking.jpg'];
   const HIGHLIGHT_LABELS: Record<string, string> = {
     luxury: 'Gstaad', travel: 'Travel', home: 'Home', food: 'Food', beauty: 'Glow', fitness: 'Gym', health: 'Wellness',
     fashion: 'Style', family: 'Family', relationship: 'Dating', dating: 'Dating', comfort: 'Reset', storytime: 'Storytime',
@@ -83,9 +83,9 @@ export function IGCreatorProfile({
   const followedByCount = 8 + (creatorKey.split('').reduce((n, c) => n + c.charCodeAt(0), 0) % 84);
   const tagPool = Array.from(new Set([
     ...imageItems.map(highlightImg),
-    'assets/media/interior.jpg', 'assets/media/paris.jpg', 'assets/media/pancakes.jpg',
-    'assets/media/beach.jpg', 'assets/media/coffee.jpg', 'assets/media/fashion.jpg',
-    'assets/media/italy.jpg', 'assets/media/cafe.jpg',
+    'assets/media/ai_igp-camille-gstaad_2.jpg', 'assets/media/ai_igp-sienna-pipeline_5.jpg', 'assets/media/ai_igp-brooke-bali_2.jpg',
+    'assets/media/ai_igp-zoe-vantour_3.jpg', 'assets/media/ai_igp-cass-fridge_2.jpg', 'assets/media/ai_igp-claire-cortisol_2.jpg',
+    'assets/media/ai_igp-dev-raise_4.jpg', 'assets/media/ai_igr-cafe-ranking.jpg', 'assets/media/ai_igp-hannah-kenji-collab_1.jpg',
   ]));
   const tagSeed = creatorKey.split('').reduce((n, c) => n + c.charCodeAt(0), 0);
   const taggedPhotos = Array.from({ length: 6 }, (_, i) => tagPool[(tagSeed + i * 3) % tagPool.length]);
@@ -183,7 +183,7 @@ export function IGCreatorProfile({
           <div className="ig-creator-grid">
             {gridItems.map((it, idx) => {
               const isReel = it.kind === 'reel';
-              const img = isReel ? (it as ReelItem).media : ((it as PostItem).media?.[0] || 'assets/media/cafe.jpg');
+              const img = isReel ? (it as ReelItem).media : ((it as PostItem).media?.[0] || 'assets/media/ai_igr-cafe-ranking.jpg');
               const views = isReel ? `${formatCount(Math.round((it as ReelItem).likes / 6))}` : formatCount((it as PostItem).likes);
               const pinned = !!it.pinned || (idx === 0 && gridItems.length > 1 && !gridItems.some((x) => x.pinned));
               return (
