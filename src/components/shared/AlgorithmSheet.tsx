@@ -3,6 +3,7 @@ import { X, Sparkles, Heart, Clock3, Flame, Shuffle, Megaphone, EyeOff, RotateCc
 import type { ContentItem } from '../../game/types';
 import { useGame } from '../../game/store';
 import { computeAlgorithmReasons, getAuthor, authorAvatar, type AlgorithmReason } from '../../game/helpers';
+import { useEscapeKey } from './useEscape';
 import { sound } from '../../utils/sound';
 
 type SheetVariant = 'tiktok' | 'instagram' | 'facebook';
@@ -36,6 +37,7 @@ export function AlgorithmSheet({
   theme: SheetTheme;
   onClose: () => void;
 }) {
+  useEscapeKey(onClose);
   const prevRef = useRef<'white' | 'black'>('white');
   useEffect(() => {
     const store = useGame.getState();
@@ -51,6 +53,7 @@ export function AlgorithmSheet({
   const timeMin = useGame((s) => s.timeMin);
   const viewedIds = useGame((s) => s.viewedIds);
   const engage = useGame((s) => s.engage);
+  const alreadyNotInterested = useGame((s) => !!s.interactions[item.id]?.notInterested);
   const resetInterests = useGame((s) => s.resetInterests);
   const pushToast = useGame((s) => s.pushToast);
   const registerAlgorithmOpen = useGame((s) => s.registerAlgorithmOpen);
@@ -145,11 +148,11 @@ export function AlgorithmSheet({
               className="why-btn"
               onClick={() => {
                 engage(item.id, 'notInterested');
-                pushToast('You’ll see fewer posts like this. (For now.)', 'eyeOff');
+                pushToast(alreadyNotInterested ? 'Already marked “Not interested.” (For now.)' : 'You’ll see fewer posts like this. (For now.)', 'eyeOff');
                 onClose();
               }}
             >
-              <EyeOff size={15} /> Not interested — show fewer like this
+              <EyeOff size={15} /> {alreadyNotInterested ? 'Not interested — already applied' : 'Not interested — show fewer like this'}
             </button>
             <button
               type="button"

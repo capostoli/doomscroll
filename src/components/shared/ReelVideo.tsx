@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ReelItem } from '../../game/types';
+import { useGame } from '../../game/store';
+import { clockLabel, formatCount } from '../../utils/time';
 
 export function ReelVideo({
   item,
@@ -16,6 +18,11 @@ export function ReelVideo({
   const videoSrc = item.video;
   const slides = item.slides && item.slides.length > 1 ? item.slides : null;
   const [slideIdx, setSlideIdx] = useState(0);
+  const timeMin = useGame((s) => s.timeMin);
+  // Tweet overlays carry item-appropriate engagement instead of one hard-coded 12.4K on every card.
+  const tweetLikes = Math.max(86, Math.round(item.likes * 0.052));
+  const tweetReposts = Math.max(12, Math.round(item.likes * 0.012));
+  const tweetReplies = Math.max(7, Math.round(item.likes * 0.004));
 
   // TikTok/IG photo-mode carousel: auto-advance through the photos while the reel is playing.
   useEffect(() => {
@@ -139,7 +146,7 @@ export function ReelVideo({
                   <div className="ov ov-tweet">
                     <div className="ov-tweet-head"><span className="ov-tweet-logo">𝕏</span><span className="ov-tweet-sub">{o.sub || 'Post'}</span></div>
                     <div className="ov-tweet-text">{o.text}</div>
-                    <div className="ov-tweet-foot">♡ 12.4K &nbsp; ↻ 3,201 &nbsp; 💬 842</div>
+                    <div className="ov-tweet-foot">♡ {formatCount(tweetLikes)} &nbsp; ↻ {formatCount(tweetReposts)} &nbsp; 💬 {formatCount(tweetReplies)}</div>
                   </div>,
                 );
               case 'breaking':
@@ -149,7 +156,7 @@ export function ReelVideo({
                     <div className="ov-breaking-bar"><span className="ov-breaking-tag">BREAKING NEWS</span><span className="ov-breaking-live">● LIVE</span></div>
                     <div className="ov-breaking-text">{o.text}</div>
                     {o.sub && <div className="ov-breaking-sub">{o.sub}</div>}
-                    <div className="ov-breaking-source">DOOMSCROLL WIRE · 11:47 PM DESK</div>
+                    <div className="ov-breaking-source">DOOMSCROLL WIRE · {clockLabel(timeMin)} DESK</div>
                   </div>,
                 );
               case 'lowerThird':

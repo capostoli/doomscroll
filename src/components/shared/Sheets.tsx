@@ -7,6 +7,8 @@ import { PEOPLE, personAvatar } from '../../game/content/people';
 import { formatCount, formatFullCount } from '../../utils/time';
 import { FakeKeyboard } from './FakeKeyboard';
 import { VerifiedBadge } from './Icons';
+import { useEscapeKey } from './useEscape';
+import { copyText, shareLink } from '../../utils/clipboard';
 import { sound } from '../../utils/sound';
 
 type SheetVariant = 'tiktok' | 'instagram' | 'facebook';
@@ -41,6 +43,7 @@ export function CommentSheet({
   onClose: () => void;
 }) {
   useSheetStatus(theme);
+  useEscapeKey(onClose);
   const userComments = useGame((s) => s.userComments[item.id]) || [];
   const addComment = useGame((s) => s.addComment);
   const pushToast = useGame((s) => s.pushToast);
@@ -71,12 +74,10 @@ export function CommentSheet({
     addComment(item.id, clean);
     setText('');
     setReplying(null);
-    const wasOpen = totalComments(item, useGame.getState().userComments) - 1;
-    pushToast(variant === 'instagram' ? 'Comment posted' : isFacebook ? 'Comment posted' : 'Comment posted', 'check', 'good');
+    pushToast('Comment posted', 'check', 'good');
     window.setTimeout(() => {
       if (listRef.current) listRef.current.scrollTop = 0;
     }, 50);
-    void wasOpen;
   };
 
   const focusInput = (handle?: string) => {
@@ -197,6 +198,7 @@ export function CommentSheet({
           <button
             type="button"
             className={`comment-send ${text.trim() ? 'ready' : ''}`}
+            aria-label="Post comment"
             disabled={!text.trim()}
             onPointerDown={(e) => e.preventDefault()}
             onClick={submit}
@@ -242,6 +244,7 @@ export function ShareSheet({
   onWhy?: () => void;
 }) {
   useSheetStatus(theme);
+  useEscapeKey(onClose);
   const engage = useGame((s) => s.engage);
   const pushToast = useGame((s) => s.pushToast);
   const inter = useGame((s) => s.interactions[item.id]) || {};
@@ -254,14 +257,10 @@ export function ShareSheet({
     pushToast(`Sent to ${label}`, 'send', 'good');
   };
 
-  const copyLink = () => {
-    try {
-      void navigator.clipboard?.writeText(`https://doomscroll.example/${variant}/${item.id}`);
-    } catch {
-      /* clipboard unavailable */
-    }
+  const copyLink = async () => {
+    const ok = await copyText(shareLink(variant, item.id));
     engage(item.id, 'link');
-    pushToast('Link copied', 'link', 'good');
+    pushToast(ok ? 'Link copied' : 'Couldn’t copy — clipboard is blocked here', 'link', ok ? 'good' : 'warn');
   };
 
   const repost = () => {
@@ -271,8 +270,9 @@ export function ShareSheet({
   };
 
   const notInterested = () => {
+    const already = !!inter.notInterested;
     engage(item.id, 'notInterested');
-    pushToast('You’ll see fewer posts like this. (Probably.)', 'eyeOff');
+    pushToast(already ? 'Already marked “Not interested.” (For now.)' : 'You’ll see fewer posts like this. (Probably.)', 'eyeOff');
     onClose();
   };
 
@@ -355,6 +355,7 @@ export function MoreSheet({
   onClose: () => void;
 }) {
   useSheetStatus(theme);
+  useEscapeKey(onClose);
   return (
     <div className={`sheet-layer sheet-${theme}`} data-no-swipe onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="sheet-backdrop" aria-label="Close" onClick={onClose} />

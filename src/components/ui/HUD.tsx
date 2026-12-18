@@ -50,7 +50,6 @@ export function HUD() {
   const doomInfo = doomBand(doom);
   const phaseInfo = getPhase(timeMin);
   const parts = clockParts(timeMin);
-  const step = Math.min(7, Math.max(1, Math.round((started / (END_MIN - START_MIN)) * 7) + (phaseInfo.segment === 0 ? 0 : 0)));
   const isPaused = locked || displayOff;
 
   if (phase !== 'playing') return null;
@@ -114,7 +113,10 @@ export function HUD() {
               type="button"
               key={a.id}
               className={`hud-app-chip ${!isPaused && screen === a.id ? 'active' : ''}`}
+              disabled={isPaused}
+              title={isPaused ? 'Unlock the phone to switch feeds' : `Switch to ${a.label}`}
               onClick={() => {
+                if (isPaused) return;
                 sound.tap();
                 openApp(a.id, { viaSwitch: true });
               }}
@@ -140,9 +142,11 @@ export function HUD() {
       </div>
 
       <div className="hud-hint">
-        {locked ? 'Tap the lock screen and swipe up — or press the side button — to come back.' : screen === 'tiktok' || (screen === 'instagram' && false) || (screen === 'facebook' && false)
-          ? 'Scroll or swipe ↑ ↓ · Double-tap to like · Space to pause/play'
-          : 'Scroll the feed · Click ♥ / reactions · 1 2 3 switch apps'}
+        {isPaused
+          ? 'Unlock the phone to keep scrolling. The night is frozen while it’s down.'
+          : screen === 'tiktok'
+            ? 'Scroll or swipe ↑ ↓ · Double-tap to like · Space to pause/play'
+            : 'Scroll the feed · Click ♥ / reactions · 1 2 3 switch apps'}
       </div>
     </aside>
   );
@@ -185,13 +189,15 @@ export function SideRail() {
 
   if (phase !== 'playing') return null;
   const thought = thoughts[ti % thoughts.length];
+  // Marker positions are derived from the clock, not hand-placed percentages.
+  const markerAt = (clockMin: number) => Math.max(0, Math.min(100, ((clockMin - START_MIN) / (END_MIN - START_MIN)) * 100));
   const markers = [
-    { at: 2, label: '11:47', title: 'Phone unlocked' },
-    { at: 22, label: '1 AM', title: 'One more' },
-    { at: 45, label: '2:30', title: 'The spiral' },
-    { at: 68, label: '4 AM', title: 'Numb' },
-    { at: 90, label: '5:30', title: 'Birds' },
-    { at: 100, label: '6 AM', title: 'Alarm' },
+    { at: markerAt(START_MIN), label: '11:47', title: 'Phone unlocked' },
+    { at: markerAt(25 * 60), label: '1 AM', title: 'One more' },
+    { at: markerAt(26 * 60 + 30), label: '2:30', title: 'The spiral' },
+    { at: markerAt(28 * 60), label: '4 AM', title: 'Numb' },
+    { at: markerAt(29 * 60 + 30), label: '5:30', title: 'Birds' },
+    { at: markerAt(30 * 60), label: '6 AM', title: 'Alarm' },
   ];
 
   return (
@@ -208,7 +214,7 @@ export function SideRail() {
           ))}
           <div className="night-now" style={{ top: `${Math.min(97, Math.max(1, pct))}%` }}><span>{timeStr}</span></div>
         </div>
-        <div className="night-foot"><span><AlarmClock size={12} /> 6:00 AM alarm in {until.replace('h', 'h ')}</span></div>
+        <div className="night-foot"><span><AlarmClock size={12} /> 6:00 AM alarm in {until}</span></div>
       </div>
 
       <div className="thought-block" key={phaseInfo.segment + '-' + (ti % thoughts.length)}>

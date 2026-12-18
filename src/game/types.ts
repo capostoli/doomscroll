@@ -317,6 +317,7 @@ export interface InteractionState {
   clickedAd?: boolean;
   notInterested?: boolean;
   claimed?: boolean;
+  linkCopied?: boolean;
 }
 
 export type EndingReason = 'putdown' | 'alarm';

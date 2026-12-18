@@ -632,6 +632,11 @@ try {
   await c('.fb-search-result');
   await wait(600);
   check('AI-slop posts carry an AI info label and open from Search', (await count('.fb-ai-tag')) === 1 && (await text('.fb-post-modal')).includes('72 hours'), await text('.fb-post-modal').then((t) => t.slice(0, 80)));
+  await ensurePhoneReady();
+  await tapTop('.fb-post-modal .fb-ai-tag');
+  await wait(320);
+  const aiToast = await text('.phone-toast').catch(() => 'no toast');
+  check('tapping AI info shows post-agnostic copy without crashing the app', (await visible('.fb-post-modal')) && aiToast.includes('Treat the “photo” as a drawing.'), aiToast);
   await shot('fb-ai-info');
   await ensurePhoneReady();
   await tapTop('.fb-post-modal .fb-overlay-top button');
@@ -682,7 +687,7 @@ try {
   await shot('reality-check-1');
   await c('.reality-btn-primary');
   await wait(450);
-  check('“Take a 10-second breath” opens the breathing pause', (await visible('.reality-breath')) && (await text('.reality-breath')).includes('Breathe in'));
+  check('“Take a 12-second breath” opens the breathing pause', (await visible('.reality-breath')) && (await text('.reality-breath')).includes('Breathe in'));
   await shot('reality-breath');
   await c('.reality-btn-primary');
   await wait(450);
@@ -731,8 +736,235 @@ try {
   check('alarm ending is The 6 A.M. Club', (await text('.ending-hero')).includes('The 6 A.M. Club'));
   await shot('ending-alarm');
 
-  /* ── 7. Console errors ─────────────────────────────────────────────── */
-  console.log('\n7. Runtime health');
+  /* ── 7. Regression checks for this pass ────────────────────────────── */
+  console.log('\n7. Regression checks: locks, badges, escape stack, audio, marketplace & mini apps');
+
+  await page.evaluate(() => { const s = window.__doom.getState(); s.restartToTitle(); s.beginNight('home'); });
+  await wait(700);
+
+  // Honest home badges.
+  const badgeState = await page.evaluate(() => {
+    const st = window.__doom.getState();
+    const domBadge = (label) => document.querySelector(`.home-app[aria-label="${label}"] .os-badge`)?.textContent?.trim() || '0';
+    const unread = (t) => st.notifications.filter((n) => n.unread && (n.target === t || n.app === t)).length;
+    return {
+      dom: [domBadge('TikTok'), domBadge('Instagram'), domBadge('Facebook')],
+      exp: [String(unread('tiktok')), String(unread('instagram')), String(unread('facebook'))],
+    };
+  });
+  check('home badges equal real unread notification counts (no fake persistent base numbers)', JSON.stringify(badgeState.dom) === JSON.stringify(badgeState.exp) && badgeState.dom.join(',') === '2,2,1', JSON.stringify(badgeState));
+
+  // Locked phone ignores shortcuts and HUD chips.
+  await page.evaluate(() => window.__doom.getState().powerButton());
+  await wait(280);
+  const lockedClock = await stateOf('s.timeMin');
+  await page.keyboard.press('1');
+  await wait(300);
+  check('key shortcuts cannot wake a locked / screen-off phone or advance its clock', (await stateOf('s.locked')) && (await stateOf('s.displayOff')) && (await stateOf('s.timeMin')) === lockedClock);
+  check('HUD feed chips are disabled while the phone is paused', await page.evaluate(() => { const chips = Array.from(document.querySelectorAll('.hud-app-chip')); return chips.length === 3 && chips.every((b) => b.disabled); }));
+  await page.evaluate(() => { const s = window.__doom.getState(); s.wakeFromTap(); s.unlockToHome(); });
+  await wait(450);
+
+  // Modal stack: Pause → Help → close returns to Pause → Esc resumes.
+  await page.keyboard.press('Escape');
+  await wait(350);
+  check('Escape opens the pause card', await visible('.modal-pause-layer'));
+  await page.locator('.modal-pause-layer .modal-btn', { hasText: 'How to play' }).click({ force: true });
+  await wait(600);
+  await page.locator('.modal-help-layer .modal-x').click({ force: true });
+  await wait(420);
+  check('closing How-to-play returns to the pause card (modal stack)', (await visible('.modal-pause-layer')) && !(await visible('.modal-help-layer')));
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check('Escape on the pause card resumes the night', !(await visible('.modal-pause-layer')));
+
+  /* TikTok */
+  await page.keyboard.press('1');
+  await wait(800);
+  await stateOf("s.jumpToReel('ttForYou', 'ttForYou', 'tt-cortisol-signs')");
+  await wait(600);
+  check('TikTok follow bubble is a real button (no clickable span inside the avatar button)', (await count('button.tt-follow-bubble')) === 1 && (await count('.tt-rail-avatar .tt-follow-bubble')) === 0);
+  await c('.tt-rail-btn[aria-label="Share"]');
+  await wait(320);
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check('Escape closes the TikTok share sheet', !(await visible('.share-sheet')));
+  await c('.tt-rail-btn[aria-label="Share"]');
+  await wait(320);
+  await page.locator('.share-action', { hasText: 'Not interested' }).first().click({ force: true });
+  await wait(320);
+  check('Share → Not interested shows its toast and the app survives (eyeOff toast icon mapped)', !(await visible('.share-sheet')) && (await count('.tt-app')) === 1 && (await text('.phone-toast')).includes('fewer posts'), await text('.phone-toast').catch(() => 'no toast'));
+
+  await c('.tt-create');
+  await wait(300);
+  await page.keyboard.press('Escape');
+  await wait(300);
+  check('Escape closes the TikTok create overlay', !(await visible('.tt-create-overlay')));
+  await c('.tt-rail-avatar');
+  await wait(380);
+  check('TikTok rail avatar opens the creator page', await visible('.tt-creator-page'));
+  await page.keyboard.press('Escape');
+  await wait(340);
+  check('Escape closes the TikTok creator page', !(await visible('.tt-creator-page')));
+  await tapTop(page.locator('.tt-nav-btn[aria-label="Friends"]'));
+  await wait(340);
+  check('TikTok Friends badge clears after visiting Friends', (await count('.tt-nav-btn[aria-label="Friends"] .tt-nav-badge')) === 0);
+  await tapTop(page.locator('.tt-nav-btn[aria-label="Inbox"]'));
+  await wait(380);
+  check('TikTok Inbox badge clears after visiting Inbox', (await count('.tt-nav-btn[aria-label="Inbox"] .tt-nav-badge')) === 0);
+
+  /* Instagram */
+  await page.evaluate(() => { const s = window.__doom.getState(); s.restartToTitle(); s.beginNight('instagram'); });
+  await wait(750);
+  const igBadgeBefore = await page.evaluate(() => document.querySelector('.ig-heart-btn .ig-notif-badge')?.textContent || '');
+  await tapTop('.ig-heart-btn');
+  await wait(380);
+  await c('.ig-overlay-panel .ig-sheet-top button');
+  await wait(330);
+  const igBadgeAfter = await page.evaluate(() => document.querySelector('.ig-heart-btn .ig-notif-badge')?.textContent || '');
+  check('IG heart badge shows the real unread count and clears after Notifications is opened', igBadgeBefore === '2' && igBadgeAfter === '', `${igBadgeBefore} → ${igBadgeAfter}`);
+
+  await tapTop('.ig-nav-btn[aria-label="Search"]');
+  await wait(350);
+  await page.locator('.ig-explore-search input').fill('zzzzzz');
+  await wait(320);
+  check('IG empty search shows a single no-results message (no duplicate blocks)', (await count('.ig-search-noresults')) === 1 && (await count('.ig-explore-empty')) === 0);
+  await page.locator('.ig-explore-search input').fill('');
+  await page.evaluate(() => document.querySelector('.ig-explore-search input')?.blur());
+  await wait(280);
+
+  await tapTop('.ig-nav-btn[aria-label="Profile"]');
+  await wait(400);
+  const igPostsSrc = await page.locator('.ig-profile-grid img').first().getAttribute('src');
+  await c('.ig-profile-tabs button[aria-label="Reels"]');
+  await wait(280);
+  const igReelsSrc = await page.locator('.ig-profile-grid img').first().getAttribute('src');
+  check('IG Profile Reels tab shows real reel media (different from Posts tab)', !!igReelsSrc && igReelsSrc !== igPostsSrc && igReelsSrc.includes('ai_'));
+
+  await tapTop('.ig-nav-btn[aria-label="Reels"]');
+  await wait(850);
+  const audioTxt = await text('.ig-reel-audio-track span');
+  const audioParts = audioTxt.split('·').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  check('IG Reels audio ticker no longer repeats the creator handle', audioParts.length >= 2 && audioParts.filter((p, i) => audioParts.indexOf(p) !== i).length === 0, audioTxt);
+
+  await tapTop('.ig-nav-btn[aria-label="Search"]');
+  await wait(400);
+  await page.locator('.ig-explore-tile[data-kind="post"]').first().click({ force: true });
+  await wait(520);
+  if (await visible('.ig-post-modal')) {
+    await page.locator('.ig-post-modal .ig-post-user strong').first().click({ force: true });
+    await wait(450);
+    check('tapping the author inside an IG post modal closes the modal and opens their creator page', (await visible('.ig-creator-page')) && !(await visible('.ig-post-modal')));
+    await c('.ig-creator-top button');
+    await wait(320);
+  } else {
+    check('tapping the author inside an IG post modal closes the modal and opens their creator page', false, 'no post tile opened');
+  }
+
+  await tapTop('.ig-nav-btn[aria-label="Home"]');
+  await wait(480);
+  await tapTop('.ig-dm-btn');
+  await wait(380);
+  await page.locator('.ig-dm-row').first().click({ force: true });
+  await wait(320);
+  await page.locator('.ig-dm-input-pill input').fill('one');
+  await c('.ig-dm-send');
+  await wait(120);
+  await page.locator('.ig-dm-input-pill input').fill('two');
+  await c('.ig-dm-send');
+  await wait(2850);
+  const dmBubbles = await page.locator('.ig-dm-bubble').allInnerTexts();
+  const dmReplies = dmBubbles.slice(-2);
+  check('two rapid Instagram DMs receive two different auto-replies', dmReplies.length === 2 && dmReplies[0] !== dmReplies[1], dmReplies.join(' | '));
+
+  /* Facebook */
+  await page.evaluate(() => { const s = window.__doom.getState(); s.restartToTitle(); s.beginNight('facebook'); });
+  await wait(750);
+  const fbDotBefore = await count('.fb-menu-dot');
+  await tapTop('.fb-menu-icon');
+  await wait(360);
+  await c('.fb-menu-overlay .fb-overlay-top button');
+  await wait(320);
+  check('Facebook menu unread dot shows on a fresh night and clears after opening Menu', fbDotBefore === 1 && (await count('.fb-menu-dot')) === 0);
+
+  await tapTop('.fb-header-icons button[aria-label="Create"]');
+  await wait(340);
+  const composerDisabled = await page.locator('.fb-post-btn').isDisabled();
+  await page.locator('.fb-composer-text').fill('hello from 3am');
+  const composerEnabled = !(await page.locator('.fb-post-btn').isDisabled());
+  check('Facebook composer Post is disabled until you write something', composerDisabled && composerEnabled);
+  await c('.fb-composer-overlay .fb-overlay-top button');
+  await wait(300);
+
+  await page.locator('.fb-tabs button', { hasText: 'Marketplace' }).first().click({ force: true });
+  await wait(380);
+  await page.locator('.fb-mp-filters button', { hasText: 'Under $100' }).click({ force: true });
+  await wait(280);
+  const underPrices = await page.locator('.fb-listing-price').allInnerTexts();
+  check('Facebook Marketplace “Under $100” excludes the $120 couch', underPrices.length === 6 && underPrices.includes('$40') && !underPrices.includes('$120'), underPrices.join(', '));
+  check('Facebook Marketplace save buttons are real labeled buttons', (await count('.fb-listing-save')) === 6 && (await page.locator('.fb-listing-save').first().getAttribute('aria-label') || '').length > 3);
+
+  await page.locator('.fb-tabs button', { hasText: 'For you' }).first().click({ force: true });
+  await wait(450);
+  await page.locator('.fb-story-card').nth(1).click({ force: true });
+  await wait(480);
+  const storyAria = await page.evaluate(() => Array.from(document.querySelectorAll('.story-head-actions button')).map((b) => b.getAttribute('aria-label')).join(','));
+  check('Story viewer labels its controls (Story options / Close story)', storyAria.includes('Story options') && storyAria.includes('Close story'), storyAria);
+  await page.keyboard.press('Escape');
+  await wait(320);
+  check('Escape closes the story viewer', !(await visible('.story-viewer')));
+
+  /* Mini apps */
+  await page.evaluate(() => { const s = window.__doom.getState(); s.restartToTitle(); s.beginNight('home'); });
+  await wait(750);
+
+  await page.locator('.home-app[aria-label="Weather"]').click({ force: true });
+  await wait(450);
+  check('Weather 10-day forecast really lists 10 days', (await count('.wd-row')) === 10, `rows=${await count('.wd-row')}`);
+
+  await page.evaluate(() => window.__doom.getState().goHome());
+  await wait(380);
+  await page.locator('.home-app[aria-label="Photos"]').click({ force: true });
+  await wait(450);
+  await c('.photo-cell');
+  await wait(320);
+  const photoFoot = await text('.photo-lb-foot');
+  const expectedClock = await stateOf("(() => { const m = ((s.timeMin % 1440) + 1440) % 1440; const h = Math.floor(m / 60); const mm = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${ap}`; })()");
+  check('Photos lightbox timestamp uses the live game clock', photoFoot.includes(expectedClock), `${photoFoot} vs ${expectedClock}`);
+
+  await page.evaluate(() => window.__doom.getState().goHome());
+  await wait(380);
+  await page.locator('.home-app[aria-label="Reminders"]').click({ force: true });
+  await wait(450);
+  await c('.rem-add');
+  await wait(90);
+  await c('.rem-add');
+  await wait(250);
+  check('Reminders can add multiple items without duplicate-key errors and the count updates', (await count('.rem-row')) === 7 && (await text('.rem-section')).includes('7'), await text('.rem-section'));
+
+  await page.evaluate(() => window.__doom.getState().goHome());
+  await wait(380);
+  await page.locator('.home-app[aria-label="Settings"]').click({ force: true });
+  await wait(450);
+  await c('.settings-row-btn');
+  await wait(280);
+  check('Settings Wi-Fi row is a real toggle that updates state and the status bar', (await stateOf('s.settings.wifi')) === false && (await count('.psb-net')) === 1, `wifi=${await stateOf('s.settings.wifi')}`);
+
+  await page.evaluate(() => window.__doom.getState().goHome());
+  await wait(380);
+  await page.locator('.home-app[aria-label="Clock"]').click({ force: true });
+  await wait(450);
+  await page.locator('.clock-tabs button', { hasText: 'Stopwatch' }).click({ force: true });
+  await wait(220);
+  await c('.stopwatch-btn.start');
+  await wait(360);
+  await c('.stopwatch-btn.stop');
+  await wait(180);
+  const swText = await text('.stopwatch-time');
+  check('Clock stopwatch actually runs and stops', /^00:00\.[0-9]{2}$/.test(swText) && swText !== '00:00.00', swText);
+
+  /* ── 8. Console errors ─────────────────────────────────────────────── */
+  console.log('\n8. Runtime health');
   check('no uncaught page errors or console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 } catch (err) {
   console.error('\nPlaytest crashed:', err);

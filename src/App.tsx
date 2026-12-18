@@ -70,6 +70,7 @@ export default function App() {
   // Global shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       const typing = !!target?.closest('input, textarea, [contenteditable="true"]');
       if (typing) return;
@@ -89,7 +90,8 @@ export default function App() {
           sound.init();
           st.beginNight(app);
           e.preventDefault();
-        } else if (st.phase === 'playing') {
+        } else if (st.phase === 'playing' && !st.locked && !st.displayOff) {
+          // Only unlocked, awake phones respond to feed shortcuts — a locked phone stays paused.
           st.openApp(app, { viaSwitch: true });
           sound.tap();
           e.preventDefault();

@@ -3,6 +3,7 @@ import { X, Heart, Send, MoreHorizontal, MapPin, Music2, ChevronLeft, ChevronRig
 import { STORIES } from '../../game/content/config';
 import { PEOPLE, personAvatar } from '../../game/content/people';
 import { useGame } from '../../game/store';
+import { useEscapeKey } from './useEscape';
 import { sound } from '../../utils/sound';
 import type { StorySeed } from '../../game/types';
 
@@ -26,6 +27,8 @@ export function StoryViewer({
   const pushToast = useGame((s) => s.pushToast);
   const story = stories[index];
   const p = PEOPLE[story.by];
+  const viewedRef = useRef<Set<number>>(new Set());
+  useEscapeKey(onClose);
 
   useEffect(() => {
     const store = useGame.getState();
@@ -35,7 +38,11 @@ export function StoryViewer({
   }, []);
 
   useEffect(() => {
-    addStoryView(story.by);
+    // Guard against React StrictMode's double effect in dev: one open = one story view.
+    if (!viewedRef.current.has(index)) {
+      viewedRef.current.add(index);
+      addStoryView(story.by);
+    }
     setProgress(0);
     setLiked(false);
     setReply('');
@@ -93,8 +100,8 @@ export function StoryViewer({
           <div><strong>{app === 'instagram' ? p.handle : p.name}</strong><span>{app === 'instagram' ? `${Math.max(1, Math.round(2 + index * 2))}h` : `${Math.max(1, index + 2)}h · Friends`}</span></div>
         </div>
         <div className="story-head-actions">
-          <button type="button" onClick={() => setPaused((x) => !x)}><MoreHorizontal size={21} /></button>
-          <button type="button" onClick={onClose}><X size={23} /></button>
+          <button type="button" aria-label="Story options" onClick={() => pushToast('Story options: Mute, Why am I seeing this?, Report — all closed for the night.', 'more')}><MoreHorizontal size={21} /></button>
+          <button type="button" aria-label="Close story" onClick={onClose}><X size={23} /></button>
         </div>
       </div>
       <button type="button" className="story-tap story-tap-left" aria-label="Previous story" onClick={goPrev} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)} />
@@ -114,17 +121,17 @@ export function StoryViewer({
                   onChange={(e) => setReply(e.target.value)}
                   onFocus={() => setPaused(true)}
                   onBlur={() => setPaused(false)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') sendReply(); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') sendReply(); if (e.key === 'Escape') (e.target as HTMLInputElement).blur(); }}
                   placeholder={`Reply to ${p.handle}…`}
                   aria-label="Reply to story"
                 />
               </div>
               {reply.trim() ? (
-                <button type="button" className="story-send-btn" onClick={sendReply}><Send size={17} /></button>
+                <button type="button" className="story-send-btn" aria-label="Send reply" onClick={sendReply}><Send size={17} /></button>
               ) : (
                 <>
-                  <button type="button" className={`story-icon-btn ${liked ? 'liked' : ''}`} onClick={() => { setLiked((l) => !l); sound.like(); }}><Heart size={21} fill={liked ? 'currentColor' : 'none'} /></button>
-                  <button type="button" className="story-icon-btn" onClick={() => pushToast('Shared to your story. Bold.', 'send')}><Send size={21} /></button>
+                  <button type="button" className={`story-icon-btn ${liked ? 'liked' : ''}`} aria-label={liked ? 'Unlike story' : 'Like story'} onClick={() => { setLiked((l) => !l); sound.like(); }}><Heart size={21} fill={liked ? 'currentColor' : 'none'} /></button>
+                  <button type="button" className="story-icon-btn" aria-label="Share story to your story" onClick={() => pushToast('Shared to your story. Bold.', 'send')}><Send size={21} /></button>
                 </>
               )}
             </div>
@@ -140,12 +147,12 @@ export function StoryViewer({
                   onChange={(e) => setReply(e.target.value)}
                   onFocus={() => setPaused(true)}
                   onBlur={() => setPaused(false)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') sendReply(); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') sendReply(); if (e.key === 'Escape') (e.target as HTMLInputElement).blur(); }}
                   placeholder={`Reply to ${p.name}…`}
                   aria-label="Reply to story"
                 />
               </div>
-              <button type="button" className="story-send-btn" onClick={() => (reply.trim() ? sendReply() : pushToast('Reacted ❤️ to the story', 'heart'))}><Heart size={18} /></button>
+              <button type="button" className="story-send-btn" aria-label={reply.trim() ? 'Send reply' : 'React to story'} onClick={() => (reply.trim() ? sendReply() : pushToast('Reacted ❤️ to the story', 'heart'))}><Heart size={18} /></button>
             </div>
           </>
         )}

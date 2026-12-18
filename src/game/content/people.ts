@@ -265,6 +265,173 @@ export const PEOPLE: Record<string, Person> = {
   your_mom: { name: 'Mom', handle: 'mom', avatar: 'w85' },
 };
 
+/**
+ * The original TikTok/Instagram roster predates the 19 full-profile 2026 creators.
+ * These persona-specific fields give every legacy creator page the same depth as the
+ * newer roster (category, location, link, posting pattern and "feed's file" archetype).
+ */
+const LEGACY_PROFILE_FIELDS: Record<string, Partial<Person>> = {
+  dailybrief: {
+    category: 'News media', location: 'New York, NY', following: '18', link: 'dailybriefnow.com/alerts', linkLabel: 'Get the 2 AM breaking-news push',
+    archetype: 'breaking-news wire / doom engine', postingPattern: 'Posts every hour on the hour, and again the second something scary happens. Every alert is “developing.”',
+  },
+  chloe: {
+    category: 'Storytime creator', location: 'Chicago, IL', following: '604', link: 'linktr.ee/chloetalks', linkLabel: 'My podcast (3 episodes, 2024)',
+    archetype: 'overthinking storytime', postingPattern: 'Posts from bed between 11:30 PM and 2 AM, usually mid-thought. Three to five videos a week; never finishes a story in one part.',
+  },
+  dre: {
+    category: 'Commentary · Rent', location: 'Brooklyn, NY', following: '221', link: 'rentgen.z/newsletter', linkLabel: 'The rent is too high newsletter',
+    archetype: 'rent rant / tenant advocate', postingPattern: 'Films kitchen-table rants the night the landlord emails. Bursts of four videos in an hour, then radio silence for a week.',
+  },
+  sam: {
+    category: 'Tech · Career', location: 'San Francisco, CA', following: '390', link: 'techburnout.substack.com', linkLabel: 'Laid off, still online',
+    archetype: 'tech burnout / layoff diary', postingPattern: 'Posts between midnight and 3 AM, when the old work Slack goes quiet. Daily during layoff season; reposts company statements with commentary.',
+  },
+  weatherwire: {
+    category: 'Weather news', location: 'National desk', following: '24', link: 'weatherwire.example/alerts', linkLabel: 'Follow the storm feed',
+    archetype: 'weather alert / emergency wire', postingPattern: 'Always on. Posts the moment a watch or warning is issued — which is always just after you were about to put the phone down.',
+  },
+  deeppill: {
+    category: 'Podcast · Commentary', location: 'Austin, TX', following: '112', link: 'deeppill.podcast/episodes', linkLabel: 'The episode they don’t want you to hear',
+    archetype: 'conspiracy podcast clip', postingPattern: 'Clips the podcast into vertical rants after 1 AM and schedules them for the morning. Every clip ends with “do your own research.”',
+  },
+  livia: {
+    category: 'Luxury lifestyle', location: 'Miami, FL', following: '148', link: 'luxelivia.com/links', linkLabel: 'Shop the quiet-luxury edit',
+    archetype: 'luxury curator / aspirational feed', postingPattern: 'Posts around 9 PM for the evening crowd, then again at 1 AM from a hotel or a car. Always tagging a brand and never the price.',
+  },
+  tara: {
+    category: 'Fitness creator', location: 'Los Angeles, CA', following: '266', link: 'fitwithtara.com/5am', linkLabel: 'The 5AM Club starter plan',
+    archetype: '5 AM discipline coach', postingPattern: 'Posts at 5:03 AM local time daily, proof-of-life style. A second “you can still start today” clip lands at 11 PM for the people still awake.',
+  },
+  cole: {
+    category: 'Fitness · Discipline', location: 'Phoenix, AZ', following: '88', link: '4ambro.example/store', linkLabel: 'Cold plunge guide — $19',
+    archetype: '4 AM bro / discipline slogan', postingPattern: 'Posts before sunrise, mostly shirtless in cold rooms, with a white-text slogan. Weekdays at 4 AM; Sundays at 4 AM too, because “no days off.”',
+  },
+  nia: {
+    category: 'Dating · Storytime', location: 'Atlanta, GA', following: '742', link: 'datingdiary.example/red-flags', linkLabel: 'Send me your red flag',
+    archetype: 'dating diary / red-flag reactor', postingPattern: 'Posts from dates-that-went-wrong notes between 11 PM and 1 AM. Long storytime uploads on Thursdays; screenshots on Sundays.',
+  },
+  len: {
+    category: 'Therapist · Mental health', location: 'Seattle, WA', following: '304', link: 'redflag.radio/quiz', linkLabel: 'Is it a red flag? Take the quiz',
+    archetype: 'therapist reactor / red-flag radio', postingPattern: 'Reacts to viral relationship clips after dinner, then answers comments live around midnight. Four videos a week; never names the people.',
+  },
+  marco: {
+    category: 'Food creator', location: 'Naples → New York, NY', following: '96', link: 'chefmarco.cooks/recipes', linkLabel: 'The 15-minute ragù (not 15 minutes)',
+    archetype: 'restaurant-at-home chef', postingPattern: 'Films dinner service at home around 10 PM, when you are hungriest. Five videos a week; every one starts with “restaurant food at home.”',
+  },
+  benny: {
+    category: 'Pet creator', location: 'Portland, OR', following: '41', link: 'goldenbenny.example/merch', linkLabel: 'Benny’s bandana shop',
+    archetype: 'dog mom / wholesome pet account', postingPattern: 'Posts whenever Benny does something mildly cute, which is constantly. Peak engagement between 11 PM and 1 AM because dogs don’t know what time it is.',
+  },
+  tax: {
+    category: 'Pet creator', location: 'Toronto, ON', following: '17', link: 'catnamedtax.example/rent', linkLabel: 'Tax’s rent ledger',
+    archetype: 'cat with a rent problem', postingPattern: 'Posts the cat sitting on things he shouldn’t between midnight and 2 AM. Daily. The cat is allegedly behind on rent.',
+  },
+  kai: {
+    category: 'Mindfulness creator', location: 'San Diego, CA', following: '520', link: 'calmwithkai.com/reminders', linkLabel: 'Free soft reminder wallpapers',
+    archetype: 'soft reminder / gentle wellness', postingPattern: 'Posts slow, quiet reminders between 9 PM and midnight when people are winding down — or avoiding it. Four to six a week.',
+  },
+  sana: {
+    category: 'Study creator', location: 'London, UK', following: '612', link: 'studywithsana.example/notion', linkLabel: 'My med-school Notion template',
+    archetype: 'study-with-me / iced coffee grind', postingPattern: 'Live study streams from 10 PM to 2 AM, with a highlights clip the next morning. Posts nightly during exam season; weekly otherwise.',
+  },
+  nora: {
+    category: 'Small business · Candles', location: 'Newcastle, UK', following: '402', link: 'candlecorner.co/shop', linkLabel: 'The quit-my-job launch sale',
+    archetype: 'quit-my-job candle founder', postingPattern: 'Posts wax-pouring clips late at night after the shop closes, then packing orders at dawn. Five to seven a week; every caption mentions the rent.',
+  },
+  nightdesk: {
+    category: 'Internet culture', location: 'The night desk', following: '64', link: 'thenightdesk.substack.com', linkLabel: 'Read the 2 AM essay',
+    archetype: 'midnight essayist / internet notes', postingPattern: 'Posts longer text-drive notes between midnight and 3 AM, when the timeline slows down enough to read. Three to four a week.',
+  },
+  clara: {
+    category: 'True crime', location: 'Denver, CO', following: '184', link: 'coldcaseclara.example/part-5', linkLabel: 'Part 5 (coming when it comes)',
+    archetype: 'true-crime multi-part cliffhanger', postingPattern: 'Drops one part per week at 11 PM and promises the next part “soon.” Every part ends on the same unanswered question.',
+  },
+  jules: {
+    category: 'Nurse · Health explainer', location: 'Boston, MA', following: '210', link: 'nightshiftjules.example/faq', linkLabel: 'Night-shift FAQ',
+    archetype: 'night-shift nurse explainer', postingPattern: 'Posts on break between 1 AM and 4 AM, still in scrubs. Explains the thing you were about to Google at 2 AM, in 45 seconds.',
+  },
+  brad: {
+    category: 'Finance · AI hype', location: 'Dubai (allegedly)', following: '44', link: 'aiwithbrad.example/start', linkLabel: 'Comment START for the blueprint',
+    archetype: 'AI money grifter', postingPattern: 'Posts from a rented car between 11 PM and 1 AM, screenshots of “revenue” included. Daily; deletes the losses.',
+  },
+  tess: {
+    category: 'Shopping · Reviews', location: 'Dallas, TX', following: '318', link: 'shopwithtess.example/deals', linkLabel: 'Tonight’s deals (affiliate)',
+    archetype: 'deal hunter / haul engine', postingPattern: 'Posts flash deals after midnight when inhibition is low, always “for a limited time.” Six to ten videos a week.',
+  },
+  asmr: {
+    category: 'ASMR · Satisfying', location: 'Nowhere in particular', following: '31', link: 'glassnhoney.example/shop', linkLabel: 'Satisfying things, delivered',
+    archetype: 'satisfying loop / ASMR', postingPattern: 'Posts looping 15-second satisfying clips between 10 PM and 2 AM. Daily. Hard to stop watching; harder to stop scrolling.',
+  },
+  maya: {
+    category: 'Lifestyle · Design', location: 'Brooklyn, NY', following: '612', link: 'mayalin.example/links', linkLabel: 'Rooftop playlist + links',
+    archetype: 'romanticized city life', postingPattern: 'Posts golden-hour photo dumps and rooftop reels after 9 PM, when the night looks better than it is. Three to four a week.',
+  },
+  claudia: {
+    category: 'Lifestyle · Sundays', location: 'London, UK', following: '498', link: 'claudiasundays.example/reset', linkLabel: 'The slow Sunday reset checklist',
+    archetype: 'sunday reset / slow living', postingPattern: 'Posts the Sunday reset reel at 11 PM Saturday night, so it’s already waiting when you wake up. Weekends and Wednesday “midweek reset” remixes.',
+  },
+  ines: {
+    category: 'Interiors · Home', location: 'Lisbon, PT', following: '326', link: 'interiorsbyines.example/shop', linkLabel: 'My Lisbon apartment tour + sources',
+    archetype: 'Paris-to-Lisbon interiors', postingPattern: 'Posts apartment corners and sunlight timestamps between 11 PM and 1 AM, when you are looking at your own walls. Four to five a week.',
+  },
+  matt: {
+    category: 'Running · Food', location: 'Chicago, IL', following: '288', link: 'mattsmallwood.example/marathon', linkLabel: 'Chicago Marathon fundraiser',
+    archetype: 'marathon everyman / pasta honesty', postingPattern: 'Posts run-club content on weekdays at 9 PM and “I ate this” pasta honesty on weekends after midnight.',
+  },
+  rae: {
+    category: 'Books · Reading', location: 'Toronto, ON', following: '418', link: 'readwithrae.example/reading-list', linkLabel: 'My 41-books-behind reading list',
+    archetype: 'reading goal guilt / booktok', postingPattern: 'Posts cozy reading reels at 11 PM with the caption “just one chapter” at 1:40 AM. Four a week; every book ruins someone’s sleep.',
+  },
+  sofia: {
+    category: 'Food · Lifestyle', location: 'Miami, FL', following: '590', link: 'sofiaeats.example/recipes', linkLabel: 'What I eat (the real version)',
+    archetype: 'aesthetic what-I-eat-in-a-day', postingPattern: 'Posts the day’s meals at 10 PM, then again when she can’t sleep at 1 AM. Six videos a week; pancakes perform best after midnight.',
+  },
+  theo: {
+    category: 'Tech · Workspace', location: 'Austin, TX', following: '212', link: 'theobuilds.example/desk', linkLabel: 'Desk setup links (cable situation pending)',
+    archetype: 'small-space setup / desk porn', postingPattern: 'Posts desk and apartment setup videos around 11 PM, when people are shopping for a better life. Three to four a week.',
+  },
+  june: {
+    category: 'Travel', location: 'Tokyo → everywhere', following: '702', link: 'juneandthesea.example/guides', linkLabel: 'My 35-country itinerary templates',
+    archetype: '35 countries, 4 outfits', postingPattern: 'Posts travel dumps from wherever it is already morning, which is always 1 AM where you are. Daily while abroad.',
+  },
+  amara: {
+    category: 'Beauty · Skincare', location: 'Lagos → London, UK', following: '544', link: 'amaraglows.example/routine', linkLabel: 'My 12-step night routine (sorry)',
+    archetype: 'glass-skin routine / glow-up', postingPattern: 'Posts skincare routines at midnight, right when you are washing your face with regret. Five nights a week.',
+  },
+  luke: {
+    category: 'Fitness · Running', location: 'Melbourne, AU', following: '396', link: 'lukeruns.example/club', linkLabel: 'Run club sign-up (6 AM, sorry)',
+    archetype: 'run-club lifestyle / morning person', postingPattern: 'Posts run-club reels between 9 PM and 1 AM with a 6 AM call time. Four to five a week; every caption is a soft guilt trip.',
+  },
+  nina: {
+    category: 'Home · Cozy interiors', location: 'Copenhagen, DK', following: '274', link: 'ninanests.example/cozy', linkLabel: 'Cozy corner sources — under $100',
+    archetype: 'cozy corner / candlelight interiors', postingPattern: 'Posts candlelit corners between 10 PM and 1 AM, when your own room feels too bright. Five to six a week.',
+  },
+  dato: {
+    category: 'Food · Drinks', location: 'Singapore', following: '188', link: 'datodrinks.example/list', linkLabel: 'My matcha and negroni map',
+    archetype: 'café-hopping drinks personality', postingPattern: 'Posts matcha by day and negronis after 11 PM, when the feed gets thirsty. Four to five a week.',
+  },
+  naomi: {
+    category: 'Productivity · Coaching', location: 'Los Angeles, CA', following: '638', link: 'naomiunplugged.example/planner', linkLabel: 'The boundaried planner — $34',
+    archetype: 'productivity coach / boundaries', postingPattern: 'Posts morning routine content at 11 PM the night before, and “protect your energy” reminders at 1 AM. Weekdays.',
+  },
+  brand_aura: {
+    category: 'Skincare brand', location: 'Direct-to-consumer', following: '86', link: 'auraskin.example/serum', linkLabel: 'The “eight hours of sleep” serum — 15% off',
+    archetype: 'sponsored skincare ad', postingPattern: 'Buys late-night placement between 11 PM and 2 AM, when your resolve and your skin barrier are both weakest.',
+  },
+  brand_fete: {
+    category: 'Meal-kit brand', location: 'Direct-to-consumer', following: '120', link: 'fetedinner.example/kit', linkLabel: 'Dinner kit — tonight’s price',
+    archetype: 'sponsored dinner-kit ad', postingPattern: 'Runs dinner-kit ads every evening from 8 PM to midnight, targeting anyone who has opened a fridge and sighed.',
+  },
+  brand_agency: {
+    category: 'AI agency', location: 'Remote', following: '31', link: 'agencystudio.example/apply', linkLabel: 'Book a strategy call (it’s a Calendly)',
+    archetype: 'sponsored AI agency ad', postingPattern: 'Shows up in the feed between 12 AM and 2 AM, promising a six-figure agency while you are lying in the dark.',
+  },
+};
+for (const [key, fields] of Object.entries(LEGACY_PROFILE_FIELDS)) {
+  if (PEOPLE[key]) Object.assign(PEOPLE[key], fields);
+}
+
 export const commenterName = (key: string): string => {
   const p = PEOPLE[key];
   if (!p) return key.replace(/[._]/g, ' ');

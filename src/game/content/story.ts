@@ -85,8 +85,8 @@ export const STORY_EVENTS: StoryEvent[] = [
   },
   {
     id: 'ev-work', elapsed: 65,
-    notification: { id: 'ev-work', app: 'messages', title: 'Daniel (Work)', body: 'Quick reminder — you’re opening tomorrow at 9:00 AM. Don’t be late.', unread: true, thread: 'work', target: 'messages' },
-    chat: { thread: 'work', text: 'Quick reminder — you’re opening tomorrow at 9:00 AM. Don’t be late.' },
+    notification: { id: 'ev-work', app: 'messages', title: 'Daniel (Work)', body: 'Quick reminder — you’re opening at 9:00 AM. Don’t be late.', unread: true, thread: 'work', target: 'messages' },
+    chat: { thread: 'work', text: 'Quick reminder — you’re opening at 9:00 AM. Don’t be late.' },
     banner: true,
   },
   {

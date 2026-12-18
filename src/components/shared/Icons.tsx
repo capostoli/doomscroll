@@ -6,6 +6,7 @@ import {
   Phone, Play, Plus, Power, RefreshCw, Repeat2, Search, Send, Settings, Share, ShoppingBag, Signal, Smartphone, Sparkles,
   StickyNote, Sun, ThumbsUp, Trash2, UserCheck, UserPlus, Users, Volume2, VolumeX, Wallet, Wifi, X, Zap, BookOpen, ExternalLink,
   ArrowRight, ArrowUp, ArrowDown, CornerDownLeft, Delete, Smile, Moon, Clapperboard, SendHorizontal, Tv, CirclePlay, BadgeCheck,
+  EyeOff, Video, Archive,
   type LucideProps,
 } from 'lucide-react';
 
@@ -23,10 +24,13 @@ export const ICONS = {
   users: Users, volume: Volume2, mute: VolumeX, wallet: Wallet, wifi: Wifi, x: X, zap: Zap, bookOpen: BookOpen,
   external: ExternalLink, arrowRight: ArrowRight, arrowUp: ArrowUp, arrowDown: ArrowDown, enter: CornerDownLeft, delete: Delete,
   smile: Smile, moon: Moon, reels: Clapperboard, paperPlane: SendHorizontal, live: Tv, circlePlay: CirclePlay, verified: BadgeCheck,
+  eyeOff: EyeOff, video: Video, archive: Archive,
 } as const;
 
 export function Icon({ name, size = 20, strokeWidth = 1.9, className, style, fill }: { name: IconName; size?: number; strokeWidth?: number; className?: string; style?: CSSProperties; fill?: string } & Partial<LucideProps>) {
   const C = ICONS[name];
+  // Defensive: an unmapped toast icon should never take down the whole React tree.
+  if (!C) return null;
   return <C size={size} strokeWidth={strokeWidth} className={className} style={style} fill={fill} />;
 }
 

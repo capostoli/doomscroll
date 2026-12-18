@@ -16,6 +16,7 @@ import { CommentSheet, ShareSheet } from '../shared/Sheets';
 import { AlgorithmSheet } from '../shared/AlgorithmSheet';
 import { TikTokGlyph, VerifiedBadge } from '../shared/Icons';
 import { FakeKeyboard } from '../shared/FakeKeyboard';
+import { useEscapeKey } from '../shared/useEscape';
 import { sound } from '../../utils/sound';
 
 type TikTokTab = 'feed' | 'friends' | 'inbox' | 'profile' | 'search';
@@ -49,7 +50,10 @@ function TikTokTopTabs({ active, onChange, onSearch }: { active: 'following' | '
 
 function TikTokNav({ tab, onTab, onPlus }: { tab: TikTokTab; onTab: (t: TikTokTab) => void; onPlus: () => void }) {
   const notifications = useGame((s) => s.notifications);
-  const inboxCount = 4 + notifications.filter((n) => n.unread && (n.target === 'tiktok' || n.app === 'tiktok')).length;
+  const ttInboxRead = useGame((s) => s.ttInboxRead);
+  const ttFriendsSeen = useGame((s) => s.ttFriendsSeen);
+  const inboxCount = (ttInboxRead ? 0 : 4) + notifications.filter((n) => n.unread && (n.target === 'tiktok' || n.app === 'tiktok')).length;
+  const friendsBadge = ttFriendsSeen ? 0 : 1;
   const item = (t: TikTokTab, icon: ReactNode, label: string, badge?: number) => (
     <button type="button" className={`tt-nav-btn ${tab === t ? 'active' : ''}`} onClick={() => { onTab(t); sound.tap(); }} aria-label={label}>
       <span className="tt-nav-icon">{icon}{badge ? <i className="tt-nav-badge">{badge > 99 ? '99+' : badge}</i> : null}</span>
@@ -59,7 +63,7 @@ function TikTokNav({ tab, onTab, onPlus }: { tab: TikTokTab; onTab: (t: TikTokTa
   return (
     <div className="tt-nav">
       {item('feed', <Home size={22} fill={tab === 'feed' ? 'currentColor' : 'none'} strokeWidth={2.2} />, 'Home')}
-      {item('friends', <Users size={22} strokeWidth={2.1} />, 'Friends', 1)}
+      {item('friends', <Users size={22} strokeWidth={2.1} />, 'Friends', friendsBadge)}
       <button type="button" className="tt-create" onClick={onPlus} aria-label="Create"><span><Plus size={20} strokeWidth={3} color="#111" /></span></button>
       {item('inbox', <MessageCircle size={22} strokeWidth={2.1} />, 'Inbox', inboxCount)}
       {item('profile', <img className="tt-nav-avatar" src="assets/avatars/m19.jpg" alt="" />, 'Profile')}
@@ -85,6 +89,7 @@ function TikTokPages({
   const pushToast = useGame((s) => s.pushToast);
   const followed = useGame((s) => s.followed);
   const interactions = useGame((s) => s.interactions);
+  const inboxRead = useGame((s) => s.ttInboxRead);
   const toggleFollowAuthor = useGame((s) => s.toggleFollowAuthor);
   const registerSearch = useGame((s) => s.registerSearch);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -164,7 +169,7 @@ function TikTokPages({
   if (tab === 'inbox') {
     return (
       <div className="tt-page tt-inbox-page">
-        <div className="tt-page-head"><h1>Inbox</h1><button type="button" className="tt-icon-plain" onClick={() => pushToast('New chats are closed. You’re supposed to be sleeping.', 'message')}><Edit3 size={21} /></button></div>
+        <div className="tt-page-head"><h1>Inbox</h1><button type="button" className="tt-icon-plain" aria-label="New chat" onClick={() => pushToast('New chats are closed. You’re supposed to be sleeping.', 'message')}><Edit3 size={21} /></button></div>
         <div className="tt-inbox-tabs">
           {([['all', 'All'], ['likes', 'Likes'], ['comments', 'Comments'], ['followers', 'Followers']] as const).map(([k, l]) => (
             <button type="button" key={k} className={inboxFilter === k ? 'active' : ''} onClick={() => { setInboxFilter(k); sound.tap(); }}>{l}</button>
@@ -175,7 +180,7 @@ function TikTokPages({
             <div className="tt-inbox-row" key={i}>
               <span className="tt-inbox-avatar">
                 <img src={r.img} alt="" />
-                {r.unread && <i />}
+                {r.unread && !inboxRead && <i />}
               </span>
               <div className="tt-inbox-body">
                 <div className="tt-inbox-name">{r.name} <span>· {r.time}</span></div>
@@ -214,7 +219,7 @@ function TikTokPages({
     return (
       <div className={`tt-page tt-search-page ${searchFocus ? 'kb-open' : ''}`}>
         <div className="tt-search-top">
-          <button type="button" className="tt-icon-plain" onClick={() => { setSearchFocus(false); setTab('feed'); sound.tap(); }}><ChevronLeft size={26} /></button>
+          <button type="button" className="tt-icon-plain" aria-label="Back" onClick={() => { setSearchFocus(false); setTab('feed'); sound.tap(); }}><ChevronLeft size={26} /></button>
           <div className="tt-search-field">
             <Search size={16} />
             <input
@@ -227,7 +232,7 @@ function TikTokPages({
               onFocus={() => setSearchFocus(true)}
               onKeyDown={(e) => { if (e.key === 'Enter') searchSubmit(); if (e.key === 'Escape') { setSearchFocus(false); inputRef.current?.blur(); } }}
             />
-            {query && <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={15} /></button>}
+            {query && <button type="button" aria-label="Clear search" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={15} /></button>}
           </div>
           <button type="button" className="tt-search-cancel" onClick={() => { setSearchFocus(false); searchSubmit(); }}>Search</button>
         </div>
@@ -336,9 +341,9 @@ function TikTokPages({
   return (
     <div className="tt-page tt-profile-page">
       <div className="tt-profile-top">
-        <button type="button" className="tt-icon-plain" onClick={() => pushToast('Add friends? At 1 AM? Bold.', 'userPlus')}><UserPlus size={22} /></button>
+        <button type="button" className="tt-icon-plain" aria-label="Add friends" onClick={() => pushToast('Add friends? At 1 AM? Bold.', 'userPlus')}><UserPlus size={22} /></button>
         <span className="tt-profile-handle">@night.scroller</span>
-        <button type="button" className="tt-icon-plain" onClick={() => setTab('inbox')}><MoreHorizontal size={24} /></button>
+        <button type="button" className="tt-icon-plain" aria-label="More options" onClick={() => setTab('inbox')}><MoreHorizontal size={24} /></button>
       </div>
       <div className="tt-profile-head">
         <img src="assets/avatars/m19.jpg" alt="" className="tt-profile-avatar" />
@@ -355,13 +360,13 @@ function TikTokPages({
       </div>
       <div className="tt-profile-actions">
         <button type="button" className="tt-edit-btn" onClick={() => pushToast('You look fine. It’s dark.', 'edit')}>Edit profile</button>
-        <button type="button" className="tt-share-btn" onClick={() => pushToast('Profile link copied (to nowhere).', 'share')}><Share size={15} /></button>
-        <button type="button" className="tt-share-btn" onClick={() => { useGame.getState().setModal('customize'); }}><Settings size={15} /></button>
+        <button type="button" className="tt-share-btn" aria-label="Share profile" onClick={() => pushToast('Profile link copied (to nowhere).', 'share')}><Share size={15} /></button>
+        <button type="button" className="tt-share-btn" aria-label="Settings and customization" onClick={() => { useGame.getState().setModal('customize'); }}><Settings size={15} /></button>
       </div>
       <div className="tt-profile-tabs">
-        <button type="button" className={profileTab === 'videos' ? 'active' : ''} onClick={() => { setProfileTab('videos'); sound.tap(); }}><Grid3x3 size={19} /></button>
-        <button type="button" className={profileTab === 'reposts' ? 'active' : ''} onClick={() => { setProfileTab('reposts'); sound.tap(); }}><Repeat2 size={19} /></button>
-        <button type="button" className={profileTab === 'liked' ? 'active' : ''} onClick={() => { setProfileTab('liked'); sound.tap(); }}><Heart size={19} /></button>
+        <button type="button" aria-label="Videos" className={profileTab === 'videos' ? 'active' : ''} onClick={() => { setProfileTab('videos'); sound.tap(); }}><Grid3x3 size={19} /></button>
+        <button type="button" aria-label="Reposts" className={profileTab === 'reposts' ? 'active' : ''} onClick={() => { setProfileTab('reposts'); sound.tap(); }}><Repeat2 size={19} /></button>
+        <button type="button" aria-label="Liked" className={profileTab === 'liked' ? 'active' : ''} onClick={() => { setProfileTab('liked'); sound.tap(); }}><Heart size={19} /></button>
       </div>
       {profileTab === 'videos' ? (
         <div className="tt-profile-empty">
@@ -499,8 +504,17 @@ export function TikTokApp() {
   const [createMode, setCreateMode] = useState<'Camera' | 'Upload' | 'Templates' | 'LIVE'>('Camera');
   const deck = useReelDeck('ttForYou', 'ttForYou', 'tiktok', 'foryou');
   const item = deck.item;
-  const [localForyouSeed, setLocalForyouSeed] = useState(0);
-  void localForyouSeed;
+
+  const markTtInboxRead = useGame((s) => s.markTtInboxRead);
+  const markTtFriendsSeen = useGame((s) => s.markTtFriendsSeen);
+  const markNotificationsRead = useGame((s) => s.markNotificationsRead);
+  useEffect(() => {
+    if (tab === 'inbox') {
+      markTtInboxRead();
+      markNotificationsRead('tiktok');
+    }
+    if (tab === 'friends') markTtFriendsSeen();
+  }, [tab, markTtInboxRead, markTtFriendsSeen, markNotificationsRead]);
 
   const interactions = useGame((s) => s.interactions);
   const followedKeys = useGame((s) => s.followed);
@@ -530,11 +544,14 @@ export function TikTokApp() {
     sound.tap();
   };
 
-  useEffect(() => {
-    if (tab === 'feed' && feedTab === 'foryou' && deck.paused) {
-      // no-op: pauses only toggle via tap / sheet opening? Real TikTok keeps playing behind comments; we'll keep playing.
-    }
-  }, [tab, feedTab, deck.paused]);
+  // Escape closes the topmost TikTok surface (sheet → creator → create → non-feed tab).
+  useEscapeKey(() => {
+    if (whyItem) { setWhyItem(null); return; }
+    if (sheet) { setSheet(null); return; }
+    if (creatorPage) { setCreatorPage(null); return; }
+    if (createOpen) { setCreateOpen(false); return; }
+    if (tab !== 'feed') { setTab('feed'); setFeedTab('foryou'); sound.tap(); }
+  });
 
   const inter = item ? interactions[item.id] || {} : {};
   const author = item ? getAuthor(item) : null;
@@ -602,16 +619,20 @@ export function TikTokApp() {
                 />
 
                 <div className="tt-rail">
-                  <button type="button" className="tt-rail-avatar" onClick={() => { setCreatorPage(item.creator); sound.tap(); }} aria-label={`Open @${author?.handle} profile`}>
-                    <img src={authorAvatar(item)} alt="" />
-                    <span
+                  <div className="tt-rail-avatar-wrap">
+                    <button type="button" className="tt-rail-avatar" onClick={() => { setCreatorPage(item.creator); sound.tap(); }} aria-label={`Open @${author?.handle} profile`}>
+                      <img src={authorAvatar(item)} alt="" />
+                    </button>
+                    <button
+                      type="button"
                       className={`tt-follow-bubble ${followed ? 'followed' : ''}`}
-                      onClick={(e) => { e.stopPropagation(); engage(item.id, 'follow'); if (!followed) pushToast(`Following @${author?.handle}`, 'userCheck', 'good'); }}
+                      aria-label={followed ? `Unfollow @${author?.handle}` : `Follow @${author?.handle}`}
+                      onClick={() => { engage(item.id, 'follow'); pushToast(followed ? `Unfollowed @${author?.handle}` : `Following @${author?.handle}`, 'userCheck', 'good'); }}
                     >
                       {followed ? <Check size={11} strokeWidth={3.2} /> : <Plus size={12} strokeWidth={3} />}
-                    </span>
-                  </button>
-                  <button type="button" className={`tt-rail-btn ${liked ? 'liked' : ''}`} onClick={() => { engage(item.id, 'like'); if (liked) setLocalForyouSeed((x) => x); }} aria-label="Like">
+                    </button>
+                  </div>
+                  <button type="button" className={`tt-rail-btn ${liked ? 'liked' : ''}`} onClick={() => engage(item.id, 'like')} aria-label="Like">
                     <Heart size={33} fill={liked ? '#FE2C55' : 'rgba(0,0,0,0)'} color={liked ? '#FE2C55' : '#fff'} strokeWidth={1.9} />
                     <span>{formatCount(item.likes + (liked ? 1 : 0))}</span>
                   </button>
@@ -761,7 +782,7 @@ export function TikTokApp() {
       {createOpen && (
         <div className="tt-create-overlay" data-no-swipe>
           <div className="tt-create-top">
-            <button type="button" onClick={() => { setCreateOpen(false); sound.tap(); }}><X size={24} /></button>
+            <button type="button" aria-label="Close create" onClick={() => { setCreateOpen(false); sound.tap(); }}><X size={24} /></button>
             <span>Create</span>
             <button type="button" onClick={() => { setCreateOpen(false); pushToast('Posted. (To no one. It’s 1 AM.)', 'check'); }}>Post</button>
           </div>
@@ -779,7 +800,7 @@ export function TikTokApp() {
           </div>
           <div className="tt-create-controls">
             <button type="button" className="tt-create-side" onClick={() => { sound.tap(); pushToast(createMode === 'Upload' ? 'Upload: 428 ceiling photos and one screenshot of a rent notice.' : 'Effects: you tried seven filters and chose none. Very 1 AM.', 'sparkles'); }}>{createMode === 'Upload' ? 'Gallery' : 'Effects'}</button>
-            <button type="button" className="tt-create-record" onClick={() => {
+            <button type="button" className="tt-create-record" aria-label="Record" onClick={() => {
               sound.camera();
               if (createMode === 'LIVE') pushToast('LIVE started. 0 viewers. Your mother joins in 3… 2…', 'live');
               else if (createMode === 'Templates') pushToast('Template applied: “day in my life (crying edition)”.', 'sparkles');

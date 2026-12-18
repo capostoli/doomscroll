@@ -3,6 +3,7 @@ import { ArrowRight, Moon, Wind } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { getMilestone, computeDoomIndex, doomBand, computeBodyReadout, computeFeedMix } from '../../game/content/danger';
 import { getItemById } from '../../game/content/config';
+import type { ContentItem } from '../../game/types';
 import { formatDuration, START_MIN, END_MIN } from '../../utils/time';
 
 export function RealityCheck() {
@@ -38,8 +39,8 @@ export function RealityCheck() {
 
   const milestone = rc ? getMilestone(rc) : undefined;
   const elapsed = Math.max(0, timeMin - START_MIN);
-  const items = useMemo(() => viewedIds.map((id) => getItemById(id)).filter(Boolean), [viewedIds]);
-  const mix = useMemo(() => computeFeedMix(items as never[]), [items]);
+  const items = useMemo(() => viewedIds.map((id) => getItemById(id)).filter(Boolean) as ContentItem[], [viewedIds]);
+  const mix = useMemo(() => computeFeedMix(items), [items]);
   const topMix = [...mix].sort((a, b) => b.pct - a.pct)[0];
   const doom = computeDoomIndex(stats, timeMin);
   const band = doomBand(doom);
@@ -81,7 +82,7 @@ export function RealityCheck() {
               </div>
               <div className="reality-actions">
                 <button type="button" className="reality-btn reality-btn-primary" onClick={() => setBreathing(true)}>
-                  <Wind size={17} /> Take a 10-second breath
+                  <Wind size={17} /> Take a 12-second breath
                 </button>
                 <button type="button" className="reality-btn" onClick={() => resolveRealityCheck('putdown')}>
                   <Moon size={16} /> End the night — put the phone down
@@ -94,7 +95,7 @@ export function RealityCheck() {
             </>
           ) : (
             <div className="reality-breath">
-              <h2>Just ten seconds of your own attention.</h2>
+              <h2>Just twelve seconds of your own attention.</h2>
               <div className={`breath-orb breath-${breathPhase}`}>
                 <span>{breathCopy[breathPhase]}</span>
               </div>
@@ -124,7 +125,7 @@ export function RealityCheck() {
             <div><span>Time lost</span><strong>{formatDuration(elapsed)}</strong></div>
             <div><span>Sleep left</span><strong>{leftLabel}</strong></div>
             <div><span>Posts seen</span><strong>{viewedIds.length}</strong></div>
-            <div><span>Feed mix</span><strong>{topMix ? `${topMix.pct}% ${topMix.label.toLowerCase()}` : 'Still loading'}</strong></div>
+            <div><span>Feed mix</span><strong>{viewedIds.length > 0 && topMix ? `${topMix.pct}% ${topMix.label.toLowerCase()}` : 'Still loading'}</strong></div>
           </div>
           <div className="reality-readouts">
             {readouts.map((r) => (

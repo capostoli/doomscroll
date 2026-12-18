@@ -106,6 +106,7 @@ export function useReelDeck(feedKey: string, poolId: string, app: AppId, surface
       const st = useGame.getState();
       if (st.phase !== 'playing' || st.modal !== null || st.locked || st.displayOff) return;
       if (st.screen !== app) return;
+      if (document.querySelector('.sheet-layer, .story-viewer, .tt-creator-page, .tt-create-overlay, .ig-creator-page, .ig-post-modal, .ig-create, .ig-overlay-panel, .fb-overlay')) return;
       e.preventDefault();
       setPaused((p) => !p);
     };

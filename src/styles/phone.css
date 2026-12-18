@@ -88,6 +88,7 @@
   transition: color .2s ease;
 }
 .psb-time { font-size: 15px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; padding-top: 2px; transition: opacity .2s; }
+.psb-net { font-size: 10px; font-weight: 750; letter-spacing: .02em; line-height: 1; }
 .psb-right { display: flex; align-items: center; gap: 5px; padding-top: 1px; }
 .psb-signal, .psb-wifi { display: block; }
 .psb-battery { display: inline-flex; align-items: center; gap: 1.5px; margin-left: 1px; }

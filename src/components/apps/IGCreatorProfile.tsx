@@ -8,6 +8,7 @@ import { instagramItemsBy, creatorsForApp, creatorLikesLabel, authorAvatar, pars
 import { getItemById } from '../../game/content/config';
 import { formatCount } from '../../utils/time';
 import { VerifiedBadge } from '../shared/Icons';
+import { useEscapeKey } from '../shared/useEscape';
 import { sound } from '../../utils/sound';
 import type { ContentItem, PostItem, ReelItem } from '../../game/types';
 
@@ -24,6 +25,7 @@ export function IGCreatorProfile({
   onOpenPost: (postId: string) => void;
   onOpenCreator: (key: string) => void;
 }) {
+  useEscapeKey(onClose);
   const p = PEOPLE[creatorKey] || { name: creatorKey, handle: creatorKey, avatar: 'lego1', followers: '12K', bio: '' };
   const [tab, setTab] = useState<'posts' | 'reels' | 'tagged'>('posts');
   const followedList = useGame((s) => s.followed);
@@ -88,7 +90,9 @@ export function IGCreatorProfile({
     'assets/media/ai_igp-dev-raise_4.jpg', 'assets/media/ai_igr-cafe-ranking.jpg', 'assets/media/ai_igp-hannah-kenji-collab_1.jpg',
   ]));
   const tagSeed = creatorKey.split('').reduce((n, c) => n + c.charCodeAt(0), 0);
-  const taggedPhotos = Array.from({ length: 6 }, (_, i) => tagPool[(tagSeed + i * 3) % tagPool.length]);
+  // Walk the pool with a coprime stride (or fall back to +1) so the six tagged tiles are always distinct.
+  const tagStep = tagPool.length % 3 === 0 || tagPool.length % 2 === 0 ? 1 : 3;
+  const taggedPhotos = Array.from({ length: Math.min(6, tagPool.length) }, (_, i) => tagPool[(tagSeed + i * tagStep) % tagPool.length]);
 
   const toggleFollow = () => {
     toggleFollowAuthor(creatorKey);

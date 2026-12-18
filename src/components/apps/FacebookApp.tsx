@@ -18,6 +18,8 @@ import { AlgorithmSheet } from '../shared/AlgorithmSheet';
 import { ReactionIcon, REACTION_META, type ReactionType, FacebookWordmark, VerifiedBadge } from '../shared/Icons';
 import { StoryViewer } from '../shared/StoryViewer';
 import { FakeKeyboard } from '../shared/FakeKeyboard';
+import { useEscapeKey } from '../shared/useEscape';
+import { copyText, shareLink } from '../../utils/clipboard';
 import { sound } from '../../utils/sound';
 
 type FBTab = 'home' | 'friends' | 'groups' | 'reels' | 'marketplace';
@@ -169,7 +171,7 @@ function FBPostCard({
                 <><span>{item.timeLabel}</span><span>·</span><Globe size={11} /></>
               )}
               {item.aiGenerated && (
-                <button type="button" className="fb-ai-tag" onClick={() => toast('AI info: this account labeled the post as AI-generated. The tomato is real. Allegedly.', 'info')}>AI info</button>
+                <button type="button" className="fb-ai-tag" onClick={() => toast('AI info: this account labeled the post as AI-generated. Treat the “photo” as a drawing.', 'info')}>AI info</button>
               )}
             </div>
           </div>
@@ -223,7 +225,7 @@ function FBPostCard({
         >
           {media.length > 1 ? (
             media.slice(0, 2).map((m, i) => (
-              <button type="button" key={m + i} className="fb-media-cell" aria-label={`Photo ${i + 1} of ${media.length}`} onClick={() => toast('You tapped the second photo. It’s the same house, different angle.', 'image')}>
+              <button type="button" key={m + i} className="fb-media-cell" aria-label={`Photo ${i + 1} of ${media.length}`} onClick={() => toast(`Photo ${i + 1} of ${media.length}. You tapped it. It’s still a photo.`, 'image')}>
                 <img src={m} alt="" draggable={false} />
               </button>
             ))
@@ -236,11 +238,6 @@ function FBPostCard({
               <span className="fb-reel-duration">{item.videoBadge || '2:14'}</span>
               <span className="fb-reel-tag"><Clapperboard size={12} /> Reel</span>
             </>
-          )}
-          {media.length > 1 && (
-            <div className="fb-grid-dots">
-              {media.slice(0, 2).map((_, i) => <span key={i} className={i === carousel % 2 ? 'active' : ''} />)}
-            </div>
           )}
           {item.sponsored && (
             <button type="button" className="fb-shop-tag" onClick={() => { engage(item.id, 'ad'); toast('You tapped the shop button. The algorithm noticed.', 'bag'); }}><Store size={13} /> {item.ctaLabel || 'Shop now'}</button>
@@ -289,7 +286,7 @@ function FBPostCard({
         <LikeButton item={item} reaction={reaction} pickerOpen={pickerOpen} onOpenPicker={() => setPickerOpen((p) => !p)} onReacted={() => setPickerOpen(false)} />
         <button type="button" className="fb-action-btn" onClick={() => { onSheet('comments', item.id); sound.tap(); }}><MessageCircle size={19} strokeWidth={1.9} /><span>Comment</span></button>
         <button type="button" className="fb-action-btn" onClick={() => { onSheet('share', item.id); sound.tap(); }}><Send size={19} strokeWidth={1.9} /><span>Send</span></button>
-        <button type="button" className="fb-action-btn" onClick={() => { engage(item.id, 'share'); toast('Shared to your timeline. Nobody was online to see it.', 'share', 'good'); }}><Share size={19} strokeWidth={1.9} /><span>Share</span></button>
+        <button type="button" className="fb-action-btn" onClick={() => { const already = !!inter.shared; engage(item.id, 'share'); toast(already ? 'Already shared to your timeline.' : 'Shared to your timeline. Nobody was online to see it.', 'share', 'good'); }}><Share size={19} strokeWidth={1.9} /><span>Share</span></button>
       </div>
 
       {featured && (
@@ -315,6 +312,7 @@ function FBPostCard({
 
 // Preserve each feed's scroll offset across tab switches (like the real app).
 const FB_FEED_SCROLL: Record<string, number> = {};
+const FB_FEED_NIGHT: Record<string, number> = {};
 
 function FBFeed({
   feedKey,
@@ -330,6 +328,7 @@ function FBFeed({
   emptyHint?: string;
 }) {
   const ids = useGame((s) => s.feeds[feedKey]?.ids) ?? [];
+  const nightId = useGame((s) => s.nightId);
   const ensureFeed = useGame((s) => s.ensureFeed);
   const loadMore = useGame((s) => s.loadMore);
   const [sheet, setSheet] = useState<{ type: 'comments' | 'share' | 'more'; itemId: string } | null>(null);
@@ -340,6 +339,15 @@ function FBFeed({
   useEffect(() => {
     ensureFeed(feedKey, poolId, initial);
   }, [feedKey, poolId, initial, ensureFeed]);
+
+  // New night = top of the feed again; tab switches within a night keep their offset.
+  useEffect(() => {
+    if (FB_FEED_NIGHT[feedKey] !== nightId) {
+      FB_FEED_NIGHT[feedKey] = nightId;
+      FB_FEED_SCROLL[feedKey] = 0;
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    }
+  }, [nightId, feedKey]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -368,7 +376,7 @@ function FBFeed({
       { key: 'save', label: inter.saved ? 'Unsave post' : 'Save post', sub: inter.saved ? undefined : 'Add this to your saved items.', icon: <Bookmark size={19} />, onClick: () => { useGame.getState().engage(item.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You will not look at it again.', 'bookmark', 'good'); } },
       { key: 'hide', label: 'Hide post', sub: 'See fewer posts like this.', icon: <EyeOff size={19} />, onClick: () => { useGame.getState().engage(item.id, 'notInterested'); toast('Post hidden. We’ll show you something similar in a minute.', 'eyeOff'); } },
       { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this post surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(item) },
-      { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { useGame.getState().engage(item.id, 'link'); toast('Link copied', 'link', 'good'); } },
+      { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: async () => { const ok = await copyText(shareLink('facebook', item.id)); useGame.getState().engage(item.id, 'link'); toast(ok ? 'Link copied' : 'Couldn’t copy — clipboard is blocked here', 'link', ok ? 'good' : 'warn'); } },
       { key: 'report', label: 'Report post', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
     ];
   };
@@ -454,7 +462,7 @@ function FBFriendsTab() {
   const header = (
     <>
       <div className="fb-section-card">
-        <div className="fb-section-title"><strong>Friend requests</strong><button type="button">See all</button></div>
+        <div className="fb-section-title"><strong>Friend requests</strong><button type="button" onClick={() => toast('All 2 requests are already right here.', 'users')}>See all</button></div>
         {reqs.map((r) => (
           <div className="fb-request-row" key={r.key}>
             <img src={r.img} alt="" />
@@ -464,9 +472,9 @@ function FBFriendsTab() {
         {reqs.length === 0 && <div className="fb-empty-note">No more requests. Your other 247 pending requests will wait.</div>}
       </div>
       <div className="fb-section-card">
-        <div className="fb-section-title"><strong>People you may know</strong><button type="button">See all</button></div>
+        <div className="fb-section-title"><strong>People you may know</strong><button type="button" onClick={() => toast('People you may know: 247. You know 4.', 'users')}>See all</button></div>
         <div className="fb-pymk-row">
-          {['w50', 'm17', 'w9', 'm88', 'w85', 'm6'].map((img, i) => (
+          {['w50', 'm60', 'w9', 'm88', 'w85', 'm6'].map((img, i) => (
             <div className="fb-pymk-card" key={img}>
               <img src={`assets/avatars/${img}.jpg`} alt="" />
               <strong>{['Dana R.', 'Chris P.', 'Lily M.', 'Sam K.', 'Nora T.', 'Ben W.'][i]}</strong>
@@ -520,30 +528,62 @@ const LISTINGS = [
 ];
 const MP_FILTERS = [['all', 'All'], ['free', 'Free'], ['under100', 'Under $100'], ['local', 'Local pickup']] as const;
 
+function listingPrice(price: string): number {
+  if (/^free$/i.test(price.trim())) return 0;
+  const n = parseFloat(price.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : Infinity;
+}
+
+/** Pure filter helper so the price math is unit-tested. */
+export function filterListings(filter: string, listings = LISTINGS) {
+  return listings.filter((l) => {
+    const amount = listingPrice(l.price);
+    if (filter === 'free') return amount === 0;
+    if (filter === 'under100') return amount < 100;
+    if (filter === 'local') return l.place.includes('Cedar Grove');
+    return true;
+  });
+}
+
 function FBMarketplaceTab() {
   const [filter, setFilter] = useState<string>('all');
   const [saved, setSaved] = useState<Record<string, boolean>>({});
-  const items = LISTINGS.filter((l) => filter === 'all' || (filter === 'free' && l.price === 'Free') || (filter === 'under100' && l.price !== '$900') || (filter === 'local' && l.place.includes('Cedar Grove')));
+  const items = filterListings(filter);
   return (
     <div className="fb-mp-page">
       <div className="fb-mp-top">
         <h2>Marketplace</h2>
-        <button type="button" onClick={() => toast('Create listing: “One (1) exhausted person, free to good home.”', 'bag')}><Plus size={20} /></button>
+        <button type="button" aria-label="Create listing" onClick={() => toast('Create listing: “One (1) exhausted person, free to good home.”', 'bag')}><Plus size={20} /></button>
       </div>
       <div className="fb-mp-filters">{MP_FILTERS.map(([k, l]) => <button type="button" key={k} className={filter === k ? 'active' : ''} onClick={() => setFilter(k)}>{l}</button>)}</div>
       <div className="fb-mp-banner"><Store size={16} /><span>Free local pickup this week · <b>Cedar Grove</b></span><ChevronDown size={15} /></div>
       <div className="fb-mp-grid">
         {items.map((l) => (
-          <button type="button" className="fb-listing" key={l.title} onClick={() => toast(`Message sent: “Is this still available?”`, 'send', 'good')}>
+          <div
+            className="fb-listing"
+            key={l.title}
+            role="button"
+            tabIndex={0}
+            onClick={() => toast(`Message sent: “Is this still available?”`, 'send', 'good')}
+            onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toast(`Message sent: “Is this still available?”`, 'send', 'good'); } }}
+          >
             <span className="fb-listing-img">
               <img src={`assets/media/${l.img}.jpg`} alt="" loading="lazy" />
-              <i className={saved[l.title] ? 'saved' : ''} onClick={(e) => { e.stopPropagation(); setSaved((s) => ({ ...s, [l.title]: !s[l.title] })); sound.pop(); }}><Bookmark size={17} fill={saved[l.title] ? '#1877F2' : 'rgba(0,0,0,.55)'} color="#fff" /></i>
+              <button
+                type="button"
+                className={`fb-listing-save ${saved[l.title] ? 'saved' : ''}`}
+                aria-label={saved[l.title] ? `Remove ${l.title} from saved` : `Save ${l.title}`}
+                aria-pressed={!!saved[l.title]}
+                onClick={(e) => { e.stopPropagation(); setSaved((s) => ({ ...s, [l.title]: !s[l.title] })); sound.pop(); }}
+              >
+                <Bookmark size={17} fill={saved[l.title] ? '#1877F2' : 'rgba(0,0,0,.55)'} color="#fff" />
+              </button>
             </span>
             <strong className="fb-listing-price">{l.price}</strong>
             <span className="fb-listing-title">{l.title}</span>
             <span className="fb-listing-place">{l.place}</span>
             <span className="fb-listing-note">{l.note}</span>
-          </button>
+          </div>
         ))}
       </div>
       <div className="fb-mp-foot">“Is this still available?” — everyone, forever.</div>
@@ -555,17 +595,9 @@ function FBMarketplaceTab() {
 
 function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenPost: (postId: string) => void }) {
   useFbPrevStatus('black');
+  useEscapeKey(onClose);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(true);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (useGame.getState().modal === null) onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
   const recent = ['Oak Street Neighborhood Watch', 'rent increase', 'potluck casserole', 'Peloton $900', 'weather tonight'];
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -586,6 +618,8 @@ function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenP
             aria-label="Search Facebook"
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onKeyDown={(e) => { if (e.key === 'Escape') { setFocused(false); (e.target as HTMLInputElement).blur(); } }}
           />
           {query && <button type="button" aria-label="Clear search" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={15} /></button>}
         </div>
@@ -656,6 +690,15 @@ function FBMessengerOverlay({ onClose, readChats, onReadChat }: { onClose: () =>
   const inputRef = useRef<HTMLInputElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const active = FB_CHATS.find((c) => c.key === chat);
+
+  useEscapeKey(() => {
+    if (chat) {
+      setChat(null);
+      setKbOpen(false);
+      setText('');
+      setTypingChat(null);
+    } else onClose();
+  });
 
   useEffect(() => {
     if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
@@ -746,7 +789,10 @@ function FBMessengerOverlay({ onClose, readChats, onReadChat }: { onClose: () =>
   const visibleChats = FB_CHATS.filter((c) => filter === 'all' || (c.unread && !readChats.includes(c.key)));
   return (
     <div className="fb-overlay fb-msg-overlay" data-no-swipe>
-      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><strong>Chats</strong><div className="fb-top-right"><Plus size={22} /><SquarePenIcon /></div></div>
+      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><strong>Chats</strong><div className="fb-top-right">
+        <button type="button" aria-label="New message" onClick={() => toast('New message: everyone you know is asleep.', 'edit')}><Plus size={20} /></button>
+        <button type="button" aria-label="Chat settings" onClick={() => toast('Chat settings: Active status on. Unfortunately.', 'settings')}><SquarePenIcon /></button>
+      </div></div>
       <div className="fb-msg-tabs">
         <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
         <button type="button" className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>Unread</button>
@@ -774,11 +820,12 @@ function FBMessengerOverlay({ onClose, readChats, onReadChat }: { onClose: () =>
 }
 
 function SquarePenIcon() {
-  return <Send size={21} />;
+  return <Send size={18} />;
 }
 
 function FBMenuOverlay({ onClose, onNavigate, onCustomize }: { onClose: () => void; onNavigate: (tab: FBTab) => void; onCustomize: () => void }) {
   useFbPrevStatus('black');
+  useEscapeKey(onClose);
   const custom = useGame((s) => s.custom);
   const timeMin = useGame((s) => s.timeMin);
   const rows: Array<{ label: string; sub?: string; icon: ReactNode; onClick: () => void; color?: string }> = [
@@ -813,11 +860,13 @@ function FBMenuOverlay({ onClose, onNavigate, onCustomize }: { onClose: () => vo
 
 function FBComposer({ onClose }: { onClose: () => void }) {
   useFbPrevStatus('black');
+  useEscapeKey(onClose);
   const [text, setText] = useState('');
   const [audience, setAudience] = useState('Friends');
+  const canPost = text.trim().length > 0;
   return (
     <div className="fb-overlay fb-composer-overlay" data-no-swipe>
-      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Close composer"><X size={24} /></button><strong>Create post</strong><button type="button" className={`fb-post-btn ${text.trim() ? 'ready' : ''}`} onClick={() => { onClose(); toast('Posted. Your uncle will reply “Interesting…” in 4 minutes.', 'check', 'good'); }}>Post</button></div>
+      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Close composer"><X size={24} /></button><strong>Create post</strong><button type="button" disabled={!canPost} className={`fb-post-btn ${canPost ? 'ready' : ''}`} onClick={() => { if (!canPost) return; onClose(); toast('Posted. Your uncle will reply “Interesting…” in 4 minutes.', 'check', 'good'); }}>Post</button></div>
       <div className="fb-composer-body">
         <div className="fb-composer-who"><img src="assets/avatars/m19.jpg" alt="" /><div><strong>You</strong><button type="button" onClick={() => setAudience((a) => (a === 'Friends' ? 'Public' : 'Friends'))}><Globe size={11} /> {audience} <ChevronDown size={11} /></button></div></div>
         <textarea
@@ -825,6 +874,7 @@ function FBComposer({ onClose }: { onClose: () => void }) {
           placeholder="What’s on your mind?"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Escape') (e.target as HTMLTextAreaElement).blur(); }}
           rows={5}
           aria-label="Post text"
         />
@@ -866,7 +916,7 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
     const inter = useGame.getState().interactions[cur.id] || {};
     setMoreOptions([
       { key: 'save', label: inter.saved ? 'Unsave reel' : 'Save reel', icon: <Bookmark size={19} />, onClick: () => { engage(cur.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You’ll forget by morning.', 'bookmark', 'good'); } },
-      { key: 'copy', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { engage(cur.id, 'link'); toast('Link copied', 'link', 'good'); } },
+      { key: 'copy', label: 'Copy link', icon: <Link2 size={19} />, onClick: async () => { const ok = await copyText(shareLink('facebook', cur.id)); engage(cur.id, 'link'); toast(ok ? 'Link copied' : 'Couldn’t copy — clipboard is blocked here', 'link', ok ? 'good' : 'warn'); } },
       { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this reel surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(cur) },
       { key: 'not', label: 'Not interested', icon: <EyeOff size={19} />, onClick: () => { engage(cur.id, 'notInterested'); toast('You’ll see fewer reels like this. (Until you watch one.)', 'eyeOff'); } },
       { key: 'report', label: 'Report reel', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
@@ -921,8 +971,8 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
           <button type="button" className="fb-reels-back" onClick={onExit} aria-label="Back"><ChevronLeft size={27} /></button>
           <span className="fb-reels-title">Reels</span>
           <div className="fb-reels-head-icons">
-            <button type="button" onClick={() => toast('Camera: point at the ceiling. That’s the shot.', 'camera')}><Camera size={22} /></button>
-            <button type="button" onClick={() => toast('Search reels: more of exactly this.', 'search')}><Search size={22} /></button>
+            <button type="button" aria-label="Camera" onClick={() => toast('Camera: point at the ceiling. That’s the shot.', 'camera')}><Camera size={22} /></button>
+            <button type="button" aria-label="Search reels" onClick={() => toast('Search reels: more of exactly this.', 'search')}><Search size={22} /></button>
           </div>
         </div>
 
@@ -979,6 +1029,7 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
 
 function FBPostModal({ itemId, onClose }: { itemId: string; onClose: () => void }) {
   useFbPrevStatus('black');
+  useEscapeKey(onClose);
   const item = getItemById(itemId) as PostItem | undefined;
   const [sheet, setSheet] = useState<{ type: 'comments' | 'share' | 'more'; itemId: string } | null>(null);
   const [whyItem, setWhyItem] = useState<PostItem | null>(null);
@@ -989,7 +1040,7 @@ function FBPostModal({ itemId, onClose }: { itemId: string; onClose: () => void 
       { key: 'save', label: inter.saved ? 'Unsave post' : 'Save post', sub: 'Add this to your saved items.', icon: <Bookmark size={19} />, onClick: () => { useGame.getState().engage(item.id, 'save'); toast(inter.saved ? 'Removed from saved' : 'Saved. You will not look at it again.', 'bookmark', 'good'); } },
       { key: 'hide', label: 'Hide post', sub: 'See fewer posts like this.', icon: <EyeOff size={19} />, onClick: () => { useGame.getState().engage(item.id, 'notInterested'); toast('Post hidden. We’ll show you something similar in a minute.', 'eyeOff'); } },
       { key: 'why', label: 'Why am I seeing this?', sub: 'See what the feed has learned about you — and why this post surfaced.', icon: <Info size={19} />, onClick: () => setWhyItem(item) },
-      { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: () => { useGame.getState().engage(item.id, 'link'); toast('Link copied', 'link', 'good'); } },
+      { key: 'link', label: 'Copy link', icon: <Link2 size={19} />, onClick: async () => { const ok = await copyText(shareLink('facebook', item.id)); useGame.getState().engage(item.id, 'link'); toast(ok ? 'Link copied' : 'Couldn’t copy — clipboard is blocked here', 'link', ok ? 'good' : 'warn'); } },
       { key: 'report', label: 'Report post', icon: <Flag size={19} />, danger: true, onClick: () => toast('Thanks. We’ll take a look. (Probably.)', 'flag') },
     ];
   };
@@ -1049,7 +1100,7 @@ export function FacebookApp() {
                 <Send size={20} strokeWidth={2} />
                 {msgUnread > 0 && <span className="fb-header-badge">{msgUnread}</span>}
               </button>
-              <button type="button" className="fb-menu-icon" onClick={() => setOverlay('menu')} aria-label="Menu">
+              <button type="button" className="fb-menu-icon" onClick={() => { setOverlay('menu'); useGame.getState().markNotificationsRead('facebook'); }} aria-label="Menu">
                 <Menu size={22} strokeWidth={2.2} />
                 {unread > 0 && <span className="fb-menu-dot" />}
               </button>

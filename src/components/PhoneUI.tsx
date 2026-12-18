@@ -22,6 +22,7 @@ const isMiniApp = (s: string): s is MiniAppId => MINI_APPS.includes(s as MiniApp
 function StatusBar({ hideTime }: { hideTime: boolean }) {
   const timeMin = useGame((s) => s.timeMin);
   const battery = useGame((s) => s.battery);
+  const wifiOn = useGame((s) => s.settings.wifi);
   const parts = clockParts(timeMin);
   const low = battery <= 20;
   return (
@@ -31,11 +32,15 @@ function StatusBar({ hideTime }: { hideTime: boolean }) {
         <svg className="psb-signal" width="18" height="12" viewBox="0 0 18 12" aria-hidden>
           {[0, 1, 2, 3].map((i) => <rect key={i} x={i * 4.6} y={9 - i * 2.6} width="3.1" height={3 + i * 2.6} rx="0.8" fill="currentColor" />)}
         </svg>
-        <svg className="psb-wifi" width="17" height="12" viewBox="0 0 17 12" aria-hidden>
-          <path d="M8.5 10.8l2.2-2.7a3.3 3.3 0 0 0-4.4 0l2.2 2.7z" fill="currentColor" />
-          <path d="M3.8 6.6a6.8 6.8 0 0 1 9.4 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M1.3 4.1a10.3 10.3 0 0 1 14.4 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+        {wifiOn ? (
+          <svg className="psb-wifi" width="17" height="12" viewBox="0 0 17 12" aria-hidden>
+            <path d="M8.5 10.8l2.2-2.7a3.3 3.3 0 0 0-4.4 0l2.2 2.7z" fill="currentColor" />
+            <path d="M3.8 6.6a6.8 6.8 0 0 1 9.4 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M1.3 4.1a10.3 10.3 0 0 1 14.4 0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <span className="psb-net" aria-label="Cellular">5G</span>
+        )}
         <span className="psb-battery">
           <span className="psb-battery-body"><i style={{ width: `${Math.max(6, battery)}%` }} className={low ? 'low' : ''} /></span>
           <span className="psb-battery-cap" />

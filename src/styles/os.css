@@ -72,6 +72,8 @@
 .lw-cal-info span { font-size: 10px; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lw-cal-info em { font-style: normal; font-size: 9px; color: rgba(255, 255, 255, .48); margin-top: 1px; }
 .lock-notifs { position: relative; z-index: 3; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 9px 12px 0; }
+.lock-notifs.expanded { overflow-y: auto; scrollbar-width: none; padding-bottom: 10px; }
+.lock-notifs.expanded::-webkit-scrollbar { display: none; }
 .lock-notif { flex: none; width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 11px 8px 9px; border-radius: 20px; text-align: left; color: #fff; background: rgba(18, 20, 29, .42); border: 1px solid rgba(255, 255, 255, .09); backdrop-filter: blur(24px) saturate(1.25); box-shadow: 0 6px 18px rgba(0, 0, 0, .12); animation: lockNotifIn .42s cubic-bezier(.2, .86, .25, 1) both; }
 .lock-notif:hover { background: rgba(30, 33, 45, .56); }
 .lock-notif .app-icon { border-radius: 8px !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
@@ -250,6 +252,9 @@
 .settings-section-label { padding: 8px 14px 3px; font-size: 10.5px; font-weight: 680; color: #8e8e93; letter-spacing: .05em; }
 .settings-row { width: 100%; min-height: 43px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid #f0f0f3; font-size: 14px; text-align: left; background: transparent; }
 .settings-row:last-child { border-bottom: 0; }
+.settings-row-btn { cursor: pointer; font: inherit; color: inherit; }
+.settings-row-btn:hover { background: #fafafa; }
+.settings-row-btn:focus-visible { outline: 2px solid #007aff; outline-offset: -2px; }
 .settings-linkrow:hover { background: #fafafa; }
 .sr-icon { width: 27px; height: 27px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
 .sr-icon.orange { background: #ff9500; } .sr-icon.blue { background: #007aff; } .sr-icon.indigo { background: #5856d6; } .sr-icon.green { background: #34c759; }
@@ -289,7 +294,12 @@
 .world-clock-card em { font-style: normal; font-size: 10.5px; color: rgba(255, 255, 255, .45); }
 .stopwatch-wrap { display: flex; flex-direction: column; align-items: center; padding: 62px 20px; gap: 14px; }
 .stopwatch-time { font-size: 58px; font-weight: 220; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.stopwatch-btns { display: flex; gap: 16px; align-items: center; }
+.stopwatch-btn { height: 42px; min-width: 88px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 620; background: #2c2c2e; color: #fff; }
+.stopwatch-btn.start { background: #1f7a43; }
+.stopwatch-btn.stop { background: #7a2c2c; }
 .stopwatch-note { font-size: 12.5px; color: rgba(255, 255, 255, .44); }
+.music-controls button.active { color: #fa586a; }
 
 /* Calendar */
 .mini-calendar { background: #fff; color: #111; }

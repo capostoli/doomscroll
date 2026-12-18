@@ -64,8 +64,12 @@ function defaultSettings(): SettingsState {
   return { lowPower: false, wifi: true, bluetooth: true, bedtimeAlarm: true, focusMode: false, brightness: 0.9, trueTone: true };
 }
 
+let nightSeq = 0;
+
 function makeSession() {
   return {
+    // Monotonic session id: new nights reset module-level UI memories (scroll offsets, home page).
+    nightId: ++nightSeq,
     phase: 'title' as Phase,
     screen: 'lock' as ScreenId,
     locked: true,
@@ -112,6 +116,8 @@ function makeSession() {
     readMailIds: [] as number[],
     dmRead: [] as string[],
     fbChatsRead: [] as string[],
+    ttInboxRead: false,
+    ttFriendsSeen: false,
   };
 }
 
@@ -227,6 +233,7 @@ function notifScreen(n: GameNotification): ScreenId | null {
 
 interface AppState {
   // session
+  nightId: number;
   phase: Phase;
   screen: ScreenId;
   locked: boolean;
@@ -258,6 +265,8 @@ interface AppState {
   ending: EndingSnapshot | null;
   endedReason: EndingReason | null;
   modal: ModalId;
+  /** Sub-screens opened from the pause menu return there when closed. */
+  modalReturn: ModalId;
   settings: SettingsState;
   dateBase: Date;
   idleSeconds: number;
@@ -272,6 +281,8 @@ interface AppState {
   readMailIds: number[];
   dmRead: string[];
   fbChatsRead: string[];
+  ttInboxRead: boolean;
+  ttFriendsSeen: boolean;
   // prefs
   custom: Customization;
   soundOn: boolean;
@@ -319,12 +330,17 @@ interface AppState {
   markMailRead: (index: number) => void;
   markDmRead: (key: string) => void;
   markFbChatRead: (key: string) => void;
+  markNotificationsRead: (target: string) => void;
+  markNotificationRead: (id: string) => void;
+  markTtInboxRead: () => void;
+  markTtFriendsSeen: () => void;
 }
 
 const prefs = loadPrefs();
 
 export const useGame = create<AppState>((set, get) => ({
   ...makeSession(),
+  modalReturn: null as ModalId,
   custom: prefs.custom,
   soundOn: prefs.soundOn,
 
@@ -341,7 +357,20 @@ export const useGame = create<AppState>((set, get) => ({
     savePrefs(get().custom, soundOn);
   },
 
-  setModal: (modal) => set({ modal }),
+  setModal: (modal) => {
+    const cur = get().modal;
+    const back = get().modalReturn;
+    if (modal === cur) return;
+    const sub = (m: ModalId) => m === 'customize' || m === 'research' || m === 'help';
+    if (cur === 'pause' && sub(modal)) {
+      set({ modal, modalReturn: 'pause' });
+    } else if (modal === null && back === 'pause' && sub(cur)) {
+      // Closing a sub-screen that was opened from the pause menu lands back on the pause card.
+      set({ modal: 'pause', modalReturn: null });
+    } else {
+      set({ modal, modalReturn: null });
+    }
+  },
 
   setStatusColor: (color) => {
     if (get().statusColor !== color) set({ statusColor: color });
@@ -361,6 +390,7 @@ export const useGame = create<AppState>((set, get) => ({
       banners: [],
       toasts: [],
       modal: null,
+      modalReturn: null,
     });
     sound.init();
     sound.setEnabled(get().soundOn);
@@ -369,7 +399,7 @@ export const useGame = create<AppState>((set, get) => ({
 
   restartToTitle: () => {
     sound.setEnabled(get().soundOn);
-    set({ ...makeSession(), phase: 'title', screen: 'lock', locked: true, displayOff: false, modal: null, banners: [], toasts: [] });
+    set({ ...makeSession(), modalReturn: null, phase: 'title', screen: 'lock', locked: true, displayOff: false, modal: null, banners: [], toasts: [] });
   },
 
   unlockToHome: () => {
@@ -400,7 +430,7 @@ export const useGame = create<AppState>((set, get) => ({
     if (s.phase === 'ending') return;
     if (s.phase === 'playing') {
       if (!s.locked) {
-        set({ locked: true, displayOff: true, banners: [], modal: null });
+        set({ locked: true, displayOff: true, banners: [], modal: null, modalReturn: null });
         sound.lock();
       } else if (s.locked && s.displayOff) {
         set({ displayOff: false });
@@ -437,9 +467,9 @@ export const useGame = create<AppState>((set, get) => ({
     if (isCoreApp(screen) && isCoreApp(s.screen) && s.screen !== screen) switches += 1;
     const opens = { ...s.opens };
     if (isCoreApp(screen)) opens[screen] = (opens[screen] || 0) + 1;
+    // Opening an app does NOT silently read its notifications — each inbox/activity
+    // surface clears its own badge when it is actually viewed.
     const notifications = s.notifications.map((n) => {
-      const ns = notifScreen(n);
-      if (isCoreApp(screen) && ns === screen) return n.unread ? { ...n, unread: false } : n;
       if (screen === 'messages' && opts?.thread && n.thread === opts.thread) return n.unread ? { ...n, unread: false } : n;
       return n;
     });
@@ -452,6 +482,7 @@ export const useGame = create<AppState>((set, get) => ({
       locked: false,
       displayOff: false,
       modal: null,
+      modalReturn: null,
       switches,
       opens,
       notifications,
@@ -493,7 +524,9 @@ export const useGame = create<AppState>((set, get) => ({
     let chatsChanged = false;
     let alarm = next >= END_MIN;
 
-    for (const ev of STORY_EVENTS) {
+    // Process chronologically even if STORY_EVENTS was declared out of order, so queued
+    // banners/notifications stay in the order the beats actually happened.
+    for (const ev of [...STORY_EVENTS].sort((a, b) => a.elapsed - b.elapsed)) {
       if (fired.includes(ev.id) || ev.elapsed > elapsed || ev.elapsed <= prevElapsed) continue;
       fired.push(ev.id);
       if (ev.kind === 'alarm') {
@@ -695,18 +728,25 @@ export const useGame = create<AppState>((set, get) => ({
         break;
       }
       case 'link': {
-        counters.linksCopied += 1;
-        advance = 1;
-        sound.pop();
+        // Re-copying a link is free; only the first copy counts as engagement / advances the clock.
+        if (!cur.linkCopied) {
+          next.linkCopied = true;
+          counters.linksCopied += 1;
+          advance = 1;
+          sound.pop();
+        }
         break;
       }
       case 'ad': {
-        next.clickedAd = true;
-        counters.adsClicked += 1;
-        addInterest(2.4);
-        advance = 2;
-        sound.pop();
-        haptic(8);
+        // One click per ad per night: tapping the same shop tag four times is still one click.
+        if (!cur.clickedAd) {
+          next.clickedAd = true;
+          counters.adsClicked += 1;
+          addInterest(2.4);
+          advance = 2;
+          sound.pop();
+          haptic(8);
+        }
         break;
       }
       case 'claim': {
@@ -720,9 +760,11 @@ export const useGame = create<AppState>((set, get) => ({
         break;
       }
       case 'notInterested': {
-        next.notInterested = true;
-        addInterest(-2.0);
-        sound.unliked();
+        if (!cur.notInterested) {
+          next.notInterested = true;
+          addInterest(-2.0);
+          sound.unliked();
+        }
         break;
       }
     }
@@ -797,7 +839,7 @@ export const useGame = create<AppState>((set, get) => ({
 
   markBreath: () => {
     const s = get();
-    if (!s.realityCheck || s.breathsTaken > 0) return;
+    if (!s.realityCheck) return;
     set({ breathsTaken: s.breathsTaken + 1 });
   },
 
@@ -823,6 +865,32 @@ export const useGame = create<AppState>((set, get) => ({
     set({ fbChatsRead: [...s.fbChatsRead, key] });
   },
 
+  markNotificationsRead: (target) => {
+    const s = get();
+    if (!s.notifications.some((n) => n.unread && (n.target === target || n.app === target))) return;
+    set({
+      notifications: s.notifications.map((n) => (
+        n.unread && (n.target === target || n.app === target) ? { ...n, unread: false } : n
+      )),
+    });
+  },
+
+  markNotificationRead: (id) => {
+    const s = get();
+    if (!s.notifications.some((n) => n.id === id && n.unread)) return;
+    set({ notifications: s.notifications.map((n) => (n.id === id && n.unread ? { ...n, unread: false } : n)) });
+  },
+
+  markTtInboxRead: () => {
+    if (get().ttInboxRead) return;
+    set({ ttInboxRead: true });
+  },
+
+  markTtFriendsSeen: () => {
+    if (get().ttFriendsSeen) return;
+    set({ ttFriendsSeen: true });
+  },
+
   resetInterests: () => {
     set({ interests: {} });
     get().pushToast('Suggested content reset. The feed is starting over — for tonight.', 'sparkles', 'good');
@@ -837,6 +905,7 @@ export const useGame = create<AppState>((set, get) => ({
     const counters = { ...s.counters };
     const interests = { ...s.interests };
     const next: InteractionState = { ...cur };
+    let firstReaction = false;
     if (cur.reaction === reaction) {
       next.reaction = undefined;
       next.liked = false;
@@ -845,6 +914,7 @@ export const useGame = create<AppState>((set, get) => ({
       sound.unliked();
     } else {
       const had = !!cur.reaction;
+      firstReaction = !had;
       next.reaction = reaction;
       next.liked = true;
       if (!had) counters.likes += 1;
@@ -853,9 +923,12 @@ export const useGame = create<AppState>((set, get) => ({
       haptic(12);
     }
     set({ interactions: { ...s.interactions, [id]: next }, counters, interests });
-    const st = get().stats;
-    set({ stats: { ...st, spark: clampStat(st.spark + 1.1) } });
-    get().advanceMin(1);
+    // Removing or swapping a reaction is free: only a brand-new reaction gives the little hit / moves the clock.
+    if (firstReaction) {
+      const st = get().stats;
+      set({ stats: { ...st, spark: clampStat(st.spark + 1.1) } });
+      get().advanceMin(1);
+    }
   },
 
   addComment: (id, text) => {
@@ -974,22 +1047,26 @@ export const useGame = create<AppState>((set, get) => ({
     haptic(10);
     get().advanceMin(1);
 
-    const thread = get().chats.find((c) => c.id === chatId);
-    if (!thread) return;
-    const botReplies = thread.messages.filter((m) => m.id.startsWith('bot-')).length;
     const options = BOT_REPLIES[chatId];
     if (!options) return;
-    const reply = options[Math.min(botReplies, options.length - 1)];
+    const session = s.nightId;
     window.setTimeout(() => {
       const cur = get();
+      // A reply queued in one night must never leak into the next night's fresh chats.
+      if (cur.phase !== 'playing' || cur.nightId !== session) return;
+      const thread = cur.chats.find((c) => c.id === chatId);
+      if (!thread) return;
+      // Count bot replies at delivery time so two quick texts get two different replies.
+      const botReplies = thread.messages.filter((m) => m.id.startsWith('bot-')).length;
+      const reply = options[Math.min(botReplies, options.length - 1)];
       const replyTime = clockLabel(cur.timeMin);
-      const newId = `bot-${Date.now()}`;
+      const newId = `bot-${Date.now()}-${botReplies}`;
       set({
         chats: cur.chats.map((c) =>
           c.id === chatId ? { ...c, messages: [...c.messages, { id: newId, from: 'them' as const, text: reply, time: replyTime }] } : c,
         ),
       });
-      if (cur.phase === 'playing' && cur.soundOn) sound.messageIn();
+      if (cur.soundOn) sound.messageIn();
     }, 2400);
   },
 
@@ -1043,6 +1120,7 @@ export const useGame = create<AppState>((set, get) => ({
       endedReason: reason,
       banners: [],
       modal: null,
+      modalReturn: null,
       targetThread: null,
       toasts: [],
       locked: true,

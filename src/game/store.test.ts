@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGame } from './store';
 import { ALL_FB_POSTS, ALL_FB_REELS, ALL_IG_POSTS, ALL_IG_REELS, ALL_TT_REELS, POOLS, WALLPAPER_PHOTOS } from './content/config';
 import { PEOPLE, personAvatar } from './content/people';
-import { REALITY_MILESTONES, computeDoomIndex, computeNightCost, doomBand, computeFeedMix, computeBodyReadout } from './content/danger';
-import { computeAlgorithmReasons, computeEndingInsights, computeVerdict, creatorsForApp, instagramItemsBy, tiktokItemsBy } from './helpers';
+import { REALITY_MILESTONES, computeDoomIndex, computeNightCost, doomBand, computeFeedMix, computeBodyReadout, feedMixBucket } from './content/danger';
+import { BOT_REPLIES, STORY_EVENTS } from './content/story';
+import { computeAlgorithmReasons, computeEndingInsights, computeVerdict, creatorsForApp, instagramItemsBy, reelAudioLabel, tiktokItemsBy } from './helpers';
 import { START_MIN, END_MIN } from '../utils/time';
 import { PHOTO_LIBRARY } from '../components/os/MiniApps';
+import { filterListings } from '../components/apps/FacebookApp';
 import type { ContentItem, ReelItem, PostItem } from './types';
 
 // Every file shipped under public/ (Vite resolves these glob keys at build/test time).
@@ -366,6 +368,238 @@ describe('danger math & algorithm explainer', () => {
     });
     expect(numbSnap.reasons.some((r) => r.kind === 'relief')).toBe(true);
     expect(numbSnap.reasons.some((r) => r.kind === 'explore')).toBe(true);
+  });
+});
+
+describe('2026 audit fixes — consistency, engagement guards, notifications & profiles', () => {
+  beforeEach(resetNight);
+
+  it('uses an exclusive feed mix that sums to exactly 100 and matches the written recap insight', () => {
+    const items = ALL_TT_REELS.slice(0, 17).filter((_, i) => i % 2 === 0) as ContentItem[];
+    const mix = computeFeedMix(items);
+    expect(mix).toHaveLength(4);
+    expect(mix.reduce((sum, m) => sum + m.pct, 0)).toBe(100);
+    // Every item belongs to exactly one bucket.
+    const counts = { dread: 0, envy: 0, comfort: 0, meta: 0 };
+    for (const it of items) counts[feedMixBucket(it)] += 1;
+    expect(counts.dread + counts.envy + counts.comfort + counts.meta).toBe(items.length);
+    expect(computeFeedMix([]).every((m) => m.pct === 0)).toBe(true);
+
+    // A dread-heavy night: the recap sentence quotes the same percentage as the chart.
+    const dreadItems = (ALL_TT_REELS as ContentItem[]).filter((i) => feedMixBucket(i) === 'dread');
+    const s = useGame.getState();
+    for (const it of dreadItems) {
+      s.jumpToReel('ttForYou', 'ttForYou', it.id);
+      const id = useGame.getState().feeds.ttForYou.ids[useGame.getState().feeds.ttForYou.index];
+      s.viewItem(id, 'tiktok', 'foryou');
+    }
+    s.finishGame('putdown');
+    const endingMix = computeFeedMix((useGame.getState().ending!.viewedIds.map((id) => getItem(id)).filter(Boolean) as ContentItem[]));
+    const dreadPct = endingMix.find((m) => m.key === 'dread')!.pct;
+    const insights = computeEndingInsights(useGame.getState().ending!);
+    expect(dreadPct).toBeGreaterThanOrEqual(30);
+    expect(insights.some((line) => line.startsWith(`${dreadPct}% of what you saw was dread-coded`))).toBe(true);
+  });
+
+  it('derives algorithm time-window labels from the picker thresholds (12:42 / 2:17 / 4:27)', () => {
+    const item = getItem('tt-cortisol-signs')!;
+    const reasonAt = (elapsed: number) => computeAlgorithmReasons(item, {
+      interests: {}, stats: { dread: 30, envy: 20, numb: 10, focus: 80, spark: 40 }, timeMin: START_MIN + elapsed, viewedIds: [],
+    }).reasons.find((r) => r.kind === 'time')!.title;
+    expect(reasonAt(10)).toContain('before 12:42 AM');
+    expect(reasonAt(60)).toContain('12:42 AM – 2:17 AM');
+    expect(reasonAt(160)).toContain('2:17 AM – 4:27 AM');
+    expect(reasonAt(300)).toContain('after 4:27 AM');
+    // and the fixed comma typo in the interest explanation
+    const snap = computeAlgorithmReasons(item, {
+      interests: { health: 5 }, stats: { dread: 30, envy: 20, numb: 10, focus: 80, spark: 40 }, timeMin: START_MIN + 10, viewedIds: [],
+    });
+    expect(snap.reasons.find((r) => r.kind === 'interest')!.detail).toContain('rewatched, shared');
+  });
+
+  it('counts repeated Not interested / ad / link taps once per item (no infinite clock farming)', () => {
+    const s = () => useGame.getState();
+    const id = 'tt-cortisol-signs';
+    const before = s().timeMin;
+    s().engage(id, 'notInterested');
+    const afterFirst = s().interests.health || 0;
+    const timeAfterNot = s().timeMin;
+    s().engage(id, 'notInterested');
+    expect(s().interests.health).toBe(afterFirst);
+    expect(s().timeMin).toBe(timeAfterNot);
+
+    s().engage(id, 'ad');
+    const timeAfterAd = s().timeMin;
+    expect(s().counters.adsClicked).toBe(1);
+    s().engage(id, 'ad');
+    expect(s().counters.adsClicked).toBe(1);
+    expect(s().timeMin).toBe(timeAfterAd);
+
+    s().engage(id, 'link');
+    const timeAfterLink = s().timeMin;
+    expect(s().counters.linksCopied).toBe(1);
+    s().engage(id, 'link');
+    expect(s().counters.linksCopied).toBe(1);
+    expect(s().timeMin).toBe(timeAfterLink);
+    expect(before).toBeLessThanOrEqual(s().timeMin);
+  });
+
+  it('does not advance time or spark when removing or swapping a Facebook reaction', () => {
+    const s = () => useGame.getState();
+    const id = 'fb-lost-dog';
+    s().setReaction(id, 'like');
+    const t1 = s().timeMin;
+    const spark1 = s().stats.spark;
+    s().setReaction(id, 'love'); // swap: no extra hit, no extra minute
+    expect(s().timeMin).toBe(t1);
+    expect(s().stats.spark).toBeCloseTo(spark1, 5);
+    expect(s().counters.likes).toBe(1);
+    s().setReaction(id, 'love'); // remove
+    expect(s().timeMin).toBe(t1);
+    expect(s().stats.spark).toBeCloseTo(spark1, 5);
+    expect(s().counters.likes).toBe(0);
+    expect(s().interactions[id]?.reaction).toBeUndefined();
+  });
+
+  it('counts a breath at each reality check (not only the first one)', () => {
+    const s = () => useGame.getState();
+    s().advanceMin(REALITY_MILESTONES[0].elapsed + 1);
+    expect(s().realityCheck).toBe('rc-hour-one');
+    s().markBreath();
+    s().resolveRealityCheck('continue', { breathed: true });
+    expect(s().breathsTaken).toBe(1);
+    const next = REALITY_MILESTONES[1].elapsed - (s().timeMin - START_MIN) + 1;
+    s().advanceMin(next);
+    expect(s().realityCheck).toBe('rc-spiral');
+    s().markBreath();
+    s().resolveRealityCheck('continue', { breathed: true });
+    expect(s().breathsTaken).toBe(2);
+    s().finishGame('putdown');
+    const insights = computeEndingInsights(s().ending!);
+    expect(insights.some((line) => line.includes('at 2 of them'))).toBe(true);
+  });
+
+  it('stacks sub-screens opened from the pause menu and returns to pause when they close', () => {
+    const s = () => useGame.getState();
+    s().setModal('pause');
+    s().setModal('help');
+    expect(s().modal).toBe('help');
+    s().setModal(null);
+    expect(s().modal).toBe('pause');
+    s().setModal('research');
+    expect(s().modalReturn).toBe('pause');
+    s().setModal('pause');
+    expect(s().modal).toBe('pause');
+    s().setModal(null);
+    expect(s().modal).toBeNull();
+    // Opening research directly from the HUD closes back to the game, not the pause card.
+    s().setModal('research');
+    s().setModal(null);
+    expect(s().modal).toBeNull();
+  });
+
+  it('keeps notifications unread when an app opens and clears them only via read actions', () => {
+    const s = () => useGame.getState();
+    const unread = (target: string) => s().notifications.filter((n) => n.unread && (n.target === target || n.app === target));
+    expect(unread('tiktok').length).toBe(2);
+    expect(unread('instagram').length).toBe(2);
+    expect(unread('facebook').length).toBe(1);
+    s().openApp('instagram');
+    expect(unread('instagram').length).toBe(2);
+    s().markNotificationsRead('instagram');
+    expect(unread('instagram').length).toBe(0);
+    expect(unread('tiktok').length).toBe(2);
+    const first = unread('tiktok')[0];
+    s().markNotificationRead(first.id);
+    expect(unread('tiktok').length).toBe(1);
+    // TikTok's own tab badges clear once each surface has been seen.
+    expect(s().ttInboxRead).toBe(false);
+    s().markTtInboxRead();
+    s().markTtInboxRead();
+    expect(s().ttInboxRead).toBe(true);
+    expect(s().ttFriendsSeen).toBe(false);
+    s().markTtFriendsSeen();
+    expect(s().ttFriendsSeen).toBe(true);
+  });
+
+  it('queues cross-midnight story banners chronologically even though battery-20 is declared before maya-post', () => {
+    const order = [...STORY_EVENTS].sort((a, b) => a.elapsed - b.elapsed).map((e) => e.id);
+    expect(order.indexOf('ev-maya-post')).toBeLessThan(order.indexOf('ev-battery-20'));
+    const s = () => useGame.getState();
+    s().advanceMin(254);
+    const fired = s().firedEvents;
+    expect(fired).toContain('ev-maya-post');
+    expect(fired).toContain('ev-battery-20');
+    // Notification list is newest-first: 4:00 low battery appears above 3:40 maya post.
+    const ids = s().notifications.map((n) => n.id);
+    expect(ids.indexOf('ev-battery-20')).toBeLessThan(ids.indexOf('ev-maya-post'));
+    // Banner queue shows the 3:40 one first, then the 4:00 one.
+    const bannerIds = s().banners.map((b) => b.id);
+    expect(bannerIds.indexOf('ev-maya-post')).toBeLessThan(bannerIds.indexOf('ev-battery-20'));
+  });
+
+  it('gives rapid texts two different auto-replies instead of repeating the first reply', () => {
+    const g = globalThis as unknown as { window?: typeof globalThis };
+    const prevWindow = g.window;
+    g.window = globalThis;
+    vi.useFakeTimers();
+    try {
+      const s = () => useGame.getState();
+      s().beginNight('home');
+      s().sendMessage('alex', 'one');
+      s().sendMessage('alex', 'two');
+      vi.advanceTimersByTime(2500);
+      const botMsgs = s().chats.find((c) => c.id === 'alex')!.messages.filter((m) => m.id.startsWith('bot-'));
+      expect(botMsgs).toHaveLength(2);
+      expect(botMsgs[0].text).toBe(BOT_REPLIES.alex[0]);
+      expect(botMsgs[1].text).toBe(BOT_REPLIES.alex[1]);
+      expect(botMsgs[0].text).not.toBe(botMsgs[1].text);
+
+      // A reply queued in one night must not land in the next night's fresh chats.
+      const oldNight = s().nightId;
+      s().sendMessage('alex', 'see you');
+      s().restartToTitle();
+      s().beginNight('home');
+      expect(s().nightId).not.toBe(oldNight);
+      vi.advanceTimersByTime(2500);
+      expect(s().chats.find((c) => c.id === 'alex')!.messages.some((m) => m.id.startsWith('bot-'))).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      if (prevWindow === undefined) delete g.window; else g.window = prevWindow;
+    }
+  });
+
+  it('dedupes reel audio labels, includes collab posts on the collaborator profile and keeps Facebook creators to Facebook', () => {
+    for (const reel of ALL_IG_REELS as ReelItem[]) {
+      const handle = PEOPLE[reel.creator].handle;
+      const label = reelAudioLabel(reel.sound, handle);
+      expect(label.split(handle).length - 1, `${reel.id}: ${label}`).toBe(1);
+    }
+    expect(reelAudioLabel('original sound', 'someone')).toBe('original sound · someone');
+    expect(instagramItemsBy('kenji').some((i) => i.id === 'igp-hannah-kenji-collab')).toBe(true);
+    expect(instagramItemsBy('hannah').some((i) => i.id === 'igp-hannah-kenji-collab')).toBe(true);
+
+    const fbAuthors = new Set([...ALL_FB_POSTS, ...ALL_FB_REELS].map((i) => (i.kind === 'reel' ? i.creator : i.author)));
+    for (const key of creatorsForApp('facebook')) expect(fbAuthors.has(key), key).toBe(true);
+    expect(creatorsForApp('facebook')).not.toContain('camille');
+  });
+
+  it('gives every TikTok/Instagram-reachable creator a complete profile and keeps marketplace price filters honest', () => {
+    const reachable = new Set([...creatorsForApp('tiktok'), ...creatorsForApp('instagram')]);
+    const gaps: string[] = [];
+    for (const key of reachable) {
+      const p = PEOPLE[key];
+      for (const field of ['category', 'location', 'bio', 'following', 'link', 'linkLabel', 'archetype', 'postingPattern'] as const) {
+        if (!p[field]) gaps.push(`${key}.${field}`);
+      }
+    }
+    expect(gaps).toEqual([]);
+
+    expect(filterListings('all')).toHaveLength(8);
+    expect(filterListings('under100').map((l) => l.price)).not.toContain('$120');
+    expect(filterListings('under100').every((l) => l.price === 'Free' || parseFloat(l.price.replace(/[^0-9.]/g, '')) < 100)).toBe(true);
+    expect(filterListings('free').every((l) => l.price === 'Free')).toBe(true);
+    expect(filterListings('local').every((l) => l.place.includes('Cedar Grove'))).toBe(true);
   });
 });
 

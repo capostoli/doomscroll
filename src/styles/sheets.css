@@ -26,7 +26,7 @@
 .sheet-x-spacer { width: 32px; flex: none; }
 
 /* comments */
-.comments-sheet { height: 592px; transition: height .28s cubic-bezier(.2, .86, .25, 1); }
+.comments-sheet { height: 592px; }
 .comments-sheet.kb-open { height: 794px; border-radius: 13px 13px 0 0; }
 .comments-head { height: 40px; display: flex; align-items: center; padding: 0 10px 0 14px; flex: none; border-bottom: 1px solid var(--sheet-line); }
 .comments-title { flex: 1; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }

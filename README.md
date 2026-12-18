@@ -29,7 +29,7 @@ The research isn’t a disclaimer buried in a menu; it is part of the night.
 ### Reality checks interrupt the loop
 At four points across the night (around 12:27 AM, 2:02 AM, 3:32 AM and 5:05 AM), the feed freezes behind a **Reality Check** card. It shows how much time you’ve lost, your current **Doom Index**, your feed mix, and four live body/brain readouts — then pairs them with one sourced fact and gives you three honest choices:
 
-1. **Take a 10-second breath** — a guided 4-4-4 breathing pause. Returning to the night lowers the spark penalty and is remembered in your recap.
+1. **Take a 12-second breath** — a guided 4-4-4 breathing pause. Returning to the night lowers the spark penalty and is remembered in your recap.
 2. **End the night — put the phone down** — jumps straight to the put-down confirmation.
 3. **Keep scrolling anyway** — the game notes that you yielded. Most people do; the feed is counting on it.
 
@@ -168,7 +168,7 @@ DOOMSCROLL is not just a mock-up; it is a small systemic game about how an endle
   - **Focus** — erodes with time, app switches and dread. Starts at 92.
   - Deltas are applied asymptotically so the night is an arc, not a sprint to 100 at 12:15 AM.
 - **A real adaptive feed.** Each post has tags and a valence profile. A seeded weighted picker balances your engagement history ("what you liked, saved, commented on or followed"), your current stats, the hour of the night, and exploration. Save/share/follow/repost/comment/reaction/clicked-ad weights multiple tags per tag. If it's 2:30 AM and your Dread and Envy are high, dread/envy-coded posts get boosted. If you're numb, high-spark posts get boosted. Late-night meta, nostalgic and comfort content starts creeping in, and comfort content still counts as engagement. The feed never runs out: when a pool is exhausted it samples among recently-unseen items.
-- **Reality checks & the Doom Index.** Four timed reality checks (12:27 AM, 2:02 AM, 3:32 AM, 5:05 AM) pause the loop with a live summary and sourced fact; each can be answered with a 10-second breathing pause, ending the night, or "keep scrolling anyway." The Doom Index (0–100) is derived from time lost, sleep spent and mood; alongside it, the HUD side rail shows four live body/brain readouts that shift from "Mostly yours" to "Buffering."
+- **Reality checks & the Doom Index.** Four timed reality checks (12:27 AM, 2:02 AM, 3:32 AM, 5:05 AM) pause the loop with a live summary and sourced fact; each can be answered with a 12-second breathing pause, ending the night, or "keep scrolling anyway." The Doom Index (0–100) is derived from time lost, sleep spent and mood; alongside it, the HUD side rail shows four live body/brain readouts that shift from "Mostly yours" to "Buffering."
 - **Algorithmic feedback is made visible — for real.** Feed cards and reels carry "Suggested for you", "Based on posts you've interacted with", fake sponsored ads, "Not interested" buttons, and a **“Why am I seeing this?”** sheet in every app. The sheet is computed from the actual picker inputs: your interest scores with bars, mood matches (Dread/Envy/Numbness/Dopamine), the current time-of-night window, exploration, ad status, and the random term. **Reset suggested content tonight** actually clears those interests; **Not interested** honestly reduces one signal.
 - **Cross-app continuity.** Author keys are the single source of truth for follows across every surface: following someone on an Instagram profile or reel updates TikTok's Following tab, creator pages and reel buttons immediately. Search → result opens the exact reel/post in all three apps; Explore tiles are built from real content; creator pages link to real post/reel grids; and feed scroll positions are preserved when you switch tabs.
 - **Instagram DMs that talk back.** Direct messages have a chat view with sent/received bubbles, typing indicator, auto-replies from Claudia, Luke, Theo, Inès and Camille, and the on-screen keyboard. The comment sheet remains fully functional (liking comments, replying with @handles, posting as “you,” keyboard).
@@ -235,7 +235,7 @@ The in-game suggestions are informed by the sources above: create an external st
 | **Tap a handle, avatar, or reel username** | Open the creator’s full profile — stats, bio, link, real post grid, Follow, similar accounts, and the feed’s satirical “file” on them. On Instagram, post tiles in a profile open a post detail modal. |
 | **More (…) or Share → “Why am I seeing this?”** | Open the algorithm sheet: live interest scores, the exact reasons this item surfaced, your current state, *Not interested*, and *Reset suggested content tonight*. |
 | **Comments / DMs** | Open comments to like, reply (auto-prefixes @handle), and post with the on-screen keyboard. Instagram DMs accept typed messages and auto-reply; Facebook Messenger has quick replies. |
-| **Reality Check** (appears at four milestones) | Take a 10-second breath (4-4-4 animation), end the night via the put-down confirmation, or tap “Keep scrolling anyway.” Keys are ignored while a Reality Check is open. |
+| **Reality Check** (appears at four milestones) | Take a 12-second breath (4-4-4 animation), end the night via the put-down confirmation, or tap “Keep scrolling anyway.” Keys are ignored while a Reality Check is open. |
 | **1 / 2 / 3** | Switch to TikTok / Instagram / Facebook (also works from the title screen to start straight in that app). |
 | **Esc** | Pause / close panels. In-app sheets, creator pages, post modals and overlays intercept Escape first. |
 | **M** | Mute / unmute sound. |
@@ -260,15 +260,15 @@ npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # type-check + production build to dist/
 npm run preview    # serve the production build
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest unit/content-integrity checks (21 tests)
-npm run playtest   # automated browser playthrough (116 checks) — with the dev server running
+npm test           # Vitest unit/content-integrity checks (32 tests)
+npm run playtest   # automated browser playthrough (148 checks) - with the dev server running
 ```
 
 No environment variables, API keys, backend, or runtime network requests are required. Everything — images, fonts, audio synthesis and game logic — is local.
 
 ### Automated playtest
 
-`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves 116 screenshots-backed checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending.
+`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves 148 screenshots-backed checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending. A second regression section (32 additional checks) covers the locked-phone shortcut guard, disabled HUD chips while paused, the Pause → Help → close modal stack, Escape closing sheets/creator pages/create overlays/story viewer, honest notification badges and clearing (TikTok Inbox/Friends, IG Notifications, Facebook Menu), the TikTok follow-bubble button semantics, the “Not interested” toast icon regression, IG Profile Reels media, IG Reels audio-handle dedupe, post-modal author navigation, rapid-send distinct DM replies on IG, Facebook’s composer disabled state, Marketplace “Under $100” price math and save-button semantics, story viewer labels, Weather’s real 10-day list, Photos’ live-clock lightbox, Reminders duplicate keys, Settings’ Wi-Fi toggle/status-bar integration and the working stopwatch.
 
 ```bash
 # terminal 1
@@ -302,7 +302,7 @@ public/
     avatars/    creator + commenter portraits (73 local legacy portraits + 20 AI portraits ai_*.jpg)
   favicon.svg
 scripts/
-  playtest.mjs      automated 116-check Chrome & Firefox playthrough (screenshots, console-error gate)
+  playtest.mjs      automated 148-check Chrome & Firefox playthrough (screenshots, console-error gate)
 src/
   App.tsx             stage scaling, global shortcuts, idle clock, Reality Check mount, rotate hint
   main.tsx
@@ -368,7 +368,7 @@ Story beats (notifications and incoming chat messages) are in `content/story.ts`
 ## Credits & licenses
 
 - **Code, game design, writing, UI/CSS, content, calibration, 2026 depth expansion & build:** built for this project, 2026. Code released under the [MIT License](LICENSE).
-- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 116 assertions + screenshots) and `src/game/store.test.ts` (21 Vitest content-integrity, AI-media-coverage, photo-mode-carousel, native-overlay, avatar-uniqueness, wallpaper and logic tests).
+- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 148 assertions + screenshots) and `src/game/store.test.ts` (32 Vitest content-integrity, AI-media-coverage, photo-mode-carousel, native-overlay, avatar-uniqueness, wallpaper, profile-completeness, feed-mix, engagement-guard, notification, modal-stack and logic tests).
 - **Hero photograph:** [Pexels #6278759 — "Person Holding Black iPhone"](https://www.pexels.com/photo/person-holding-black-iphone-6278759/) by Artem Podrez, used under the Pexels license. Five hand-skin-tone variants were derived from this photo for customization.
 - **Stock photography:** [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license) images used under their respective free licenses. A full mapping of which stock photo belongs to which post is in `src/game/content/` and `src/components/os/MiniApps.tsx`.
 - **AI-generated editorial imagery & motion reels:** 175 stills (`public/assets/media/ai_*.jpg`), 20 fictional creator portraits (`public/assets/avatars/ai_*.jpg`), and 6 looping 5-second clips (`public/assets/video/ai_*.mp4`, played muted) generated for this project with Google **Nano Banana 3** and **Muse Video 2** via the OpenCode API. All depict fictional people, scenes and personas; no real individuals, brands, logos or readable text are depicted.

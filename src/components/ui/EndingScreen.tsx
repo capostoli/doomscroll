@@ -7,7 +7,8 @@ import { useGame } from '../../game/store';
 import { computeEndingInsights, computeVerdict, endingLabel } from '../../game/helpers';
 import { getItemById } from '../../game/content/config';
 import { WIND_DOWN_TIPS, getSource } from '../../game/content/research';
-import { computeNightCost } from '../../game/content/danger';
+import { computeFeedMix, computeNightCost } from '../../game/content/danger';
+import { copyText } from '../../utils/clipboard';
 import { clockLabel, formatDuration, START_MIN, END_MIN } from '../../utils/time';
 
 export function EndingScreen() {
@@ -16,26 +17,15 @@ export function EndingScreen() {
   const restartToTitle = useGame((s) => s.restartToTitle);
   const beginNight = useGame((s) => s.beginNight);
   const setModal = useGame((s) => s.setModal);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle');
 
   const analysis = useMemo(() => {
     if (!ending) return null;
     const verdict = computeVerdict(ending);
     const insights = computeEndingInsights(ending);
     const items = ending.viewedIds.map((id) => getItemById(id)).filter(Boolean) as NonNullable<ReturnType<typeof getItemById>>[];
-    const n = Math.max(1, items.length);
-    const count = (keys: string[]) => items.filter((i) => i.tags.some((t) => keys.includes(t))).length;
-    const dread = count(['dread', 'world', 'outrage', 'anxiety', 'conspiracy', 'truecrime', 'health', 'news']);
-    const envy = count(['envy', 'luxury', 'travel', 'relationship', 'glowup', 'home', 'fashion']);
-    const comfort = count(['cute', 'comfort', 'food', 'asmr']);
-    const meta = count(['meta', 'inspiration', 'nostalgia', 'storytime', 'relatable', 'ragebait', 'ai', 'dating']);
-    const total = Math.max(1, dread + envy + comfort + meta);
-    const mix = [
-      { key: 'dread', label: 'Dread-coded', pct: Math.round((dread / total) * 100), color: '#ff7679', note: 'News, outrage, health scares, threat' },
-      { key: 'envy', label: 'Comparison fuel', pct: Math.round((envy / total) * 100), color: '#f5ad5c', note: 'Travel, homes, glow-ups, other people’s wins' },
-      { key: 'comfort', label: 'Comfort content', pct: Math.round((comfort / total) * 100), color: '#7fdcc4', note: 'Pets, recipes, soft reminders, ASMR' },
-      { key: 'meta', label: 'Relatable / meta', pct: Math.round((meta / total) * 100), color: '#b9a8ff', note: '“Literally me”, storytime, mirror posts' },
-    ];
+    // One shared, mutually-exclusive mix feeds both the chart and the written insights.
+    const mix = computeFeedMix(items);
     const topTag = Object.entries(ending.interests).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
     const tipKeysByDominant: Record<string, number[]> = {
       dread: [0, 2, 6, 6], envy: [2, 3, 1, 5], numb: [1, 4, 5, 7], focus: [4, 5, 0, 1], balanced: [0, 4, 3, 5],
@@ -78,15 +68,11 @@ export function EndingScreen() {
   const replies = ending.repliedTo.filter((r) => r !== 'work');
   const totalActions = c.likes + c.comments + c.saves + c.shares + c.reposts + c.follows + c.storyViews;
 
-  const copyRecap = () => {
+  const copyRecap = async () => {
     const text = `DOOMSCROLL — ${verdict.title}\n${ending.reason === 'alarm' ? 'The 6:00 AM alarm ended it' : `Put the phone down at ${endingLabel(ending.timeMin)}`} · ${formatDuration(elapsed)} lost · ${ending.viewedIds.length} post${ending.viewedIds.length === 1 ? '' : 's'} seen · Doom index ${cost.doomIndex} (${cost.doomLabel})\nDread ${Math.round(ending.stats.dread)} / Envy ${Math.round(ending.stats.envy)} / Numbness ${Math.round(ending.stats.numb)} / Focus ${Math.round(ending.stats.focus)}\nTonight’s sleep if you close your eyes now: ${ending.reason === 'alarm' ? 'none' : cost.sleepLeftLabel}.\nPlay the night yourself: https://capostoli.github.io/doomscroll/`;
-    try {
-      void navigator.clipboard?.writeText(text);
-    } catch {
-      /* ignore */
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
+    const ok = await copyText(text);
+    setCopied(ok ? 'ok' : 'fail');
+    window.setTimeout(() => setCopied('idle'), 2200);
   };
 
   return (
@@ -101,7 +87,7 @@ export function EndingScreen() {
           <div className="ending-brand"><span className="live-dot" /> DOOMSCROLL <i /> NIGHT RECAP</div>
           <div className="ending-top-meta">
             <span><Clock3 size={13} /> {ending.reason === 'alarm' ? 'The alarm ended it' : 'You ended it'} at <b>{endingLabel(ending.timeMin)}</b></span>
-            <button type="button" className="ending-top-copy" onClick={copyRecap}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Recap copied' : 'Copy recap'}</button>
+            <button type="button" className="ending-top-copy" onClick={copyRecap}>{copied === 'ok' ? <Check size={14} /> : <Copy size={14} />} {copied === 'ok' ? 'Recap copied' : copied === 'fail' ? 'Copy failed' : 'Copy recap'}</button>
           </div>
         </header>
 

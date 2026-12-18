@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Cloud, Moon, Search, Sunrise, TrendingUp } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { clockParts, dateInfo, formatDuration, START_MIN } from '../../utils/time';
@@ -58,10 +58,12 @@ const LIBRARY_GROUPS: Array<{ title: string; subtitle: string; apps: string[] }>
   { title: 'Money & Health', subtitle: 'The damage report', apps: ['Wallet', 'Health'] },
 ];
 
-// Remember which home page you were on while switching between apps.
+// Remember which home page you were on while switching between apps (but not across nights).
 let homePageMemory: 0 | 1 = 0;
+let homePageNight = -1;
 
 export function HomeScreen() {
+  const nightId = useGame((s) => s.nightId);
   const timeMin = useGame((s) => s.timeMin);
   const dateBase = useGame((s) => s.dateBase);
   const custom = useGame((s) => s.custom);
@@ -72,8 +74,17 @@ export function HomeScreen() {
   const readMailIds = useGame((s) => s.readMailIds);
   const openApp = useGame((s) => s.openApp);
   const pushToast = useGame((s) => s.pushToast);
-  const [page, setPageState] = useState<0 | 1>(homePageMemory);
+  const [page, setPageState] = useState<0 | 1>(() => (homePageNight === nightId ? homePageMemory : 0));
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+
+  // Returning from an app remembers your home page; a brand-new night starts on page 1.
+  useEffect(() => {
+    if (homePageNight !== nightId) {
+      homePageNight = nightId;
+      homePageMemory = 0;
+      setPageState(0);
+    }
+  }, [nightId]);
 
   const setPage = (next: 0 | 1) => {
     if (next === page) return;
@@ -97,10 +108,11 @@ export function HomeScreen() {
       const t = n.target || (n.app === 'messages' ? 'messages' : n.app);
       byTarget[t] = (byTarget[t] || 0) + 1;
     }
+    // Badges are real unread counts — no cosmetic base numbers that never clear.
     return {
-      tiktok: 2 + (byTarget.tiktok || 0),
-      instagram: 1 + (byTarget.instagram || 0),
-      facebook: 2 + (byTarget.facebook || 0),
+      tiktok: byTarget.tiktok || 0,
+      instagram: byTarget.instagram || 0,
+      facebook: byTarget.facebook || 0,
       messages: chats.filter((c) => c.unread > 0).length,
       mail: Math.max(0, INITIAL_MAIL_UNREAD - readMailIds.filter((i) => MAIL_UNREAD_INDICES.includes(i)).length),
     } as Record<string, number>;
@@ -148,7 +160,7 @@ export function HomeScreen() {
                 <div className="hw-temp">{isDawn ? '6°' : '12°'}</div>
                 {isDawn ? <Sunrise size={36} strokeWidth={1.5} /> : <Cloud size={36} strokeWidth={1.5} />}
               </div>
-              <div className="hw-sub">{isDawn ? 'Sunrise 5:42 AM · H 9° L 4°' : 'Feels like 9° · H 50° L 41°'}</div>
+              <div className="hw-sub">{isDawn ? 'Sunrise 5:42 AM · H 9° L 4°' : 'Feels like 9° · H 12° L 4°'}</div>
             </div>
             <div className="home-widget screen-widget">
               <div className="hw-top">

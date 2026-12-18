@@ -63,7 +63,7 @@ function CustomizeModal() {
         <p className="modal-lede">Look at the phone on the left — every change lands there in real time. Your choices are saved on this device.</p>
         <CustomizeControls tone="dark" />
         <div className="customize-note">Current build: {custom.hand === 'left' ? 'left' : 'right'} hand · {custom.finish} finish · {custom.wallpaper} wallpaper · {custom.clock} clock. The lock screen keeps your clock and notifications; finishing the night keeps your look for next time.</div>
-        <button type="button" className="modal-btn modal-btn-primary" onClick={() => { sound.tap(); close(); }}>Done — back to the night</button>
+        <button type="button" className="modal-btn modal-btn-primary" onClick={() => { sound.tap(); close(); }}>Done</button>
         <button type="button" className="modal-x" onClick={close} aria-label="Close"><X size={20} /></button>
       </div>
     </ModalShell>
@@ -87,6 +87,7 @@ function ResearchModal() {
   const phase = useGame((s) => s.phase);
   const timeMin = useGame((s) => s.timeMin);
   const stats = useGame((s) => s.stats);
+  const fromPause = useGame((s) => s.modal === 'research' && s.modalReturn === 'pause');
   const isLive = phase === 'playing';
   const doom = computeDoomIndex(stats, timeMin);
   const band = doomBand(doom);
@@ -296,7 +297,7 @@ function ResearchModal() {
 
         <div className="research-disclaimer">{DISCLAIMER}</div>
         <div className="research-foot">
-          <button type="button" className="modal-btn modal-btn-primary" onClick={close}>Close &amp; get back to my night</button>
+          <button type="button" className="modal-btn modal-btn-primary" onClick={close}>{fromPause ? 'Back to pause' : 'Close & get back to my night'}</button>
         </div>
       </div>
     </ModalShell>
@@ -367,11 +368,9 @@ export function Modals() {
     if (!modal) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        const ph = useGame.getState().phase;
-        if (modal === 'help') setModal('pause');
-        else if (modal === 'research' && (ph === 'title' || ph === 'ending')) setModal(null);
-        else if (modal === 'research' || modal === 'customize') setModal(ph === 'title' || ph === 'ending' ? null : 'pause');
-        else setModal(null);
+        // Closing a sub-screen opened from the pause card lands back on the pause card (store stack);
+        // otherwise Escape simply closes the top panel.
+        setModal(null);
       }
     };
     window.addEventListener('keydown', onKey);

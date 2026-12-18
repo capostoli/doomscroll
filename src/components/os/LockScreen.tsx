@@ -15,7 +15,9 @@ export function LockScreen() {
   const phase = useGame((s) => s.phase);
   const openApp = useGame((s) => s.openApp);
   const pushToast = useGame((s) => s.pushToast);
+  const markNotificationRead = useGame((s) => s.markNotificationRead);
   const [flashOn, setFlashOn] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const parts = clockParts(timeMin);
   const dayOffset = timeMin >= 1440 ? 1 : 0;
@@ -27,7 +29,12 @@ export function LockScreen() {
   const openNotification = (n: (typeof notifications)[number]) => {
     if (phase !== 'playing') return;
     sound.tap();
-    const target = n.target || (n.app === 'messages' ? 'messages' : n.app === 'instagram' ? 'instagram' : n.app === 'tiktok' ? 'tiktok' : n.app === 'facebook' ? 'facebook' : n.app === 'calendar' || n.app === 'clock' ? 'clock' : 'home');
+    markNotificationRead(n.id);
+    const byApp: Record<string, string> = {
+      messages: 'messages', instagram: 'instagram', tiktok: 'tiktok', facebook: 'facebook', calendar: 'clock', clock: 'clock',
+      settings: 'settings', screen: 'settings', health: 'health', mail: 'mail',
+    };
+    const target = n.target || byApp[n.app] || 'home';
     openApp(target as never, { thread: n.thread });
   };
 
@@ -55,7 +62,7 @@ export function LockScreen() {
               <span className="lw-temp">{isDawn ? '6°' : '12°'}</span>
               {isDawn ? <Sun size={28} strokeWidth={1.6} /> : <Cloud size={28} strokeWidth={1.6} />}
             </div>
-            <div className="lw-sub">{isDawn ? 'Sunrise 5:42 AM · H 9° L 4°' : 'Feels like 9° · H 50° L 41°'}</div>
+            <div className="lw-sub">{isDawn ? 'Sunrise 5:42 AM · H 9° L 4°' : 'Feels like 9° · H 12° L 4°'}</div>
           </div>
           <div className="lock-widget">
             <div className="lw-head">
@@ -78,8 +85,8 @@ export function LockScreen() {
         </div>
       </div>
 
-      <div className="lock-notifs">
-        {notifications.slice(0, 4).map((n) => (
+      <div className={`lock-notifs ${showAll ? 'expanded' : ''}`}>
+        {notifications.slice(0, showAll ? notifications.length : 4).map((n) => (
           <button type="button" className={`lock-notif ${n.unread ? 'unread' : ''}`} key={n.id} onClick={() => openNotification(n)}>
             <NotifIcon app={n.app} size={28} />
             <div className="ln-body">
@@ -89,8 +96,8 @@ export function LockScreen() {
           </button>
         ))}
         {notifications.length > 4 && (
-          <button type="button" className="lock-notif-more" onClick={() => phase === 'playing' && openApp('messages')}>
-            {notifications.length - 4} more notification{notifications.length - 4 === 1 ? '' : 's'}
+          <button type="button" className="lock-notif-more" onClick={() => { setShowAll((v) => !v); sound.tap(); }}>
+            {showAll ? 'Show fewer' : `${notifications.length - 4} more notification${notifications.length - 4 === 1 ? '' : 's'}`}
           </button>
         )}
       </div>

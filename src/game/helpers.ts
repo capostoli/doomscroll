@@ -1,6 +1,7 @@
 import type { AppId, CommentFull, CommentSeed, ContentItem, EndingSnapshot, Person, PostItem, ReelItem, Stats } from './types';
 import { PEOPLE, commentsFor, hydrateComment, personAvatar } from './content/people';
 import { POOLS, getItemById } from './content/config';
+import { computeFeedMix } from './content/danger';
 import { clockLabel, START_MIN, END_MIN, formatDuration } from '../utils/time';
 
 export function getAuthor(item: ContentItem): Person {
@@ -196,11 +197,11 @@ export function endingLabel(timeMin: number): string {
 export function computeEndingInsights(snapshot: EndingSnapshot): string[] {
   const out: string[] = [];
   const items = snapshot.viewedIds.map((id) => getItemById(id)).filter(Boolean) as ContentItem[];
-  const n = items.length || 1;
-  const countTags = (keys: string[]) => items.filter((i) => i.tags.some((t) => keys.includes(t))).length;
-  const dreadPct = Math.round((countTags(['dread', 'world', 'outrage', 'anxiety', 'conspiracy', 'truecrime', 'health', 'news']) / n) * 100);
-  const envyPct = Math.round((countTags(['envy', 'luxury', 'travel', 'relationship', 'glowup', 'home', 'fashion']) / n) * 100);
-  const comfortPct = Math.round((countTags(['cute', 'comfort', 'food', 'asmr']) / n) * 100);
+  const mix = computeFeedMix(items);
+  const mixPct = (key: string) => mix.find((m) => m.key === key)?.pct || 0;
+  const dreadPct = mixPct('dread');
+  const envyPct = mixPct('envy');
+  const comfortPct = mixPct('comfort');
   const topTags = Object.entries(snapshot.interests)
     .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1])
@@ -228,7 +229,7 @@ export function computeEndingInsights(snapshot: EndingSnapshot): string[] {
     const seen = snapshot.realityChecksSeen || 0;
     const yielded = snapshot.realityChecksYielded || 0;
     const breaths = snapshot.breathsTaken || 0;
-    if (breaths > 0) out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You took a breath — and your attention came back a little.`);
+    if (breaths > 0) out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You took a breath${breaths > 1 ? ` at ${breaths} of them` : ''} — and your attention came back a little.`);
     else if (yielded >= seen && seen > 0) out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You chose “keep scrolling” every time. So does almost everyone — that’s the design.`);
     else out.push(`The game paused ${seen} time${seen === 1 ? '' : 's'} to ask if you wanted to keep going. You kept going ${yielded} of them. Noticing the loop is the first crack in it.`);
   }
@@ -284,7 +285,7 @@ export function computeAlgorithmReasons(
     reasons.push({
       kind: 'interest',
       title: `Interest match: “${strongest.tag}” (+${strongest.score.toFixed(1)})`,
-      detail: `You liked, saved, rewatched shared or commented on content tagged “${strongest.tag}.” Each of those actions added weight. The feed treats engagement as a request for more.`,
+      detail: `You liked, saved, rewatched, shared or commented on content tagged “${strongest.tag}.” Each of those actions added weight. The feed treats engagement as a request for more.`,
     });
     if (matched[1] && matched[1].score >= 1) {
       reasons.push({
@@ -304,28 +305,32 @@ export function computeAlgorithmReasons(
     });
   }
 
+  // Window boundaries are derived from the same thresholds the picker uses.
+  const warmEnd = clockLabel(START_MIN + 55); // 12:42 AM
+  const primeEnd = clockLabel(START_MIN + 150); // 2:17 AM
+  const lateEnd = clockLabel(START_MIN + 280); // 4:27 AM
   if (elapsed < 55) {
     reasons.push({
       kind: 'time',
-      title: 'Early-night warm-up (before 12:40 AM)',
+      title: `Early-night warm-up (before ${warmEnd})`,
       detail: 'Relatable, food, cute, storytime and dating posts are weighted up early. The goal is a low-friction first scroll — something easy to like so the habit starts before you’re invested.',
     });
   } else if (elapsed < 150) {
     reasons.push({
       kind: 'time',
-      title: 'Prime-time escalation (12:40 AM – 2:17 AM)',
+      title: `Prime-time escalation (${warmEnd} – ${primeEnd})`,
       detail: 'Once the session is established, the feed starts leaning on what holds attention longest: threat, comparison, unresolved stories and strong opinions.',
     });
-  } else if (elapsed < 285) {
+  } else if (elapsed < 280) {
     reasons.push({
       kind: 'time',
-      title: 'Late-night drift (2:17 AM – 4:32 AM)',
+      title: `Late-night drift (${primeEnd} – ${lateEnd})`,
       detail: 'Late at night, threat-coded, conspiracy, true-crime and high-spark content get extra weight. Tired brains engage more with simple, emotional, unresolved posts.',
     });
   } else {
     reasons.push({
       kind: 'time',
-      title: 'Last-hours comfort & nostalgia (after 4:32 AM)',
+      title: `Last-hours comfort & nostalgia (after ${lateEnd})`,
       detail: 'As the night empties out, comfort, pets, nostalgia and meta “put your phone down” posts are boosted. They feel like relief — and they still count as engagement.',
     });
   }
@@ -400,10 +405,12 @@ export function tiktokItemsBy(creatorKey: string): ReelItem[] {
   return (POOLS.ttForYou as ContentItem[]).filter((i): i is ReelItem => i.kind === 'reel' && i.creator === creatorKey);
 }
 
-/** All Instagram content (reels + feed posts) by a creator. */
+/** All Instagram content (reels + feed posts + collabs) a creator appears in. */
 export function instagramItemsBy(creatorKey: string): ContentItem[] {
   const reels = (POOLS.igReels as ContentItem[]).filter((i) => i.kind === 'reel' && i.creator === creatorKey);
-  const posts = (POOLS.igHome as ContentItem[]).filter((i) => i.kind === 'post' && i.author === creatorKey);
+  const posts = (POOLS.igHome as ContentItem[]).filter(
+    (i) => i.kind === 'post' && (i.author === creatorKey || i.collabWith === creatorKey),
+  );
   return [...reels, ...posts];
 }
 
@@ -429,11 +436,27 @@ export function creatorsForApp(app: AppId): string[] {
   for (const pool of Object.values(POOLS)) {
     for (const item of pool as ContentItem[]) {
       const key = item.kind === 'reel' ? item.creator : item.author;
-      const matches = app === 'tiktok' ? item.kind === 'reel' && pool === POOLS.ttForYou : app === 'instagram' ? pool === POOLS.igReels || pool === POOLS.igHome : item.kind === 'post';
+      const matches = app === 'tiktok'
+        ? item.kind === 'reel' && pool === POOLS.ttForYou
+        : app === 'instagram'
+          ? pool === POOLS.igReels || pool === POOLS.igHome
+          : (pool === POOLS.fbHome || pool === POOLS.fbReels) && item.kind === 'post';
       if (matches) keys.add(key);
     }
   }
   return Array.from(keys);
+}
+
+/**
+ * Display label for a reel's sound row. Some sources already include the creator
+ * handle ("original audio · luke.runs"), so never append it twice.
+ */
+export function reelAudioLabel(sound: string, handle: string): string {
+  if (!handle) return sound;
+  const parts = sound.split('·').map((p) => p.trim().toLowerCase());
+  const tokens = sound.toLowerCase().split(/[\s·]+/);
+  if (parts.includes(handle.toLowerCase()) || tokens.includes(handle.toLowerCase())) return sound;
+  return `${sound} · ${handle}`;
 }
 
 export function creatorLikesLabel(items: ContentItem[]): string {

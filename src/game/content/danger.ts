@@ -80,29 +80,54 @@ const DREAD_TAGS: Tag[] = ['dread', 'world', 'outrage', 'anxiety', 'conspiracy',
 const ENVY_TAGS: Tag[] = ['envy', 'luxury', 'travel', 'relationship', 'glowup', 'home', 'fashion'];
 const COMFORT_TAGS: Tag[] = ['cute', 'comfort', 'food', 'asmr'];
 
+export type FeedMixKey = 'dread' | 'envy' | 'comfort' | 'meta';
+
 export interface FeedMixSlice {
-  key: 'dread' | 'envy' | 'comfort' | 'meta';
+  key: FeedMixKey;
   label: string;
   pct: number;
   color: string;
   note: string;
 }
 
+const MIX_META: Record<FeedMixKey, { label: string; color: string; note: string }> = {
+  dread: { label: 'Dread-coded', color: '#ff7679', note: 'News, outrage, health scares, threat' },
+  envy: { label: 'Comparison fuel', color: '#f5ad5c', note: 'Travel, homes, glow-ups, other people’s wins' },
+  comfort: { label: 'Comfort content', color: '#7fdcc4', note: 'Pets, recipes, soft reminders, ASMR' },
+  meta: { label: 'Relatable / meta', color: '#b9a8ff', note: '“Literally me”, storytime, mirror posts' },
+};
+
+/**
+ * Every item lands in exactly ONE bucket (dread > envy > comfort > relatable/meta),
+ * so the four slices always add up to 100% and the recap chart agrees with the
+ * written insights. Percentages use largest-remainder rounding to sum to exactly 100.
+ */
+export function feedMixBucket(item: Pick<ContentItem, 'tags'>): FeedMixKey {
+  const has = (keys: Tag[]) => item.tags.some((t) => keys.includes(t));
+  if (has(DREAD_TAGS)) return 'dread';
+  if (has(ENVY_TAGS)) return 'envy';
+  if (has(COMFORT_TAGS)) return 'comfort';
+  return 'meta';
+}
+
 export function computeFeedMix(items: ContentItem[]): FeedMixSlice[] {
-  const n = Math.max(1, items.length);
-  const has = (i: ContentItem, keys: Tag[]) => i.tags.some((t) => keys.includes(t));
-  const dread = items.filter((i) => has(i, DREAD_TAGS)).length;
-  const envy = items.filter((i) => has(i, ENVY_TAGS)).length;
-  const comfort = items.filter((i) => has(i, COMFORT_TAGS)).length;
-  const meta = items.filter((i) => !has(i, DREAD_TAGS) && !has(i, ENVY_TAGS) && !has(i, COMFORT_TAGS)).length;
-  const total = Math.max(1, dread + envy + comfort + meta);
-  void n;
-  return [
-    { key: 'dread', label: 'Dread-coded', pct: Math.round((dread / total) * 100), color: '#ff7679', note: 'News, outrage, health scares, threat' },
-    { key: 'envy', label: 'Comparison fuel', pct: Math.round((envy / total) * 100), color: '#f5ad5c', note: 'Travel, homes, glow-ups, other people’s wins' },
-    { key: 'comfort', label: 'Comfort content', pct: Math.round((comfort / total) * 100), color: '#7fdcc4', note: 'Pets, recipes, soft reminders, ASMR' },
-    { key: 'meta', label: 'Relatable / meta', pct: Math.round((meta / total) * 100), color: '#b9a8ff', note: '“Literally me”, storytime, mirror posts' },
-  ];
+  const keys: FeedMixKey[] = ['dread', 'envy', 'comfort', 'meta'];
+  const counts: Record<FeedMixKey, number> = { dread: 0, envy: 0, comfort: 0, meta: 0 };
+  for (const item of items) counts[feedMixBucket(item)] += 1;
+  const n = items.length;
+  if (n === 0) {
+    return keys.map((key) => ({ key, ...MIX_META[key], pct: 0 }));
+  }
+  const raw = keys.map((key) => ({ key, exact: (counts[key] / n) * 100 }));
+  const pcts: Record<FeedMixKey, number> = { dread: 0, envy: 0, comfort: 0, meta: 0 };
+  let used = 0;
+  for (const r of raw) {
+    pcts[r.key] = Math.floor(r.exact);
+    used += pcts[r.key];
+  }
+  const order = [...raw].sort((a, b) => (b.exact - Math.floor(b.exact)) - (a.exact - Math.floor(a.exact)));
+  for (let i = 0; i < 100 - used; i++) pcts[order[i % order.length].key] += 1;
+  return keys.map((key) => ({ key, ...MIX_META[key], pct: pcts[key] }));
 }
 
 /* ─────────────────────────  Live body / brain readout  ───────────────────────── */
