@@ -88,6 +88,11 @@ export const CLOCK_OPTIONS: Array<Option<ClockStyle>> = [
   { id: 'minimal', label: 'Minimal' },
 ];
 
+/** Initial inbox count shown on the Mail app icon and the Mail app header. */
+export const INITIAL_MAIL_UNREAD = 23;
+/** Indices in MiniApps.tsx EMAILS that start unread (opening one decrements the badge). */
+export const MAIL_UNREAD_INDICES = [0, 1, 2];
+
 export const DEFAULT_CUSTOMIZATION: Customization = {
   skin: 'sand',
   hand: 'left',

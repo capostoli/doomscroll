@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Search, Plus, Home, Clapperboard, Play, VolumeX, ChevronLeft,
   ChevronRight, X, CheckCircle2, Camera, Grid3x3, Tag, Settings, Link2, EyeOff, Flag, PlusSquare, Sparkles, Phone, Video, Info, Store, Clock3,
-  Loader2, TrendingUp, UserPlus, Compass, Hash,
+  Loader2, TrendingUp, UserPlus, Compass, Hash, Pin,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { getAuthor, authorAvatar, authorKey, totalComments, instagramItemsBy, creatorsForApp } from '../../game/helpers';
@@ -91,10 +91,12 @@ function IGPostCard({
   const [burst, setBurst] = useState(0);
   const [heartKey, setHeartKey] = useState(0);
   const p = getAuthor(item);
+  const collabP = item.collabWith ? PEOPLE[item.collabWith] : null;
   const liked = !!inter.liked;
   const saved = !!inter.saved;
   const followed = followedKeys.includes(authorKey(item));
   const openCreator = () => { if (onOpenCreator) { sound.tap(); onOpenCreator(authorKey(item)); } };
+  const openCollab = () => { if (collabP && onOpenCreator) { sound.tap(); onOpenCreator(item.collabWith!); } };
   const media = item.media || [];
   const mediaCount = item.carousel || media.length || 1;
   const currentImg = media[carousel % Math.max(1, media.length)] || '';
@@ -158,12 +160,40 @@ function IGPostCard({
         )}
         <div className="ig-post-head">
           <div className="ig-post-head-left">
-            <span className="ig-avatar-ring" onClick={openCreator} role={onOpenCreator ? 'button' : undefined} tabIndex={onOpenCreator ? 0 : undefined}><img src={authorAvatar(item)} alt="" /></span>
+            {collabP ? (
+              <span
+                className="ig-avatar-ring ig-avatar-collab"
+                onClick={openCreator}
+                role={onOpenCreator ? 'button' : undefined}
+                tabIndex={onOpenCreator ? 0 : undefined}
+                aria-label={onOpenCreator ? `Open ${p.handle} profile` : undefined}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openCreator(); }}
+              >
+                <img src={authorAvatar(item)} alt="" /><img src={personAvatar(collabP)} alt="" />
+              </span>
+            ) : (
+              <span
+                className="ig-avatar-ring"
+                onClick={openCreator}
+                role={onOpenCreator ? 'button' : undefined}
+                tabIndex={onOpenCreator ? 0 : undefined}
+                aria-label={onOpenCreator ? `Open ${p.handle} profile` : undefined}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openCreator(); }}
+              ><img src={authorAvatar(item)} alt="" /></span>
+            )}
             <div className="ig-post-user">
               <div className="ig-user-line">
                 <strong onClick={openCreator} className={onOpenCreator ? 'ig-clickable' : undefined}>{p.handle}</strong>
                 {p.verified && <VerifiedBadge size={12} />}
-                {item.sponsored ? <span className="ig-sponsored-tag">Sponsored</span> : (!item.suggested && !followed && (
+                {collabP && (
+                  <>
+                    <span className="ig-collab-and">and</span>
+                    <strong onClick={openCollab} className={onOpenCreator ? 'ig-clickable' : undefined}>{collabP.handle}</strong>
+                    {collabP.verified && <VerifiedBadge size={12} />}
+                  </>
+                )}
+                {item.aiGenerated && <span className="ig-ai-tag">AI info</span>}
+                {item.sponsored ? <span className="ig-sponsored-tag">Sponsored</span> : (!item.suggested && !collabP && !followed && (
                   <button type="button" className="ig-inline-follow" onClick={() => { engage(item.id, 'followAuthor'); sound.pop(); }}>· Follow</button>
                 ))}
               </div>
@@ -268,31 +298,58 @@ function IGPostCard({
   );
 }
 
+type ActivityRow = {
+  img: string;
+  name: string;
+  text: string;
+  time: string;
+  type: 'likes' | 'comments' | 'follows';
+  thumb?: string;
+  followKey?: string;
+};
+
+const ACTIVITY_ROWS: ActivityRow[] = [
+  { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “the rooftop I showed him three years ago?? 😭”', time: '4m', type: 'likes', thumb: 'assets/media/paris.jpg' },
+  { img: 'assets/avatars/w21.jpg', name: 'claudiasundays', text: 'started following you', time: '11m', type: 'follows', followKey: 'claudia' },
+  { img: 'assets/avatars/w36.jpg', name: 'readwithrae', text: 'replied to your story: “which book is this??”', time: '22m', type: 'comments' },
+  { img: 'assets/avatars/m86.jpg', name: 'mattsmallwood', text: 'and 14 others liked your comment', time: '1h', type: 'likes', thumb: 'assets/media/gym2.jpg' },
+  { img: 'assets/avatars/w65.jpg', name: 'interiorsbyines', text: 'started following you', time: '2h', type: 'follows', followKey: 'ines' },
+  { img: 'assets/avatars/w68.jpg', name: 'fitwithtara', text: 'mentioned you in a comment: “this is your sign”', time: '3h', type: 'comments', followKey: 'tara' },
+  { img: 'assets/avatars/m9.jpg', name: 'dato.drinks', text: 'liked your story', time: '4h', type: 'likes', followKey: 'dato' },
+];
+
 function ActivityPanel({ onClose }: { onClose: () => void }) {
   useSheetStatus('black');
-  const [tab, setTab] = useState<'all' | 'follows' | 'comments'>('all');
-  const rows = [
-    { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “the rooftop I showed him three years ago?? 😭”', time: '4m', type: 'likes', thumb: 'assets/media/paris.jpg', follow: false },
-    { img: 'assets/avatars/w21.jpg', name: 'claudiasundays', text: 'started following you', time: '11m', type: 'follows', follow: true },
-    { img: 'assets/avatars/w36.jpg', name: 'readwithrae', text: 'replied to your story: “which book is this??”', time: '22m', type: 'comments' },
-    { img: 'assets/avatars/m86.jpg', name: 'mattsmallwood', text: 'and 14 others liked your comment', time: '1h', type: 'likes', thumb: 'assets/media/gym2.jpg' },
-    { img: 'assets/avatars/w65.jpg', name: 'interiorsbyines', text: 'started following you', time: '2h', type: 'follows', follow: true },
-    { img: 'assets/avatars/w68.jpg', name: 'fitwithtara', text: 'mentioned you in a comment: “this is your sign”', time: '3h', type: 'comments' },
-    { img: 'assets/avatars/m9.jpg', name: 'dato.drinks', text: 'liked your story', time: '4h', type: 'likes' },
-  ].filter((r) => tab === 'all' || r.type === tab);
+  const [tab, setTab] = useState<'all' | 'likes' | 'comments' | 'follows'>('all');
+  const followed = useGame((s) => s.followed);
+  const toggleFollowAuthor = useGame((s) => s.toggleFollowAuthor);
+  const pushToast = useGame((s) => s.pushToast);
+  const rows = ACTIVITY_ROWS.filter((r) => tab === 'all' || r.type === tab);
+  const follow = (r: ActivityRow) => {
+    if (!r.followKey) return;
+    const on = followed.includes(r.followKey);
+    toggleFollowAuthor(r.followKey);
+    pushToast(on ? `Unfollowed @${r.name}` : `Following @${r.name}`, 'userCheck', 'good');
+  };
   return (
     <div className="ig-overlay-panel" data-no-swipe>
-      <div className="ig-sheet-top"><button type="button" onClick={onClose}><ChevronLeft size={25} /></button><strong>Notifications</strong><span className="ig-top-spacer" /></div>
-      <div className="ig-panel-tabs">{([['all', 'All'], ['follows', 'Follows'], ['comments', 'Comments']] as const).map(([k, l]) => <button type="button" key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="ig-sheet-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><strong>Notifications</strong><span className="ig-top-spacer" /></div>
+      <div className="ig-panel-tabs">{([['all', 'All'], ['likes', 'Likes'], ['comments', 'Comments'], ['follows', 'Follows']] as const).map(([k, l]) => <button type="button" key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div className="ig-panel-list">
         <div className="ig-panel-week">This week</div>
-        {rows.map((r, i) => (
-          <div className="ig-activity-row" key={i}>
-            <img className="ig-activity-avatar" src={r.img} alt="" />
-            <div className="ig-activity-text"><strong>{r.name}</strong> {r.text} <span>{r.time}</span></div>
-            {r.follow ? <button type="button" className="ig-follow-pill" onClick={() => useGame.getState().pushToast(`Following @${r.name}`, 'userCheck', 'good')}>Follow</button> : r.thumb ? <img className="ig-activity-thumb" src={r.thumb} alt="" /> : null}
-          </div>
-        ))}
+        {rows.map((r, i) => {
+          const isFollowing = !!r.followKey && followed.includes(r.followKey);
+          return (
+            <div className="ig-activity-row" key={i}>
+              <img className="ig-activity-avatar" src={r.img} alt="" />
+              <div className="ig-activity-text"><strong>{r.name}</strong> {r.text} <span>{r.time}</span></div>
+              {r.followKey ? (
+                <button type="button" className={`ig-follow-pill ${isFollowing ? 'on' : ''}`} onClick={() => follow(r)}>{isFollowing ? 'Following' : r.type === 'follows' ? 'Follow back' : 'Follow'}</button>
+              ) : r.thumb ? <img className="ig-activity-thumb" src={r.thumb} alt="" /> : null}
+            </div>
+          );
+        })}
+        {rows.length === 0 && <div className="ig-empty"><span>No activity here yet. The algorithm is still deciding what you are.</span></div>}
       </div>
     </div>
   );
@@ -337,6 +394,8 @@ function DMPanel({ onClose }: { onClose: () => void }) {
   const [replyCount, setReplyCount] = useState<Record<string, number>>({});
   const active = DM_THREADS.find((d) => d.key === chat);
   const pushToast = useGame((s) => s.pushToast);
+  const dmRead = useGame((s) => s.dmRead);
+  const markDmRead = useGame((s) => s.markDmRead);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -365,9 +424,12 @@ function DMPanel({ onClose }: { onClose: () => void }) {
     return (
       <div className={`ig-overlay-panel ig-dm-panel ${kbOpen ? 'kb-open' : ''}`} data-no-swipe>
         <div className="ig-sheet-top">
-          <button type="button" onClick={() => { setChat(null); setKbOpen(false); setText(''); }}><ChevronLeft size={25} /></button>
+          <button type="button" aria-label="Back to messages" onClick={() => { setChat(null); setKbOpen(false); setText(''); }}><ChevronLeft size={25} /></button>
           <div className="ig-dm-head"><img src={active.img} alt="" /><div><strong>{active.name}</strong><span>{active.online ? 'Active now' : `Active ${active.active} ago`}</span></div></div>
-          <div className="ig-dm-head-icons"><Phone size={21} /><Video size={22} /></div>
+          <div className="ig-dm-head-icons">
+            <button type="button" aria-label="Voice call" onClick={() => pushToast('Calling is scarier than typing.', 'phone')}><Phone size={21} /></button>
+            <button type="button" aria-label="Video call" onClick={() => pushToast('Video call: both of you are lying down.', 'video')}><Video size={22} /></button>
+          </div>
         </div>
         <div className="ig-dm-thread" ref={listRef}>
           <div className="ig-dm-profile"><img src={active.img} alt="" /><strong>{active.name}</strong><span>{active.followers} · You both follow each other</span></div>
@@ -404,16 +466,36 @@ function DMPanel({ onClose }: { onClose: () => void }) {
   }
   return (
     <div className="ig-overlay-panel ig-dm-panel" data-no-swipe>
-      <div className="ig-sheet-top"><button type="button" onClick={onClose}><ChevronLeft size={25} /></button><div className="ig-dm-title"><strong>You</strong><span><ChevronRight size={14} /></span></div><button type="button" onClick={() => pushToast('New message: to whom? At this hour?', 'edit')}><PlusSquare size={24} /></button></div>
+      <div className="ig-sheet-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><div className="ig-dm-title"><strong>You</strong><span><ChevronRight size={14} /></span></div><button type="button" aria-label="New message" onClick={() => pushToast('New message: to whom? At this hour?', 'edit')}><PlusSquare size={24} /></button></div>
       <div className="ig-dm-list">
+        <div className="ig-dm-notes">
+          <div className="ig-dm-note">
+            <span className="ig-dm-note-avatar"><img src="assets/avatars/m19.jpg" alt="" /><i>+</i></span>
+            <em>Your note…</em>
+          </div>
+          <button type="button" className="ig-dm-note" onClick={() => { markDmRead('claudia'); setChat('claudia'); sound.tap(); }}>
+            <span className="ig-dm-note-avatar"><img src="assets/avatars/w21.jpg" alt="" /></span>
+            <em>sunday reset</em>
+          </button>
+          <button type="button" className="ig-dm-note" onClick={() => { markDmRead('luke'); setChat('luke'); sound.tap(); }}>
+            <span className="ig-dm-note-avatar"><img src="assets/avatars/m52.jpg" alt="" /></span>
+            <em>6am run club</em>
+          </button>
+          <button type="button" className="ig-dm-note" onClick={() => { markDmRead('camille'); setChat('camille'); sound.tap(); }}>
+            <span className="ig-dm-note-avatar"><img src="assets/avatars/w14.jpg" alt="" /></span>
+            <em>back in Paris</em>
+          </button>
+        </div>
+        <div className="ig-dm-list-label">Messages</div>
         {DM_THREADS.map((d) => {
           const msgs = threads[d.key] || d.msgs;
           const last = msgs[msgs.length - 1];
+          const unread = d.unread > 0 && !dmRead.includes(d.key);
           return (
-            <button type="button" className="ig-dm-row" key={d.key} onClick={() => { setChat(d.key); sound.tap(); }}>
+            <button type="button" className="ig-dm-row" key={d.key} onClick={() => { markDmRead(d.key); setChat(d.key); sound.tap(); }}>
               <span className="ig-dm-avatar"><img src={d.img} alt="" />{d.online && <i />}</span>
               <div className="ig-dm-row-body"><strong>{d.name}</strong><span>{last.me ? 'You: ' : ''}{last.t}</span></div>
-              <div className="ig-dm-row-meta"><em>{d.active}</em>{d.unread > 0 && !threads[d.key] && <b>{d.unread}</b>}</div>
+              <div className="ig-dm-row-meta"><em>{d.active}</em>{unread && <b>{d.unread}</b>}</div>
             </button>
           );
         })}
@@ -458,6 +540,8 @@ function IGHome({
 
   const unreadIG = notifications.filter((n) => n.unread && (n.target === 'instagram' || n.app === 'instagram')).length;
   const badge = 1 + unreadIG;
+  const dmRead = useGame((s) => s.dmRead);
+  const dmUnread = DM_THREADS.reduce((sum, d) => sum + (d.unread > 0 && !dmRead.includes(d.key) ? d.unread : 0), 0);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -512,7 +596,7 @@ function IGHome({
           </button>
           <button type="button" className="ig-dm-btn" onClick={() => { setDmOpen(true); sound.tap(); }} aria-label="Messages">
             <Send size={23} strokeWidth={1.9} />
-            <span className="ig-dm-badge">2</span>
+            {dmUnread > 0 && <span className="ig-dm-badge">{dmUnread}</span>}
           </button>
         </div>
       </div>
@@ -653,7 +737,7 @@ function IGReelsView({ onOpenCreator }: { onOpenCreator: (key: string) => void }
 
         <div className="ig-reels-head">
           <span className="ig-reels-title">Reels</span>
-          <button type="button" className="ig-reels-cam" onClick={() => pushToast('The camera has seen enough of you tonight.', 'camera')}><Camera size={25} /></button>
+          <button type="button" className="ig-reels-cam" aria-label="Camera" onClick={() => pushToast('The camera has seen enough of you tonight.', 'camera')}><Camera size={25} /></button>
         </div>
 
         <div className="ig-rail">
@@ -667,7 +751,7 @@ function IGReelsView({ onOpenCreator }: { onOpenCreator: (key: string) => void }
           </button>
           <button type="button" className="ig-rail-btn" onClick={() => { setSheet('share'); sound.tap(); }} aria-label="Share">
             <Send size={29} strokeWidth={1.9} />
-            <span>{formatCount(item.shares)}</span>
+            <span>{formatCount(item.shares + (inter.shared ? 1 : 0))}</span>
           </button>
           <button type="button" className={`ig-rail-btn ${saved ? 'saved' : ''}`} onClick={() => { engage(item.id, 'save'); pushToast(saved ? 'Removed from saved' : 'Saved to your collection', 'bookmark', 'good'); }} aria-label="Save">
             <Bookmark size={29} fill={saved ? '#fff' : 'rgba(0,0,0,0)'} strokeWidth={1.9} />
@@ -868,7 +952,7 @@ function IGSearch({
               if (e.key === 'Escape') { setFocused(false); (e.target as HTMLInputElement).blur(); }
             }}
           />
-          {query && <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={14} /></button>}
+          {query && <button type="button" aria-label="Clear search" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={14} /></button>}
         </div>
         <img src="assets/avatars/m19.jpg" alt="" />
       </div>
@@ -1010,7 +1094,7 @@ function IGCreate({ onClose }: { onClose: () => void }) {
   return (
     <div className="ig-create" data-no-swipe>
       <div className="ig-create-top">
-        <button type="button" onClick={onClose}><X size={24} /></button>
+        <button type="button" onClick={onClose} aria-label="Close create"><X size={24} /></button>
         <strong>New {mode.toLowerCase()}</strong>
         <button type="button" className="ig-create-next" onClick={() => { pushToast('Shared to Close Friends. (Your Close Friends list is empty.)', 'check', 'good'); onClose(); }}>Next</button>
       </div>
@@ -1025,7 +1109,7 @@ function IGCreate({ onClose }: { onClose: () => void }) {
       </div>
       <div className="ig-create-controls">
         <button type="button" className="ig-create-side" onClick={() => { sound.tap(); pushToast('Effects: “Golden Hour” and “Slightly Less Tired” are the only two that work.', 'sparkles'); }}>Effects</button>
-        <button type="button" className="ig-create-shutter" onClick={() => { sound.camera(); pushToast('Photo taken. It’s a ceiling.', 'camera'); }}><span /></button>
+        <button type="button" className="ig-create-shutter" aria-label="Take photo" onClick={() => { sound.camera(); pushToast('Photo taken. It’s a ceiling.', 'camera'); }}><span /></button>
         <button type="button" className="ig-create-side" onClick={() => { sound.tap(); pushToast('Gallery: 428 ceiling photos and one screenshot of a rent notice.', 'image'); }}>Gallery</button>
       </div>
     </div>
@@ -1039,16 +1123,13 @@ function IGProfile() {
   const pushToast = useGame((s) => s.pushToast);
   const setModal = useGame((s) => s.setModal);
   const custom = useGame((s) => s.custom);
-  const thumbs = useMemo(() => {
-    const posts = ['santorini', 'latte', 'books', 'pancakes', 'interior', 'paris', 'cat2', 'beach', 'coffee', 'claudia' in PEOPLE ? 'cafe' : 'cafe', 'fashion2', 'bowl'];
-    return posts;
-  }, []);
+  const thumbs = useMemo(() => ['santorini', 'latte', 'books', 'pancakes', 'interior', 'paris', 'cat2', 'beach', 'coffee', 'cafe', 'fashion2', 'bowl'], []);
   const highlights = [['Sleep', 'bedroom'], ['Books', 'books'], ['2025', 'beach'], ['Soft', 'pancakes'], ['Travel', 'santorini']];
   return (
     <div className="ig-profile">
       <div className="ig-profile-top">
         <div><strong>night.scroller</strong><span><ChevronRight size={14} /></span></div>
-        <div className="ig-profile-top-icons"><button type="button" onClick={() => pushToast('Threads? You have enough thoughts.', 'sparkles')}><Sparkles size={21} /></button><button type="button" onClick={() => setModal('customize')}><Settings size={22} /></button></div>
+        <div className="ig-profile-top-icons"><button type="button" aria-label="Threads" onClick={() => pushToast('Threads? You have enough thoughts.', 'sparkles')}><Sparkles size={21} /></button><button type="button" aria-label="Settings and customization" onClick={() => setModal('customize')}><Settings size={22} /></button></div>
       </div>
       <div className="ig-profile-scroll">
         <div className="ig-profile-head">
@@ -1064,7 +1145,7 @@ function IGProfile() {
         <div className="ig-profile-btns">
           <button type="button" onClick={() => pushToast('You look fine. It’s dark.', 'edit')}>Edit profile</button>
           <button type="button" onClick={() => pushToast('Shared to… nobody. It’s 2 AM.', 'share')}>Share profile</button>
-          <button type="button" className="ig-profile-plus" onClick={() => pushToast('You opened the camera roll. All ceiling photos.', 'plus')}><Plus size={16} /></button>
+          <button type="button" className="ig-profile-plus" aria-label="Add to story" onClick={() => pushToast('You opened the camera roll. All ceiling photos.', 'plus')}><Plus size={16} /></button>
         </div>
         <div className="ig-highlights">
           {highlights.map(([label, img]) => (
@@ -1074,16 +1155,17 @@ function IGProfile() {
           ))}
         </div>
         <div className="ig-profile-tabs">
-          <button type="button" className={ptab === 'posts' ? 'active' : ''} onClick={() => setPtab('posts')}><Grid3x3 size={21} /></button>
-          <button type="button" className={ptab === 'reels' ? 'active' : ''} onClick={() => setPtab('reels')}><Clapperboard size={21} /></button>
-          <button type="button" className={ptab === 'tagged' ? 'active' : ''} onClick={() => setPtab('tagged')}><Tag size={21} /></button>
+          <button type="button" aria-label="Posts" className={ptab === 'posts' ? 'active' : ''} onClick={() => setPtab('posts')}><Grid3x3 size={21} /></button>
+          <button type="button" aria-label="Reels" className={ptab === 'reels' ? 'active' : ''} onClick={() => setPtab('reels')}><Clapperboard size={21} /></button>
+          <button type="button" aria-label="Tagged" className={ptab === 'tagged' ? 'active' : ''} onClick={() => setPtab('tagged')}><Tag size={21} /></button>
         </div>
         <div className="ig-profile-grid">
           {thumbs.map((t, i) => (
-            <button type="button" key={t + i} className="ig-profile-tile" onClick={() => pushToast('You’ve already seen your own post. Probably.', 'image')}>
+            <button type="button" key={t + i} className="ig-profile-tile" aria-label={`Your ${ptab === 'reels' ? 'reel' : 'post'} ${i + 1}`} onClick={() => pushToast('You’ve already seen your own post. Probably.', 'image')}>
               <img src={`assets/media/${t}.jpg`} alt="" loading="lazy" />
               {ptab === 'reels' && <span><Play size={13} fill="#fff" /> {formatCount(1200 + i * 780)}</span>}
               {ptab === 'tagged' && i > 5 && <span className="ig-tile-overlay">Tagged</span>}
+              {ptab !== 'tagged' && i < 2 && <em className="ig-pin-badge" aria-label="Pinned"><Pin size={10} fill="currentColor" /></em>}
             </button>
           ))}
         </div>

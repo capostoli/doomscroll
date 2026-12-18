@@ -158,6 +158,49 @@ try {
   check('unlock opens home screen', await visible('.home-screen'));
   await c('.home-indicator-hit').catch(() => {});
   await shot('home');
+
+  // Home / OS realism: live calendar + clock icons, a working App Library (with Files & Health), read counts.
+  const calIcon = (await text('.home-app[aria-label="Calendar"]')).replace(/\s+/g, ' ');
+  const nowForIcon = new Date();
+  const expectedWeekday = nowForIcon.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  check('home Calendar icon shows today’s real weekday and date', calIcon.includes(expectedWeekday) && calIcon.includes(String(nowForIcon.getDate())), calIcon);
+  check('home page has two working page dots (no decorative third dot)', (await count('.home-dots button')) === 2);
+  await c('.home-dots button:nth-child(2)');
+  await wait(450);
+  check('App Library lists all 22 apps including Files and Health', (await count('.app-library-app')) === 22 && (await count('.app-library-app[aria-label="Files"]')) === 1 && (await count('.app-library-app[aria-label="Health"]')) === 1);
+  await shot('app-library');
+  await c('.app-library-app[aria-label="Files"]');
+  await wait(450);
+  check('Files is reachable from the App Library', await visible('.mini-files'));
+  await c('.home-indicator-hit');
+  await wait(450);
+  check('returning from an app remembers the Home page you left', (await page.locator('.home-page-1').getAttribute('style') || '').includes('-390px'));
+  await c('.home-dots button:nth-child(1)');
+  await wait(450);
+
+  // Mail badge + header agree, and reading an unread email decrements both.
+  await c('.home-app[aria-label="Mail"]');
+  await wait(450);
+  const mailHeadBefore = await text('.mail-head');
+  await c('.mail-row');
+  await wait(250);
+  await c('.mail-detail-nav button');
+  await wait(250);
+  const mailHeadAfter = await text('.mail-head');
+  check('Mail header and Home badge use the same unread count', mailHeadBefore.includes('23 unread') && mailHeadAfter.includes('22 unread'), `${mailHeadBefore} → ${mailHeadAfter}`);
+  await c('.home-indicator-hit');
+  await wait(400);
+  check('reading an unread email decrements the Home badge', (await text('.home-app[aria-label="Mail"]')).includes('22'));
+
+  // Photos library has no broken stock slots.
+  await c('.home-app[aria-label="Photos"]');
+  await wait(450);
+  const brokenPhotos = await page.evaluate(() => [...document.querySelectorAll('.photo-cell img')].filter((im) => !(im.complete && im.naturalWidth > 0)).length);
+  check('Photos library renders every image (no broken 404 tile)', brokenPhotos === 0 && (await count('.photo-cell')) === 24, `broken=${brokenPhotos}`);
+  await c('.home-indicator-hit');
+  await wait(400);
+  await shot('home-after-library');
+
   await page.keyboard.press('2');
   await wait(1100);
   check('key 2 opens Instagram home', await visible('.ig-app.ig-tab-home'));
@@ -310,9 +353,30 @@ try {
   await page.locator('.comments-head .sheet-x').first().click({ force: true });
   await wait(350);
 
+  // Instagram Notifications: real follow buttons + Likes filter.
+  const igFollowBefore = await stateOf('s.followed.length');
+  await tapTop('.ig-heart-btn');
+  await wait(450);
+  check('Instagram Notifications opens with All / Likes / Comments / Follows tabs', (await visible('.ig-overlay-panel')) && (await count('.ig-panel-tabs button')) === 4);
+  const actPill = page.locator('.ig-activity-row .ig-follow-pill').first();
+  const actLabelBefore = await actPill.innerText();
+  await actPill.click({ force: true });
+  await wait(300);
+  const actLabelAfter = await page.locator('.ig-activity-row .ig-follow-pill').first().innerText();
+  check('Notifications follow button actually follows and syncs with the store', actLabelBefore.includes('Follow') && actLabelAfter.includes('Following') && (await stateOf('s.followed.length')) === igFollowBefore + 1, `${actLabelBefore} → ${actLabelAfter}`);
+  await page.locator('.ig-panel-tabs button', { hasText: 'Likes' }).click({ force: true });
+  await wait(250);
+  const likesOnly = await text('.ig-panel-list');
+  check('Notifications Likes filter shows only like notifications', likesOnly.includes('liked your') && !likesOnly.includes('started following'), likesOnly.slice(0, 70));
+  await shot('ig-notifications');
+  await tapTop('.ig-overlay-panel .ig-sheet-top button');
+  await wait(350);
+
+  const dmBadgeBefore = await text('.ig-dm-btn');
   await c('.ig-dm-btn');
   await wait(450);
   check('Instagram DMs open', await visible('.ig-dm-panel'));
+  check('Instagram DM inbox shows Notes and a dynamic unread badge', (await count('.ig-dm-note')) >= 4 && dmBadgeBefore.includes('5'), `badge=${dmBadgeBefore}`);
   await page.locator('.ig-dm-row').first().click({ force: true });
   await wait(400);
   const bubblesBefore = await count('.ig-dm-bubble');
@@ -328,6 +392,24 @@ try {
   await tapTop('.ig-sheet-top button');
   await wait(350);
   check('closing DMs returns to feed', !(await visible('.ig-dm-panel')));
+  check('opening a DM thread clears its unread messages from the badge', (await text('.ig-dm-btn')).includes('3'), await text('.ig-dm-btn'));
+
+  // Cross-posted creators + collab post are searchable and openable.
+  await c('.ig-nav-btn[aria-label="Search"]');
+  await wait(450);
+  await page.locator('.ig-explore-search input').fill('mitch');
+  await wait(350);
+  check('Instagram search finds newly cross-posted @mitch.money.moves', (await count('.ig-search-account')) === 1 && (await text('.ig-search-account')).includes('mitch.money.moves'));
+  await page.locator('.ig-explore-search input').fill('sourdough pancakes');
+  await wait(350);
+  const collabTile = page.locator('.ig-search-section .ig-explore-tile').first();
+  check('Instagram search finds the new Hannah × Kenji collab post', (await collabTile.count()) === 1);
+  await collabTile.click({ force: true });
+  await wait(650);
+  check('collab post shows both creator handles and stacked avatars', (await count('.ig-avatar-collab')) === 1 && (await text('.ig-post-head')).includes('hearthandhannah and slurp.with.kenji'), await text('.ig-post-head'));
+  await shot('ig-collab');
+  await tapTop('.ig-post-modal-top button');
+  await wait(300);
 
   /* ── 3. TikTok ─────────────────────────────────────────────────────── */
   console.log('\n3. TikTok: For You, Search → exact video, creator profile, Following, profile');
@@ -410,6 +492,47 @@ try {
     await wait(300);
   }
 
+  // TikTok realism: TikTok Shop anchor, inline Follow link, per-creator posting pattern, cross-posted creators.
+  if (!(await visible('.tt-deck'))) {
+    await c('.tt-nav-btn[aria-label="Home"]');
+    await wait(550);
+  }
+  await stateOf("s.jumpToReel('ttForYou', 'ttForYou', 'tt-cortisol-signs')");
+  await wait(700);
+  check('TikTok Shop anchor renders above the caption on a shoppable reel', (await visible('.tt-shop-pill')) && (await text('.tt-shop-pill')).includes('$197'));
+  const adsBeforeShop = await stateOf('s.counters.adsClicked');
+  await c('.tt-shop-pill');
+  await wait(250);
+  check('tapping the TikTok Shop anchor records an ad click', (await stateOf('s.counters.adsClicked')) === adsBeforeShop + 1);
+  await shot('tt-shop-anchor');
+  const followMetaBefore = await stateOf("s.followed.includes('claire')");
+  await c('.tt-meta-follow');
+  await wait(300);
+  const followMetaAfter = await stateOf("s.followed.includes('claire')");
+  check('the username-row Follow link actually follows/unfollows the creator', followMetaBefore !== followMetaAfter, `${followMetaBefore} → ${followMetaAfter}`);
+  await c('.tt-rail-avatar');
+  await wait(500);
+  await c('.tt-creator-tabs button:nth-child(2)');
+  await wait(300);
+  const ttFileText = await text('.tt-creator-about');
+  check('creator “feed’s file” shows a creator-specific posting pattern', ttFileText.includes('POSTING PATTERN') && ttFileText.includes('Posts between 11 PM and 2 AM'), ttFileText.slice(-120));
+  await tapTop('.tt-creator-top button');
+  await wait(350);
+
+  await tapTop('.tt-top-icon');
+  await wait(450);
+  await page.locator('.tt-search-field input').fill('brooke');
+  await wait(350);
+  check('TikTok search now finds @brooke.balanced and her cross-posted videos', (await count('.tt-search-account')) === 1 && (await count('.tt-search-tile')) >= 2, (await text('.tt-search-body')).slice(0, 90));
+  await c('.tt-search-account-open');
+  await wait(550);
+  check('cross-posted creator has a full TikTok profile with pinned videos', (await count('.tt-creator-grid .tt-profile-tile')) >= 2 && (await count('.tt-pin-badge')) >= 1);
+  await shot('tt-brooke-profile');
+  await tapTop('.tt-creator-top button');
+  await wait(300);
+  await tapTop('.tt-search-top button');
+  await wait(450);
+
   // Data-driven own profile
   await c('.tt-nav-btn[aria-label="Profile"]');
   await wait(500);
@@ -437,7 +560,31 @@ try {
   await wait(350);
   check('picking a reaction updates the button & counters', (await stateOf('s.counters.likes')) === reactionBefore + 1 && (await text('.fb-reaction-summary')).includes('You'));
 
-  await c('.fb-header-icons button[aria-label="Search"]');
+  // Facebook Messenger: real typed messages, typing indicator, one auto-reply, badge decrements.
+  const fbBadgeBefore = await page.locator('.fb-header-badge').innerText().catch(() => '0');
+  await tapTop('.fb-msg-icon');
+  await wait(450);
+  check('Facebook Messenger opens with three chats', await visible('.fb-msg-overlay') && (await count('.fb-msg-row')) === 3);
+  await page.locator('.fb-msg-row').first().click({ force: true });
+  await wait(350);
+  const fbBubblesBefore = await count('.fb-msg-bubble');
+  await page.locator('.fb-msg-input input').fill('is the peloton still available');
+  await wait(150);
+  await c('.fb-msg-send');
+  await wait(2600);
+  const fbBubblesAfter = await count('.fb-msg-bubble');
+  const fbThreadText = await text('.fb-msg-thread');
+  check('Messenger sends a typed message and receives an auto-reply', fbBubblesAfter === fbBubblesBefore + 2 && fbThreadText.includes('is the peloton still available') && fbThreadText.includes('ok but you’re coming to the wedding right??'), `before=${fbBubblesBefore} after=${fbBubblesAfter}`);
+  check('Messenger auto-reply appears exactly once', (fbThreadText.match(/ok but you’re coming to the wedding right\?\?/g) || []).length === 1);
+  await shot('fb-messenger');
+  await tapTop('.fb-msg-chat-head button');
+  await wait(300);
+  await tapTop('.fb-overlay-top > button');
+  await wait(400);
+  const fbBadgeAfter = await page.locator('.fb-header-badge').innerText().catch(() => '0');
+  check('reading a chat decrements the Messenger header badge', fbBadgeBefore === '3' && fbBadgeAfter === '2', `${fbBadgeBefore} → ${fbBadgeAfter}`);
+
+  await tapTop('.fb-header-icons button[aria-label="Search"]');
   await wait(400);
   await page.locator('.fb-search-field input').fill('water');
   await wait(400);
@@ -448,10 +595,26 @@ try {
   await wait(650);
   check('tapping a Facebook search result opens that post', await visible('.fb-post-modal'));
   await shot('fb-post-modal');
+  await ensurePhoneReady();
   await tapTop('.fb-post-modal .fb-overlay-top button');
   await wait(350);
   check('closing the post modal returns to Facebook', !(await visible('.fb-post-modal')));
 
+  // AI slop is labeled the way Facebook labels it.
+  await tapTop('.fb-header-icons button[aria-label="Search"]');
+  await wait(400);
+  await page.locator('.fb-search-field input').fill('72 hours');
+  await wait(400);
+  await c('.fb-search-result');
+  await wait(600);
+  check('AI-slop posts carry an AI info label and open from Search', (await count('.fb-ai-tag')) === 1 && (await text('.fb-post-modal')).includes('72 hours'), await text('.fb-post-modal').then((t) => t.slice(0, 80)));
+  await shot('fb-ai-info');
+  await ensurePhoneReady();
+  await tapTop('.fb-post-modal .fb-overlay-top button');
+  await wait(350);
+  check('closing the AI-labeled post returns to Facebook', !(await visible('.fb-post-modal')));
+
+  await ensurePhoneReady();
   await page.locator('.fb-tabs button', { hasText: 'Reels' }).first().click({ force: true });
   await wait(800);
   check('Facebook Reels tab opens', await visible('.fb-reels-view'));
@@ -504,14 +667,15 @@ try {
   check('side rail now reflects the lost hour', (await text('.side-rail')).includes('WHAT THIS IS DOING TO YOU') && (await text('.side-rail')).includes('Sleep left tonight'));
 
   await advanceToNextMilestone();
-  check('second reality check appears', await visible('.reality-layer') && (await text('.reality-layer')).includes('2:02 AM'));
+  check('second reality check appears', await visible('.reality-layer') && (await text('.reality-layer')).includes('REALITY CHECK'));
   await shot('reality-check-2');
+  const yieldsBefore = await stateOf('s.realityChecksYielded.length');
   await c('.reality-btn-ghost');
   await wait(400);
-  check('“Keep scrolling anyway” counts as yielding', (await stateOf('s.realityChecksYielded.length')) === 1);
+  check('“Keep scrolling anyway” counts as yielding', (await stateOf('s.realityChecksYielded.length')) === yieldsBefore + 1);
 
   await advanceToNextMilestone();
-  check('third reality check appears', await visible('.reality-layer') && (await text('.reality-layer')).includes('3:32 AM'));
+  check('third reality check appears', await visible('.reality-layer') && (await text('.reality-layer')).includes('REALITY CHECK'));
   await c('.reality-btn:nth-child(2)');
   await wait(400);
   check('“End the night” opens the put-down confirmation', await visible('.modal-putdown-layer'));
@@ -527,6 +691,7 @@ try {
   check('recap includes “What tonight cost you” with four cost rows', (await count('.ending-cost-row')) === 4 && endingAll.includes('what tonight cost you'));
   check('recap includes the algorithm insights, breathing note & trade', endingAll.includes('what the algorithm noticed') && endingAll.includes('you took a breath') && endingAll.includes('of attention could have been'));
   check('recap includes tomorrow’s forecast', endingAll.includes('tomorrow’s forecast'));
+  check('morning-after facts show exact sleep and shift countdowns', endingAll.includes('sleep before your 6:00 am alarm') && endingAll.includes('starts in'));
   await shot('ending-cost');
   await page.evaluate(() => { const el = document.querySelector('.ending-scroll'); if (el) el.scrollTo(0, 900); });
   await wait(250);

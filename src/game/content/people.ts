@@ -76,6 +76,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Health & wellness creator', location: 'Austin, TX', link: 'cortisolreset.co/quiz', linkLabel: 'Take the cortisol quiz — $197 reset',
     bio: 'certified nervous system coach • “cortisol face” is real • helping tired women sleep like babies (ironic, I’m awake)',
     archetype: 'wellness hustle / cortisol coach', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Posts between 11 PM and 2 AM, when “cortisol face” anxiety peaks. Five to seven videos a week, always ending in a quiz.',
   },
   marcus: {
     name: 'Dr. Marcus Hale, MD', handle: 'dr.marcus.well', avatar: 'm33', verified: true, followers: '3.4M', following: '180',
@@ -83,6 +84,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Physician · Wellness creator', location: 'Beverly Hills, CA', link: 'drmarcuswell.com/gutreset', linkLabel: 'The Gut Reset — 40% off tonight',
     bio: 'double board-certified physician • talking about what your doctor won’t • seed oils • gut health • code GUT40',
     archetype: 'tiny-mic expert / supplement funnel', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Clips podcast rants into 60-second warnings and posts them after midnight. Four to six a week, almost always with a discount code.',
   },
   hannah: {
     name: 'Hannah Brooks', handle: 'hearthandhannah', avatar: 'w60', verified: true, followers: '2.7M', following: '94',
@@ -90,6 +92,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Digital creator · Homestead', location: 'Bozeman, MT', link: 'hearthandhannah.com/sourdough', linkLabel: 'My sourdough starter guide',
     bio: 'wife, mama of 3, 28 chickens • making a home from scratch • we left the city and never looked back',
     archetype: 'tradwife / homestead', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Posts at 5 AM (sourdough) and again at 10 PM (the “simpler life” reel). Never replies before sunrise.',
   },
   mitch: {
     name: 'Mitch Kowalski', handle: 'mitch.money.moves', avatar: 'm40', verified: false, followers: '890K', following: '27',
@@ -97,6 +100,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Finance · Self-taught investor', location: 'Miami, FL', link: 'discord.gg/moneymoves', linkLabel: 'Free Discord — 40,000 members',
     bio: 'turned $400 into $40k in 6 months • not financial advice • left my 9–5 at 24 • next 10x pinned',
     archetype: 'finance hype bro / market guru', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Live-posts through market hours and again at 1 AM when Asian markets open. Six to eight videos a week; deletes the losses.',
   },
   yasmin: {
     name: 'Yasmin', handle: 'the.breakup.bestie', avatar: 'w72', verified: true, followers: '1.4M', following: '300',
@@ -104,6 +108,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Dating coach', location: 'Los Angeles, CA', link: 'breakupbestie.com/detox', linkLabel: '7-Day Text Detox — free quiz',
     bio: 'dating coach • I’ll fix your love life or make you laugh trying • feminine energy • let them theory • text boundaries',
     archetype: 'dating coach / “if he wanted to, he would”', platforms: ['tiktok'],
+    postingPattern: 'Posts Sunday to Thursday, 10 PM to 1 AM. Every fifth video is a quiz funnel; every sixth is an apology to men.',
   },
   cass: {
     name: 'Cass', handle: 'cleaningwithcass', avatar: 'w82', verified: true, followers: '1.9M', following: '512',
@@ -111,6 +116,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Mom creator · Cleaning & restock', location: 'Nashville, TN', link: 'amzn.to/cass-fridge-bins', linkLabel: 'Everything in my fridge (affiliate links)',
     bio: 'mom of 4 • restock + clean with me • yes I have a favorite child, it’s the dishwasher',
     archetype: 'momfluencer / restock ASMR', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Restocks before her kids wake up (4–6 AM) and posts the evidence after bedtime. Five videos a week, always with a link.',
   },
   sophie: {
     name: 'Sophie', handle: 'softlife.soph', avatar: 'w40', verified: false, followers: '760K', following: '688',
@@ -118,6 +124,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Digital creator', location: 'Toronto, ON', link: 'stan.store/softlifesoph', linkLabel: 'My 5–9 reset workbook — $29',
     bio: 'marketing 9–5 • soft life 5–9 • pilates, matcha, romanticizing my commute • 4:45 AM club',
     archetype: '“that girl” / 5-to-9 soft life', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Films her 4:45 AM routine the night before and schedules it for 6 AM. Weekdays only; “soft” weekends off.',
   },
   owen: {
     name: 'Owen Grant', handle: 'ai.with.owen', avatar: 'm60', verified: true, followers: '560K', following: '120',
@@ -125,6 +132,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Tech creator · AI educator', location: 'Austin, TX', link: 'aiwithowen.com/blueprint', linkLabel: 'DM “AGENCY” for the blueprint',
     bio: 'ex-agency owner → AI automation • I make $28k/mo while I sleep • 7 AI agents run my life • no code',
     archetype: 'AI grifter / course funnel', platforms: ['tiktok'],
+    postingPattern: 'Posts Monday to Friday at 7 AM and 11 PM. Always in a rented office; always “just opened a new spot.”',
   },
   dani: {
     name: 'Dani', handle: 'digitaldetox.dani', avatar: 'w91', verified: true, followers: '980K', following: '214',
@@ -132,6 +140,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Digital wellbeing coach', location: 'Brooklyn, NY', link: 'digitaldetoxdani.com/braindump', linkLabel: 'Free “Why am I still scrolling?” quiz',
     bio: 'screen-time coach • I help you get offline • posting from my phone at 2am (the irony is the point)',
     archetype: 'anti-doomscroll meta creator', platforms: ['tiktok'],
+    postingPattern: 'Posts “put your phone down” videos between 11 PM and 2 AM, from her phone. Nightly.',
   },
   sienna: {
     name: 'Sienna Cole', handle: 'sienna.spills', avatar: 'w25', verified: true, followers: '2.2M', following: '350',
@@ -139,6 +148,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Pop culture commentator', location: 'New York, NY', link: 'youtube.com/siennaspills', linkLabel: 'Today’s 40-minute video essay',
     bio: 'the internet’s group chat • I watch the 3-hour apology video so you don’t have to • new spill every night',
     archetype: 'drama commentator / apology-video recapper', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Goes live the moment a Notes-app apology drops, then posts the recap 20 minutes later. Three to five a week, usually after midnight.',
   },
   roman: {
     name: 'Roman Kale', handle: 'roman.lifts', avatar: 'm25', verified: true, followers: '1.1M', following: '76',
@@ -146,6 +156,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Fitness · Looksmaxxing coach', location: 'Venice, CA', link: 'romanlifts.com/jawline', linkLabel: 'Escape the friend zone in 90 days',
     bio: 'looksmaxxing • 6’3 • helping men fix their jawline, sleep and aura • code ROMAN',
     archetype: 'looksmaxxing / hyper-masculine fitness', platforms: ['tiktok'],
+    postingPattern: 'Posts gym content at 5 AM and jawline “proof” at 11 PM. Daily, except when the lighting is bad.',
   },
   kenji: {
     name: 'Kenji', handle: 'slurp.with.kenji', avatar: 'm72', verified: false, followers: '1.3M', following: '132',
@@ -153,6 +164,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Food creator', location: 'Los Angeles, CA', link: 'midnightplates.cooking', linkLabel: 'Midnight plates zine — 12 recipes',
     bio: 'midnight recipes for people who eat at 1am • no talking, just eating • 1am is a valid dinner time',
     archetype: 'comfort cooking / no-talking ASMR', platforms: ['tiktok', 'instagram'],
+    postingPattern: 'Posts after 11 PM — when dinner becomes “content” — and never before noon. Four nights a week.',
   },
   camille: {
     name: 'Camille Laurent', handle: 'camille.curated', avatar: 'w14', verified: true, followers: '1.4M', following: '486',
@@ -160,6 +172,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Digital creator · Quiet luxury', location: 'Paris → New York', link: 'camillecurated.com/journal', linkLabel: 'My packing list (and where I stayed)',
     bio: 'quiet luxury • Paris → NYC • collecting moments (and bags) • Gstaad photo diary is up',
     archetype: 'quiet luxury / old-money aesthetic', platforms: ['instagram'],
+    postingPattern: 'Posts from whichever time zone makes the light look best. Three times a week, usually when New York is asleep.',
   },
   brooke: {
     name: 'Brooke', handle: 'brooke.balanced', avatar: 'w97', verified: true, followers: '428K', following: '1,204',
@@ -167,6 +180,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Wellness creator · Biohacking', location: 'Venice, CA → Bali', link: 'brooke-balanced.com/glucose', linkLabel: 'My $4,000 gut reset protocol',
     bio: 'sleepmaxxing • glucose tracking • my CGM is my only personality trait • 5am non-negotiables',
     archetype: 'biohacker / sleepmaxxer', platforms: ['instagram', 'tiktok'],
+    postingPattern: 'Tracks her sleep on camera, edits it at midnight, posts before her 5 AM “non-negotiables.” Daily CGM updates.',
   },
   dev: {
     name: 'Dev Shah', handle: 'dev.builds', avatar: 'm2', verified: true, followers: '54K', following: '912',
@@ -174,6 +188,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Entrepreneur · Founder', location: 'San Francisco, CA', link: 'devbuilds.substack.com', linkLabel: 'Building in public — week 47',
     bio: 'founder • 2x exited (one was a coffee cart) • raised $12M to fix meetings • writing checks @halcyon',
     archetype: 'startup founder / build-in-public', platforms: ['instagram'],
+    postingPattern: 'Builds in public Monday to Friday, 9 AM to 11 PM. Funding news always breaks at 11:58 PM.',
   },
   priya: {
     name: 'Priya Nair', handle: 'priya.planted', avatar: 'w6', verified: false, followers: '86K', following: '1,480',
@@ -181,6 +196,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Digital creator', location: 'New York, NY', link: 'linktr.ee/priyaplanted', linkLabel: 'What I spend in a week (full breakdown)',
     bio: 'marketing by day • content by night • nyc renter • what I spend in a week ↓ • unhinged captions, affordable taste',
     archetype: 'corporate UGC girl / “what I spend”', platforms: ['instagram', 'tiktok'],
+    postingPattern: 'Posts her “what I spend” recaps on Sunday nights, then answers budget questions from work on Monday.',
   },
   zoe: {
     name: 'Zoe & Ziggy', handle: 'zoeandziggy', avatar: 'w17', verified: true, followers: '312K', following: '201',
@@ -188,6 +204,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Travel couple · Van life', location: 'Somewhere in Baja, Mexico', link: 'zoeandziggy.com/van-tour', linkLabel: 'Our van tour + budget breakdown',
     bio: 'we quit our jobs to see the world 🚐 34 countries • ziggy is the dog • yes we shower (sometimes)',
     archetype: 'van life couple / quit-your-job travel', platforms: ['instagram'],
+    postingPattern: 'Posts from the road whenever the van finds signal — usually 9–11 PM Pacific. Two to three times a week.',
   },
   ari: {
     name: 'Ari', handle: 'ari.after.hours', avatar: 'm7', verified: false, followers: '204K', following: '731',
@@ -195,6 +212,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'DJ · Nightlife creator', location: 'Brooklyn, NY', link: 'ari-about.example/tour', linkLabel: 'Tour dates + dumpling map',
     bio: 'DJ • I only exist after 11pm • night in my life → 4am dumplings → 6am sunrise • nyc',
     archetype: 'nightlife DJ / after-hours', platforms: ['instagram'],
+    postingPattern: 'Posts after her set ends, around 3–5 AM. Her only morning posts are the sunrises she hasn’t slept through.',
   },
   dylan: {
     name: 'Dylan', handle: 'dylan.lifts', avatar: 'm14', verified: false, followers: '196K', following: '311',
@@ -202,6 +220,7 @@ export const PEOPLE: Record<string, Person> = {
     category: 'Fitness coach', location: 'Austin, TX', link: 'dylanlifts.co/75hard', linkLabel: '75 Hard-ish — free checklist',
     bio: 'coach • 75 hard, 4am, creatine maxxing • I’ll be nice to you at the gym',
     archetype: 'gym bro / 75 Hard', platforms: ['instagram', 'tiktok'],
+    postingPattern: 'Morning gym clips at 6 AM, 75 Hard-ish confessions at 10 PM. Daily until he skips a day, then a “reset” post.',
   },
 
   // ── Facebook · 2026 additions ───────────────────────────────────────────

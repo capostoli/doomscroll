@@ -106,6 +106,8 @@ export interface Person {
   platforms?: AppId[];
   /** How many accounts this creator follows (fallback derived if omitted). */
   followersExact?: number;
+  /** Satirical note on when/how often this creator posts (shown in the feed's file). */
+  postingPattern?: string;
 }
 
 export interface CommentSeed {
@@ -180,6 +182,12 @@ export interface ReelItem {
   captionTheme?: 'dark' | 'light';
   location?: string;
   filter?: 'none' | 'warm' | 'cool' | 'noir' | 'vivid' | 'vhs';
+  /** Platform AI-generated content label (TikTok / Instagram / Facebook). */
+  aiGenerated?: boolean;
+  /** Pinned on the creator's video grid. */
+  pinned?: boolean;
+  /** TikTok Shop product anchor shown above the caption. */
+  product?: { name: string; price: string; sold?: string };
 }
 
 export interface PostItem {
@@ -210,6 +218,12 @@ export interface PostItem {
   durationLabel?: string;
   featured?: CommentSeed;
   event?: { title: string; date: string; place: string };
+  /** Platform AI-generated content label. */
+  aiGenerated?: boolean;
+  /** Pinned on the creator's profile grid. */
+  pinned?: boolean;
+  /** Creator key for a collab post (shown as "handle and @collab"). */
+  collabWith?: string;
 }
 
 export type ContentItem = ReelItem | PostItem;

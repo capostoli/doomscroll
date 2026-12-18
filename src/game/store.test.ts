@@ -5,6 +5,7 @@ import { PEOPLE } from './content/people';
 import { REALITY_MILESTONES, computeDoomIndex, computeNightCost, doomBand, computeFeedMix, computeBodyReadout } from './content/danger';
 import { computeAlgorithmReasons, computeEndingInsights, computeVerdict, creatorsForApp, instagramItemsBy, tiktokItemsBy } from './helpers';
 import { START_MIN, END_MIN } from '../utils/time';
+import { PHOTO_LIBRARY } from '../components/os/MiniApps';
 import type { ContentItem, ReelItem, PostItem } from './types';
 
 // Every file shipped under public/ (Vite resolves these glob keys at build/test time).
@@ -101,6 +102,58 @@ describe('content integrity (2026 roster + originals)', () => {
     expect(creatorsForApp('tiktok')).toContain('claire');
     expect(instagramItemsBy('camille').length).toBeGreaterThanOrEqual(2);
   });
+
+  it('gives every 2026 creator a distinct posting pattern', () => {
+    const newCreators = ['claire', 'marcus', 'hannah', 'mitch', 'yasmin', 'cass', 'sophie', 'owen', 'dani', 'sienna', 'roman', 'kenji', 'camille', 'brooke', 'dev', 'priya', 'zoe', 'ari', 'dylan'];
+    for (const key of newCreators) {
+      expect(PEOPLE[key].postingPattern, key).toBeTruthy();
+      expect((PEOPLE[key].postingPattern || '').length, key).toBeGreaterThan(40);
+    }
+    const patterns = new Set(newCreators.map((k) => PEOPLE[k].postingPattern));
+    expect(patterns.size).toBe(newCreators.length);
+  });
+
+  it('never claims a creator posts on an app where they have no content', () => {
+    const fbKeys = new Set([...ALL_FB_POSTS, ...ALL_FB_REELS].map((i) => (i.kind === 'reel' ? i.creator : i.author)));
+    const missing: string[] = [];
+    for (const [key, person] of Object.entries(PEOPLE)) {
+      for (const app of person.platforms || []) {
+        const has = app === 'tiktok' ? tiktokItemsBy(key).length > 0
+          : app === 'instagram' ? instagramItemsBy(key).length > 0
+            : fbKeys.has(key);
+        if (!has) missing.push(`${key}: ${app}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('ships the cross-posted 2026 additions, collabs, pinned posts, shop anchors and AI labels', () => {
+    const byId = new Map(all.map((i) => [i.id, i]));
+    for (const id of ['tt-brooke-glucose', 'tt-brooke-bali', 'tt-priya-spend', 'tt-priya-desk', 'tt-dylan-75hard', 'tt-dylan-checkin', 'igp-mitch-loss', 'igp-cass-fridge', 'igp-sophie-59', 'igp-hannah-kenji-collab']) {
+      expect(byId.get(id), id).toBeTruthy();
+    }
+    expect(tiktokItemsBy('brooke').length).toBeGreaterThanOrEqual(2);
+    expect(tiktokItemsBy('priya').length).toBeGreaterThanOrEqual(2);
+    expect(tiktokItemsBy('dylan').length).toBeGreaterThanOrEqual(2);
+    expect(instagramItemsBy('mitch').length).toBeGreaterThanOrEqual(1);
+    expect(instagramItemsBy('cass').length).toBeGreaterThanOrEqual(1);
+    expect(instagramItemsBy('sophie').length).toBeGreaterThanOrEqual(1);
+
+    const collab = byId.get('igp-hannah-kenji-collab') as PostItem;
+    expect(collab.collabWith).toBe('kenji');
+    expect(PEOPLE[collab.collabWith!]).toBeTruthy();
+    const cortisol = byId.get('tt-cortisol-signs') as ReelItem;
+    expect(cortisol.pinned).toBe(true);
+    expect(cortisol.product?.price).toBe('$197');
+    expect((byId.get('fb-tammy-parasite') as PostItem).aiGenerated).toBe(true);
+    expect((byId.get('fb-buzz-slop') as PostItem).aiGenerated).toBe(true);
+  });
+
+  it('ships local assets for every photo in the Photos app library', () => {
+    const missing = PHOTO_LIBRARY.filter((name) => !PUBLIC_FILES.has(`assets/media/${name}.jpg`));
+    expect(missing).toEqual([]);
+    expect(PHOTO_LIBRARY.length).toBeGreaterThanOrEqual(24);
+  });
 });
 
 describe('adaptive feed & engagement store', () => {
@@ -162,6 +215,28 @@ describe('adaptive feed & engagement store', () => {
     s().resolveRealityCheck('putdown');
     expect(s().realityCheck).toBeNull();
     expect(s().modal).toBe('putdown');
+  });
+
+  it('tracks read mail, Instagram DMs and Facebook chats once each, and counts a share once per item', () => {
+    const s = () => useGame.getState();
+    s().markMailRead(0);
+    s().markMailRead(0);
+    s().markMailRead(1);
+    expect(s().readMailIds).toEqual([0, 1]);
+    s().markDmRead('claudia');
+    s().markDmRead('claudia');
+    expect(s().dmRead).toEqual(['claudia']);
+    s().markFbChatRead('ashley');
+    s().markFbChatRead('ashley');
+    expect(s().fbChatsRead).toEqual(['ashley']);
+
+    s().engage('tt-cortisol-signs', 'share');
+    s().engage('tt-cortisol-signs', 'share');
+    expect(s().counters.shares).toBe(1);
+    expect(s().interactions['tt-cortisol-signs']?.shared).toBe(true);
+    const timeAfterFirstShare = s().timeMin;
+    s().engage('tt-cortisol-signs', 'share');
+    expect(s().timeMin).toBe(timeAfterFirstShare);
   });
 
   it('finishGame snapshots the night and computeNightCost produces a 4-row invoice', () => {

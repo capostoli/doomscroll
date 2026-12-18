@@ -64,6 +64,7 @@ export function FakeKeyboard({
               <button
                 type="button"
                 className={`kb-key kb-fn kb-shift ${shift ? 'kb-active' : ''}`}
+                aria-label="Shift"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => setShift((s) => !s)}
               >
@@ -95,7 +96,7 @@ export function FakeKeyboard({
           <button type="button" className="kb-key kb-fn kb-wide" onPointerDown={(e) => e.preventDefault()} onClick={() => setNumbers((n) => !n)}>
             {numbers ? 'ABC' : '123'}
           </button>
-          <button type="button" className="kb-key kb-fn" onPointerDown={(e) => e.preventDefault()} onClick={() => press(value ? '🙂' : '😭')}>
+          <button type="button" className="kb-key kb-fn" aria-label="Emoji" onPointerDown={(e) => e.preventDefault()} onClick={() => press(value ? '🙂' : '😭')}>
             <span className="kb-emoji">☺</span>
           </button>
           <button type="button" className="kb-key kb-space" onPointerDown={(e) => e.preventDefault()} onClick={() => press(' ')}>

@@ -109,6 +109,9 @@ function makeSession() {
     algorithmsOpened: 0,
     searchCount: 0,
     lowestFocus: 92,
+    readMailIds: [] as number[],
+    dmRead: [] as string[],
+    fbChatsRead: [] as string[],
   };
 }
 
@@ -266,6 +269,9 @@ interface AppState {
   algorithmsOpened: number;
   searchCount: number;
   lowestFocus: number;
+  readMailIds: number[];
+  dmRead: string[];
+  fbChatsRead: string[];
   // prefs
   custom: Customization;
   soundOn: boolean;
@@ -310,6 +316,9 @@ interface AppState {
   registerAlgorithmOpen: () => void;
   registerSearch: () => void;
   resetInterests: () => void;
+  markMailRead: (index: number) => void;
+  markDmRead: (key: string) => void;
+  markFbChatRead: (key: string) => void;
 }
 
 const prefs = loadPrefs();
@@ -664,12 +673,15 @@ export const useGame = create<AppState>((set, get) => ({
         break;
       }
       case 'share': {
-        next.shared = true;
-        counters.shares += 1;
-        addInterest(2.6);
-        advance = 2;
-        sound.messageOut();
-        haptic(10);
+        // A share counts once per item; re-sending to another friend shouldn't multiply the signal.
+        if (!cur.shared) {
+          next.shared = true;
+          counters.shares += 1;
+          addInterest(2.6);
+          advance = 2;
+          sound.messageOut();
+          haptic(10);
+        }
         break;
       }
       case 'repost': {
@@ -792,6 +804,24 @@ export const useGame = create<AppState>((set, get) => ({
   registerAlgorithmOpen: () => set({ algorithmsOpened: get().algorithmsOpened + 1 }),
 
   registerSearch: () => set({ searchCount: get().searchCount + 1 }),
+
+  markMailRead: (index) => {
+    const s = get();
+    if (s.readMailIds.includes(index)) return;
+    set({ readMailIds: [...s.readMailIds, index] });
+  },
+
+  markDmRead: (key) => {
+    const s = get();
+    if (s.dmRead.includes(key)) return;
+    set({ dmRead: [...s.dmRead, key] });
+  },
+
+  markFbChatRead: (key) => {
+    const s = get();
+    if (s.fbChatsRead.includes(key)) return;
+    set({ fbChatsRead: [...s.fbChatsRead, key] });
+  },
 
   resetInterests: () => {
     set({ interests: {} });

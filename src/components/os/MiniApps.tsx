@@ -9,6 +9,7 @@ import {
 import { useGame } from '../../game/store';
 import { PEOPLE, MEDIA, personAvatar } from '../../game/content/people';
 import { clockParts, dateInfo, formatDuration, hoursUntilAlarm, START_MIN } from '../../utils/time';
+import { INITIAL_MAIL_UNREAD } from '../../game/content/config';
 import { FakeKeyboard } from '../shared/FakeKeyboard';
 import { OSAppIcon } from '../shared/Icons';
 import { sound } from '../../utils/sound';
@@ -160,8 +161,8 @@ export function MessagesMini() {
         <div className="messages-head">
           <h1>Messages</h1>
           <div className="messages-head-icons">
-            <button type="button" className="blue-txt" onClick={() => setActiveId('alex')}>Edit</button>
-            <button type="button" onClick={() => sound.tap()}><SquarePen size={22} /></button>
+            <button type="button" className="blue-txt" onClick={() => { sound.tap(); useGame.getState().pushToast('Edit: you cannot unsend the last three hours.', 'edit'); }}>Edit</button>
+            <button type="button" aria-label="New message" onClick={() => { sound.tap(); useGame.getState().pushToast('New message: to whom? Everyone is asleep.', 'edit'); }}><SquarePen size={22} /></button>
           </div>
         </div>
         <div className="mini-search"><Search size={15} /><span>Search</span><Mic size={15} /></div>
@@ -189,7 +190,7 @@ export function MessagesMini() {
 
 /* ─────────────────────────  PHOTOS  ───────────────────────── */
 
-const PHOTO_LIBRARY = ['city_night', 'cat2', 'coffee', 'golden', 'pizza', 'beach', 'fashion', 'pancakes', 'santorini', 'rain', 'forest', 'books', 'latte', 'dog', 'paris', 'bowl', 'space', 'japan', 'friends', 'lake', 'clothes', 'cafe', 'gym2', 'mountain_lake'];
+export const PHOTO_LIBRARY = ['city_night', 'cat2', 'coffee', 'golden', 'pizza', 'beach', 'fashion', 'pancakes', 'santorini', 'rain', 'forest', 'books', 'latte', 'dog', 'paris', 'bowl', 'space', 'japan', 'italy', 'lake', 'clothes', 'cafe', 'gym2', 'mountain_lake'];
 
 export function PhotosMini() {
   useTone('black');
@@ -363,34 +364,45 @@ export function CalendarMini() {
   useTone('black');
   const dateBase = useGame((s) => s.dateBase);
   const timeMin = useGame((s) => s.timeMin);
-  const [selectedDay, setSelectedDay] = useState(dateBase.getDate());
-  const year = dateBase.getFullYear();
-  const month = dateBase.getMonth();
-  const monthName = dateBase.toLocaleString('en-US', { month: 'long' });
-  const firstDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = dateBase.getDate();
   const dayOffset = timeMin >= 1440 ? 1 : 0;
-  const next = dateInfo(dateBase, 1);
+  const todayDate = useMemo(() => new Date(dateBase.getFullYear(), dateBase.getMonth(), dateBase.getDate() + dayOffset), [dateBase, dayOffset]);
+  const viewYear = todayDate.getFullYear();
+  const viewMonth = todayDate.getMonth();
+  const todayDay = todayDate.getDate();
+  const [selectedDay, setSelectedDay] = useState(todayDay);
+  const monthName = todayDate.toLocaleString('en-US', { month: 'long' });
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const cells: Array<number | null> = [...Array.from({ length: firstDow }, () => null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const events = selectedDay === today
-    ? [{ time: '11:47 PM', title: 'Bedtime? (ignored)', color: '#FF9500' }, { time: '12:00 AM', title: 'Wind-down alarm', color: '#FF3B30' }]
-    : selectedDay === next.day
-      ? [{ time: '6:00 AM', title: 'Wake up', color: '#AF52DE' }, { time: '9:00 AM', title: 'Opening shift · Work', color: '#FF3B30' }]
+  const diffDays = Math.round((new Date(viewYear, viewMonth, selectedDay).getTime() - todayDate.getTime()) / 86400000);
+  const wakeEvents = [
+    { time: '6:00 AM', title: 'Wake up', color: '#AF52DE' },
+    { time: '9:00 AM', title: 'Opening shift · Work', color: '#FF3B30' },
+  ];
+  const events = diffDays === 0
+    ? dayOffset === 0
+      ? [{ time: '11:47 PM', title: 'Bedtime? (ignored)', color: '#FF9500' }, { time: '12:00 AM', title: 'Wind-down alarm', color: '#FF3B30' }]
+      : wakeEvents
+    : diffDays === 1
+      ? wakeEvents
       : [];
+  const goToday = () => { setSelectedDay(todayDay); sound.tap(); };
   return (
     <div className="mini-app mini-calendar">
       <div className="mini-pad">
-        <div className="cal-head"><div><h1>{monthName} <span>{year}</span></h1><p>Today is {dateInfo(dateBase, dayOffset).full}</p></div><div className="cal-head-icons"><button type="button" className="blue-txt">Today</button><button type="button"><Plus size={22} /></button></div></div>
+        <div className="cal-head"><div><h1>{monthName} <span>{viewYear}</span></h1><p>Today is {dateInfo(dateBase, dayOffset).full}</p></div><div className="cal-head-icons"><button type="button" className="blue-txt" onClick={goToday}>Today</button><button type="button" aria-label="New event" onClick={() => { useGame.getState().pushToast('New event: “Sleep (tentative)” — tomorrow at 12:01 AM.', 'calendar'); }}><Plus size={22} /></button></div></div>
         <div className="cal-dow">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <span key={i}>{d}</span>)}</div>
         <div className="cal-grid">
-          {cells.map((d, i) => (
-            <button type="button" key={i} className={`cal-cell ${d === null ? 'empty' : ''} ${d === selectedDay ? 'selected' : ''} ${d === today + dayOffset ? 'today' : ''}`} onClick={() => d && setSelectedDay(d)}>
-              {d && <span>{d}</span>}
-              {d === today && <i style={{ background: '#FF9500' }} />}
-              {d === next.day && <i style={{ background: '#FF3B30' }} />}
-            </button>
-          ))}
+          {cells.map((d, i) => {
+            const offset = d === null ? null : d - todayDay;
+            return (
+              <button type="button" key={i} className={`cal-cell ${d === null ? 'empty' : ''} ${d === selectedDay ? 'selected' : ''} ${d === todayDay ? 'today' : ''}`} onClick={() => d && setSelectedDay(d)}>
+                {d && <span>{d}</span>}
+                {offset === 0 && <i style={{ background: '#FF9500' }} />}
+                {offset === 1 && <i style={{ background: '#FF3B30' }} />}
+              </button>
+            );
+          })}
         </div>
         <div className="cal-events">
           <div className="cal-events-date">{monthName} {selectedDay}</div>
@@ -409,11 +421,28 @@ export function CalendarMini() {
 export function WeatherMini() {
   useTone('white');
   const timeMin = useGame((s) => s.timeMin);
+  const dateBase = useGame((s) => s.dateBase);
   const elapsed = timeMin - START_MIN;
+  const dayOffset = timeMin >= 1440 ? 1 : 0;
   const isDawn = elapsed >= 313;
   const temp = elapsed >= 313 ? 6 : elapsed >= 150 ? 9 : 12;
-  const hours = Array.from({ length: 7 }, (_, i) => ({ h: ((Math.floor(timeMin / 60) + i) % 24), t: Math.round(temp - i * 0.7 + (elapsed > 240 ? 1 : 0)), icon: i < 4 ? 'moon' : 'sun' }));
-  const days = [['Today', isDawn ? 'sun' : 'moon', 9, 4], ['Thu', 'sun', 10, 4], ['Fri', 'rain', 8, 3], ['Sat', 'cloud', 11, 5], ['Sun', 'sun', 13, 6], ['Mon', 'cloud', 12, 6], ['Tue', 'rain', 9, 5]] as const;
+  const hours = Array.from({ length: 7 }, (_, i) => {
+    const abs = timeMin + i * 60;
+    const cp = clockParts(abs);
+    return {
+      label: i === 0 ? 'Now' : `${cp.hourLabel.replace(' ', '')}`,
+      t: Math.round(temp - i * 0.7 + (elapsed > 240 ? 1 : 0)),
+      icon: isDawn ? 'sun' : i < 4 ? 'moon' : 'sun',
+    };
+  });
+  // The 10-day forecast starts with today, then real weekday names starting tomorrow.
+  const restPattern: Array<[string, number, number]> = [
+    ['sun', 10, 4], ['rain', 8, 3], ['cloud', 11, 5], ['sun', 13, 6], ['cloud', 12, 6], ['rain', 9, 5],
+  ];
+  const days: Array<[string, string, number, number]> = [
+    ['Today', isDawn ? 'sun' : 'moon', 9, 4],
+    ...restPattern.map(([icon, hi, lo], i): [string, string, number, number] => [dateInfo(dateBase, dayOffset + 1 + i).weekday.slice(0, 3), icon, hi, lo]),
+  ];
   const wi = (k: string, size = 18) => k === 'sun' ? <Sun size={size} /> : k === 'rain' ? <CloudRain size={size} /> : k === 'cloud' ? <Cloud size={size} /> : <Moon size={size} />;
   return (
     <div className="mini-app mini-weather">
@@ -431,7 +460,7 @@ export function WeatherMini() {
           <div className="weather-card-q">Clear skies will continue all night. Sunrise at 5:42 AM.</div>
           <div className="weather-hourly">
             {hours.map((h, i) => (
-              <div key={i} className="wh-item"><span>{h.h === 0 ? '12AM' : h.h > 12 ? `${h.h - 12}PM` : h.h === 12 ? '12PM' : `${h.h}${h.h < 12 ? 'AM' : 'PM'}`}</span>{wi(h.icon, 16)}<strong>{Math.round(h.t)}°</strong></div>
+              <div key={i} className={`wh-item ${i === 0 ? 'is-now' : ''}`}><span>{h.label}</span>{wi(h.icon, 16)}<strong>{Math.round(h.t)}°</strong></div>
             ))}
           </div>
         </div>
@@ -457,6 +486,9 @@ export function WeatherMini() {
 
 export function CameraMini() {
   useTone('white');
+  const timeMin = useGame((s) => s.timeMin);
+  const elapsed = timeMin - START_MIN;
+  const camClock = clockParts(timeMin);
   const [mode, setMode] = useState<'PHOTO' | 'VIDEO' | 'PORTRAIT'>('PHOTO');
   const [flash, setFlash] = useState(false);
   const [count, setCount] = useState(0);
@@ -476,7 +508,7 @@ export function CameraMini() {
         <div className="cam-viewfinder-dark" />
         <div className="cam-grid-lines"><i /><i /><i /><i /></div>
         <div className="cam-focus-box" />
-        <div className="cam-caption">YOU · 1:14 AM · STILL IN BED</div>
+        <div className="cam-caption">YOU · {camClock.label} · {elapsed >= 180 ? 'STILL AWAKE' : 'STILL IN BED'}</div>
       </div>
       <div className="cam-modes">{(['VIDEO', 'PHOTO', 'PORTRAIT'] as const).map((m) => <button type="button" key={m} className={mode === m ? 'active' : ''} onClick={() => { setMode(m); sound.tap(); }}>{m}</button>)}</div>
       <div className="cam-controls">
@@ -624,7 +656,10 @@ const EMAILS = [
 export function MailMini() {
   useTone('black');
   const [open, setOpen] = useState<number | null>(null);
-  const [read, setRead] = useState<Record<number, boolean>>({});
+  const readMailIds = useGame((s) => s.readMailIds);
+  const markMailRead = useGame((s) => s.markMailRead);
+  const unreadCount = Math.max(0, INITIAL_MAIL_UNREAD - readMailIds.filter((i) => EMAILS[i]?.unread).length);
+  const isRead = (i: number) => readMailIds.includes(i);
   if (open !== null) {
     const e = EMAILS[open];
     return (
@@ -641,11 +676,11 @@ export function MailMini() {
   return (
     <div className="mini-app mini-mail">
       <div className="mini-pad">
-        <div className="mail-head"><div><h1>Inbox</h1><span>37 unread</span></div><div className="mail-head-icons"><button type="button"><SquarePen size={21} /></button><button type="button"><Search size={21} /></button></div></div>
+        <div className="mail-head"><div><h1>Inbox</h1><span>{unreadCount} unread</span></div><div className="mail-head-icons"><button type="button" aria-label="New message" onClick={() => sound.tap()}><SquarePen size={21} /></button><button type="button" aria-label="Search mail" onClick={() => sound.tap()}><Search size={21} /></button></div></div>
         <div className="mail-list">
           {EMAILS.map((e, i) => (
-            <button type="button" key={e.subject} className={`mail-row ${e.unread && !read[i] ? 'unread' : ''}`} onClick={() => { setRead((r) => ({ ...r, [i]: true })); setOpen(i); sound.tap(); }}>
-              <span className="mail-dot" style={{ opacity: e.unread && !read[i] ? 1 : 0, background: '#007AFF' }} />
+            <button type="button" key={e.subject} className={`mail-row ${e.unread && !isRead(i) ? 'unread' : ''}`} onClick={() => { if (e.unread) markMailRead(i); setOpen(i); sound.tap(); }}>
+              <span className="mail-dot" style={{ opacity: e.unread && !isRead(i) ? 1 : 0, background: '#007AFF' }} />
               <div className="mail-row-body">
                 <div className="mail-row-top"><strong>{e.from}</strong><span>{e.time} <ChevronRight size={12} /></span></div>
                 <div className="mail-subject">{e.subject}</div>

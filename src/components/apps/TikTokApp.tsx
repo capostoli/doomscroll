@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Heart, MessageCircle, Bookmark, Share, Play, Search, Plus, Home, Users, Tv, Music2, ChevronLeft, Settings,
   MoreHorizontal, Edit3, UserPlus, Lock, Eye, Grid3x3, Repeat2, X, Check, Sparkles,
-  Clock, Link2, MapPin, Flame,
+  Clock, Link2, MapPin, Flame, ShoppingBag, Pin, ChevronRight,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { getAuthor, authorAvatar, authorKey, tiktokItemsBy, creatorsForApp, creatorLikesLabel, isReel } from '../../game/helpers';
@@ -116,10 +116,10 @@ function TikTokPages({
   const inboxRows = [
     { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “this is so real”', time: '2m', thumb: 'assets/media/santorini.jpg', unread: true, kind: 'likes' },
     { img: 'assets/avatars/m32.jpg', name: 'Daily Brief Now', text: 'replied to your comment: “Source?”', time: '14m', thumb: 'assets/media/city_night.jpg', unread: true, kind: 'comments' },
-    { img: 'assets/avatars/w32.jpg', name: 'datingdiary', text: 'started following you', time: '1h', unread: true, kind: 'followers', followBack: true },
+    { img: 'assets/avatars/w32.jpg', name: 'datingdiary', text: 'started following you', time: '1h', unread: true, kind: 'followers', followBack: true, followKey: 'nia' },
     { img: 'assets/avatars/m57.jpg', name: 'deeppill.podcast', text: 'liked your comment “what water bottle”', time: '1h', unread: true, kind: 'likes' },
     { img: 'assets/avatars/w44.jpg', name: 'chloe.talks', text: 'replied to your comment: “2016 was 10 years ago?!”', time: '2h', unread: false, kind: 'comments' },
-    { img: 'assets/avatars/m11.jpg', name: '4am.bro', text: 'started following you', time: '3h', unread: false, kind: 'followers', followBack: true },
+    { img: 'assets/avatars/m11.jpg', name: '4am.bro', text: 'started following you', time: '3h', unread: false, kind: 'followers', followBack: true, followKey: 'cole' },
     { img: 'assets/avatars/w90.jpg', name: 'redflag.radio', text: 'liked your comment “#4 is the one”', time: '4h', unread: false, kind: 'likes' },
   ];
   const filteredInbox = inboxRows.filter((r) => inboxFilter === 'all' || r.kind === inboxFilter);
@@ -181,10 +181,25 @@ function TikTokPages({
                 <div className="tt-inbox-name">{r.name} <span>· {r.time}</span></div>
                 <div className="tt-inbox-text">{r.text}</div>
                 {r.kind === 'followers' && r.followBack && (
-                  <button type="button" className="tt-followback" onClick={() => pushToast('You followed back. Bold at this hour.', 'userCheck')}>Follow back</button>
+                  (() => {
+                    const on = !!r.followKey && followed.includes(r.followKey);
+                    return (
+                      <button
+                        type="button"
+                        className={`tt-followback ${on ? 'on' : ''}`}
+                        onClick={() => {
+                          if (!r.followKey) return;
+                          toggleFollowAuthor(r.followKey);
+                          pushToast(on ? `Unfollowed @${r.name}` : `Followed back @${r.name}. Bold at this hour.`, 'userCheck', on ? 'default' : 'good');
+                        }}
+                      >
+                        {on ? 'Following' : 'Follow back'}
+                      </button>
+                    );
+                  })()
                 )}
               </div>
-              {r.thumb ? <img className="tt-inbox-thumb" src={r.thumb} alt="" /> : r.kind === 'followers' ? <button type="button" className="tt-inbox-avatar-btn" onClick={() => pushToast('Followed back.', 'userCheck')}><img src={r.img} alt="" /></button> : null}
+              {r.thumb ? <img className="tt-inbox-thumb" src={r.thumb} alt="" /> : r.kind === 'followers' ? <button type="button" className="tt-inbox-avatar-btn" aria-label={`Open @${r.name} profile`} onClick={() => r.followKey && onOpenCreator(r.followKey)}><img src={r.img} alt="" /></button> : null}
             </div>
           ))}
           {!filteredInbox.length && <div className="tt-empty">Nothing here yet. Give it a minute.</div>}
@@ -372,7 +387,11 @@ function CreatorProfile({ creatorKey, onClose, onOpenReel }: { creatorKey: strin
   const toggleFollowAuthor = useGame((s) => s.toggleFollowAuthor);
   const pushToast = useGame((s) => s.pushToast);
   const [tab, setTab] = useState<'videos' | 'about'>('videos');
-  const items = useMemo(() => tiktokItemsBy(creatorKey), [creatorKey]);
+  const items = useMemo(() => {
+    const raw = tiktokItemsBy(creatorKey);
+    return [...raw].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  }, [creatorKey]);
+  const hasExplicitPin = items.some((it) => it.pinned);
   const isFollowing = followedKeys.includes(creatorKey);
   const likesLabel = items.length ? creatorLikesLabel(items) : '—';
   const followingLabel = p.following || '286';
@@ -434,6 +453,7 @@ function CreatorProfile({ creatorKey, onClose, onOpenReel }: { creatorKey: strin
               <button type="button" key={it.id + i} className="tt-profile-tile" data-item-id={it.id} onClick={() => { sound.tap(); onOpenReel(it.id); }} aria-label={`Play video by ${p.handle}`}>
                 <img src={it.media} alt="" />
                 <span><Play size={11} fill="#fff" /> {formatCount(Math.round(it.likes / 7))}</span>
+                {(it.pinned || (i === 0 && items.length > 1 && !hasExplicitPin)) && <em className="tt-pin-badge"><Pin size={9} fill="currentColor" /> Pinned</em>}
               </button>
             ))}
           </div>
@@ -452,7 +472,7 @@ function CreatorProfile({ creatorKey, onClose, onOpenReel }: { creatorKey: strin
           </div>
           <div className="tt-creator-file">
             <div className="tt-creator-file-head"><Clock size={13} /> POSTING PATTERN</div>
-            <p>Most active late at night, when tired brains engage more with simple, emotional, unresolved posts. The account is, statistically, awake when you are.</p>
+            <p>{p.postingPattern || 'Most active late at night, when tired brains engage more with simple, emotional, unresolved posts. The account is, statistically, awake when you are.'}</p>
           </div>
         </div>
       )}
@@ -517,6 +537,7 @@ export function TikTokApp() {
 
   const liked = !!inter.liked;
   const saved = !!inter.saved;
+  const shared = !!inter.shared;
   const followed = followedKeys.includes(authorKey(item));
   const paused = deck.paused;
   const followedReels = (POOLS.ttForYou as ReelItem[]).filter((i) => i.kind === 'reel' && followedKeys.includes(i.creator));
@@ -572,7 +593,7 @@ export function TikTokApp() {
                 />
 
                 <div className="tt-rail">
-                  <button type="button" className="tt-rail-avatar" onClick={() => { setCreatorPage(item.creator); sound.tap(); }}>
+                  <button type="button" className="tt-rail-avatar" onClick={() => { setCreatorPage(item.creator); sound.tap(); }} aria-label={`Open @${author?.handle} profile`}>
                     <img src={authorAvatar(item)} alt="" />
                     <span
                       className={`tt-follow-bubble ${followed ? 'followed' : ''}`}
@@ -595,7 +616,7 @@ export function TikTokApp() {
                   </button>
                   <button type="button" className="tt-rail-btn" onClick={() => openSheet('share')} aria-label="Share">
                     <Share size={31} fill="#fff" color="#fff" strokeWidth={1.4} />
-                    <span>{formatCount(item.shares)}</span>
+                    <span>{formatCount(item.shares + (shared ? 1 : 0))}</span>
                   </button>
                   <button type="button" className={`tt-disc ${paused ? 'paused' : ''}`} onClick={() => pushToast(`♫ ${item.sound}`, 'music')} aria-label="Sound">
                     <img src={item.media} alt="" />
@@ -603,9 +624,37 @@ export function TikTokApp() {
                 </div>
 
                 <div className="tt-meta">
+                  {item.product && (
+                    <button
+                      type="button"
+                      className="tt-shop-pill"
+                      onClick={() => {
+                        engage(item.id, 'ad');
+                        pushToast(`Opening TikTok Shop: ${item.product!.name} · ${item.product!.price}${item.product!.sold ? ` · ${item.product!.sold}` : ''}`, 'bag', 'good');
+                      }}
+                    >
+                      <span className="tt-shop-icon"><ShoppingBag size={13} /></span>
+                      <span className="tt-shop-copy"><strong>{item.product.name}</strong><em>{item.product.price}{item.product.sold ? ` · ${item.product.sold}` : ''}</em></span>
+                      <ChevronRight size={13} />
+                    </button>
+                  )}
                   <div className="tt-meta-user">
                     <strong>@{author?.handle}</strong>
-                    <span className="tt-verified-dot">· {item.ad ? 'Sponsored' : 'Follow'}</span>
+                    {item.ad ? (
+                      <span className="tt-verified-dot">· Sponsored</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`tt-meta-follow ${followed ? 'on' : ''}`}
+                        onClick={() => {
+                          engage(item.id, 'follow');
+                          pushToast(followed ? `Unfollowed @${author?.handle}` : `Following @${author?.handle}`, 'userCheck', 'good');
+                        }}
+                      >
+                        {followed ? 'Following' : 'Follow'}
+                      </button>
+                    )}
+                    {item.aiGenerated && <span className="tt-ai-label">AI-generated</span>}
                   </div>
                   <p className={`tt-caption ${expandedId === item.id ? 'expanded' : ''}`}>
                     <CaptionText text={item.caption} expanded={expandedId === item.id} />
@@ -638,7 +687,7 @@ export function TikTokApp() {
                 </div>
                 {followedReels.length > 0 && (
                   <div className="tt-following-grid">
-                    {followedReels.slice(0, 6).map((r) => (
+                    {followedReels.slice(0, 9).map((r) => (
                       <button type="button" key={r.id} className="tt-following-tile" data-item-id={r.id} onClick={() => handleOpenReel(r.id)}>
                         <img src={r.media} alt="" />
                         <span><Play size={11} fill="#fff" /> {formatCount(Math.round(r.likes / 9))}</span>

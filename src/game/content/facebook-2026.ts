@@ -117,7 +117,7 @@ export const FB_POSTS_2026: PostItem[] = [
   {
     kind: 'post', id: 'fb-tammy-parasite', app: 'facebook', author: 'tammy', timeLabel: '4h', suggested: true,
     caption: 'BREAKING!! A doctor from a town next to my cousin’s says this ONE vegetable from your fridge kills parasites while you sleep!! 😱🥬 Doctors are furious!! Share before Facebook deletes it!! (I checked, it’s true, my sister is a nurse.)',
-    media: [M('ai_fb-tammy-parasite')], mediaType: 'photo',
+    media: [M('ai_fb-tammy-parasite')], mediaType: 'photo', aiGenerated: true,
     likes: 9420, commentsCount: 1280, shares: 8420,
     tags: ['conspiracy', 'ragebait', 'health', 'ai'], valence: { dread: 5, spark: 11, numb: 3, focus: -1 },
     comments: [

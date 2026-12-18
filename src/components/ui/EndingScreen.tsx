@@ -8,7 +8,7 @@ import { computeEndingInsights, computeVerdict, endingLabel } from '../../game/h
 import { getItemById } from '../../game/content/config';
 import { WIND_DOWN_TIPS, getSource } from '../../game/content/research';
 import { computeNightCost } from '../../game/content/danger';
-import { clockLabel, formatDuration, START_MIN } from '../../utils/time';
+import { clockLabel, formatDuration, START_MIN, END_MIN } from '../../utils/time';
 
 export function EndingScreen() {
   const phase = useGame((s) => s.phase);
@@ -79,7 +79,7 @@ export function EndingScreen() {
   const totalActions = c.likes + c.comments + c.saves + c.shares + c.reposts + c.follows + c.storyViews;
 
   const copyRecap = () => {
-    const text = `DOOMSCROLL — ${verdict.title}\n${ending.reason === 'alarm' ? 'The 6:00 AM alarm ended it' : `Put the phone down at ${endingLabel(ending.timeMin)}`} · ${formatDuration(elapsed)} lost · ${ending.viewedIds.length} posts seen · Doom index ${cost.doomIndex} (${cost.doomLabel})\nDread ${Math.round(ending.stats.dread)} / Envy ${Math.round(ending.stats.envy)} / Numbness ${Math.round(ending.stats.numb)} / Focus ${Math.round(ending.stats.focus)}\nTonight’s sleep if you close your eyes now: ${ending.reason === 'alarm' ? 'none' : cost.sleepLeftLabel}.\nPlay the night yourself: https://capostoli.github.io/doomscroll/`;
+    const text = `DOOMSCROLL — ${verdict.title}\n${ending.reason === 'alarm' ? 'The 6:00 AM alarm ended it' : `Put the phone down at ${endingLabel(ending.timeMin)}`} · ${formatDuration(elapsed)} lost · ${ending.viewedIds.length} post${ending.viewedIds.length === 1 ? '' : 's'} seen · Doom index ${cost.doomIndex} (${cost.doomLabel})\nDread ${Math.round(ending.stats.dread)} / Envy ${Math.round(ending.stats.envy)} / Numbness ${Math.round(ending.stats.numb)} / Focus ${Math.round(ending.stats.focus)}\nTonight’s sleep if you close your eyes now: ${ending.reason === 'alarm' ? 'none' : cost.sleepLeftLabel}.\nPlay the night yourself: https://capostoli.github.io/doomscroll/`;
     try {
       void navigator.clipboard?.writeText(text);
     } catch {
@@ -112,8 +112,8 @@ export function EndingScreen() {
             <p className="ending-quote">“{verdict.quote}”</p>
             <div className="ending-hero-chips">
               <span><Clock3 size={14} /> <b>{formatDuration(elapsed)}</b> of the night gone</span>
-              <span><Eye size={14} /> <b>{ending.viewedIds.length}</b> posts seen</span>
-              <span><Repeat2 size={14} /> <b>{ending.switches}</b> app switches</span>
+              <span><Eye size={14} /> <b>{ending.viewedIds.length}</b> post{ending.viewedIds.length === 1 ? '' : 's'} seen</span>
+              <span><Repeat2 size={14} /> <b>{ending.switches}</b> app switch{ending.switches === 1 ? '' : 'es'}</span>
               <span><Heart size={14} /> <b>{totalActions}</b> tap{totalActions === 1 ? '' : 's'}</span>
               <span style={{ color: cost.doomColor }}><Flame size={14} /> Doom index <b>{cost.doomIndex}</b> · {cost.doomLabel}</span>
             </div>
@@ -126,7 +126,7 @@ export function EndingScreen() {
               <div className="ending-gauge"><span>Focus</span><strong style={{ color: '#7fdcc4' }}>{Math.round(ending.stats.focus)}</strong><em>started at 92</em></div>
             </div>
             <div className="ending-mix">
-              <div className="ending-mix-head"><span>WHAT YOUR FEED FED YOU</span><em>{ending.viewedIds.length} posts</em></div>
+              <div className="ending-mix-head"><span>WHAT YOUR FEED FED YOU</span><em>{ending.viewedIds.length} post{ending.viewedIds.length === 1 ? '' : 's'}</em></div>
               <div className="ending-mix-bar">
                 {mix.map((m) => <i key={m.key} style={{ width: `${m.pct}%`, background: m.color }} title={`${m.label}: ${m.pct}%`} />)}
               </div>
@@ -215,8 +215,8 @@ export function EndingScreen() {
               <p>{morningBody}</p>
               <div className="morning-forecast"><strong>Tomorrow’s forecast</strong><span>{cost.morningForecast}</span></div>
               <div className="morning-facts">
-                <div><Moon size={14} /><span>Tonight’s sleep window</span><strong>{elapsed >= 373 ? '0h 00m' : elapsed >= 340 ? 'under 1h' : 'still possible'}</strong></div>
-                <div><AlarmClock size={14} /><span>Your 9:00 AM shift</span><strong>{ending.reason === 'alarm' ? 'starts in 3h' : 'still ahead'}</strong></div>
+                <div><Moon size={14} /><span>Sleep before your 6:00 AM alarm</span><strong>{formatDuration(Math.max(0, END_MIN - ending.timeMin))} {Math.max(0, END_MIN - ending.timeMin) > 0 ? 'still possible' : 'left'}</strong></div>
+                <div><AlarmClock size={14} /><span>Your 9:00 AM shift</span><strong>starts in {formatDuration(Math.max(0, 33 * 60 - ending.timeMin))}</strong></div>
                 <div><Smartphone size={14} /><span>Phone battery</span><strong>{Math.max(2, Math.round(55 - elapsed * 0.139))}%</strong></div>
               </div>
             </div>

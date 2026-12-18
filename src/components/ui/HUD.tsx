@@ -100,7 +100,7 @@ export function HUD() {
           <div className="hud-stat-foot">
             <span title={`Doom index ${doom}: how much of tonight the loop has taken`} style={{ color: doomInfo.color }}><Flame size={12} /> Doom index {doom} · {doomInfo.label}</span>
             <span><Sparkles size={12} /> Dopamine {Math.round(stats.spark)}</span>
-            <span><Clock3 size={12} /> {views} posts seen</span>
+            <span><Clock3 size={12} /> {views} post{views === 1 ? '' : 's'} seen</span>
             <span><ArrowDownToLine size={12} /> {switches} app switch{switches === 1 ? '' : 'es'}</span>
           </div>
         </>

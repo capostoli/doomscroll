@@ -223,7 +223,7 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-buzz-slop', app: 'facebook', author: 'rick', timeLabel: '2h', suggested: true,
     caption: 'BREAKING: Scientists confirm the Earth will experience 72 hours of total darkness next month — NASA calls it a “once in a lifetime event.” Experts urge everyone to prepare now and share this with family. 🌑😱',
-    media: [M('space')], mediaType: 'link',
+    media: [M('space')], mediaType: 'link', aiGenerated: true,
     link: { domain: 'DAILY BUZZ WIRE', source: 'Daily Buzz Wire', headline: 'NASA warns Earth will go dark for 72 hours next month: “Prepare now”', dek: 'Officials are reportedly urging families to stock supplies ahead of a rare planetary alignment that could block the sun for three full days.', image: M('space') },
     likes: 1840, commentsCount: 940, shares: 1280,
     tags: ['ai', 'conspiracy', 'ragebait', 'anxiety'], valence: { dread: 8, spark: 9, numb: 2, focus: -1 },

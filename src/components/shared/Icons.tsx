@@ -126,9 +126,12 @@ function GlyphIcon({ bg, children, inset = 0 }: { bg?: string; children: ReactNo
   );
 }
 
-export function OSAppIcon({ name, size = 60, dateDay, badge }: { name: OSAppIconName; size?: number; dateDay?: number; badge?: number }) {
+export function OSAppIcon({ name, size = 60, dateDay, dateWeekday, clockMinutes, badge }: { name: OSAppIconName; size?: number; dateDay?: number; dateWeekday?: string; clockMinutes?: number; badge?: number }) {
   const g = size * 0.56;
   const s = (n: number) => size * n;
+  const minuteOfDay = clockMinutes === undefined ? 0 : ((clockMinutes % 1440) + 1440) % 1440;
+  const hourAngle = (minuteOfDay % 720) * 0.5;
+  const minuteAngle = (minuteOfDay % 60) * 6;
   let content: ReactNode;
   switch (name) {
     case 'tiktok': content = <TikTokIcon size={size} />; break;
@@ -153,7 +156,7 @@ export function OSAppIcon({ name, size = 60, dateDay, badge }: { name: OSAppIcon
     case 'calendar':
       content = (
         <div className="app-icon os-icon calendar-icon" style={{ width: '100%', height: '100%', fontSize: size * 0.2 }}>
-          <div className="calendar-top">WED</div>
+          <div className="calendar-top">{dateWeekday ?? 'THU'}</div>
           <div className="calendar-day">{dateDay ?? 17}</div>
         </div>
       ); break;
@@ -165,9 +168,9 @@ export function OSAppIcon({ name, size = 60, dateDay, badge }: { name: OSAppIcon
             {Array.from({ length: 12 }).map((_, i) => (
               <line key={i} x1="24" y1="5" x2="24" y2="8" stroke="#111" strokeWidth={i % 3 === 0 ? 2.2 : 1.2} transform={`rotate(${i * 30} 24 24)`} />
             ))}
-            <line x1="24" y1="24" x2="24" y2="13" stroke="#111" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="24" y1="24" x2="32" y2="28" stroke="#111" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="24" y1="24" x2="16" y2="31" stroke="#FF9500" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="24" y1="24" x2="24" y2="13.5" stroke="#111" strokeWidth="2.4" strokeLinecap="round" transform={`rotate(${hourAngle.toFixed(2)} 24 24)`} />
+            <line x1="24" y1="24" x2="24" y2="10" stroke="#111" strokeWidth="2.1" strokeLinecap="round" transform={`rotate(${minuteAngle.toFixed(2)} 24 24)`} />
+            <line x1="24" y1="24" x2="24" y2="12" stroke="#FF9500" strokeWidth="1.3" strokeLinecap="round" transform="rotate(222 24 24)" />
             <circle cx="24" cy="24" r="2" fill="#FF9500" />
           </svg>
         </GlyphIcon>

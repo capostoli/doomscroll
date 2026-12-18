@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { getAuthor, authorAvatar, authorKey, buildComments, totalComments } from '../../game/helpers';
-import { formatCount, formatFullCount, clockParts, START_MIN } from '../../utils/time';
+import { formatCount, formatFullCount, formatDuration, clockParts, START_MIN } from '../../utils/time';
 import { PEOPLE, personAvatar, commentsFor, hydrateComment } from '../../game/content/people';
 import { getItemById, POOLS } from '../../game/content/config';
 import { FB_STORIES } from '../../game/content/facebook';
@@ -168,6 +168,9 @@ function FBPostCard({
               ) : (
                 <><span>{item.timeLabel}</span><span>·</span><Globe size={11} /></>
               )}
+              {item.aiGenerated && (
+                <button type="button" className="fb-ai-tag" onClick={() => toast('AI info: this account labeled the post as AI-generated. The tomato is real. Allegedly.', 'info')}>AI info</button>
+              )}
             </div>
           </div>
         </div>
@@ -220,7 +223,7 @@ function FBPostCard({
         >
           {media.length > 1 ? (
             media.slice(0, 2).map((m, i) => (
-              <button type="button" key={m + i} className="fb-media-cell" onClick={() => toast('You tapped the second photo. It’s the same house, different angle.', 'image')}>
+              <button type="button" key={m + i} className="fb-media-cell" aria-label={`Photo ${i + 1} of ${media.length}`} onClick={() => toast('You tapped the second photo. It’s the same house, different angle.', 'image')}>
                 <img src={m} alt="" draggable={false} />
               </button>
             ))
@@ -572,7 +575,7 @@ function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenP
   return (
     <div className="fb-overlay fb-search-overlay" data-no-swipe>
       <div className="fb-overlay-top">
-        <button type="button" onClick={onClose}><ChevronLeft size={25} /></button>
+        <button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button>
         <div className="fb-search-field">
           <Search size={16} />
           <input
@@ -584,7 +587,7 @@ function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenP
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setFocused(true)}
           />
-          {query && <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={15} /></button>}
+          {query && <button type="button" aria-label="Clear search" onPointerDown={(e) => e.preventDefault()} onClick={() => setQuery('')}><X size={15} /></button>}
         </div>
       </div>
       <div className="fb-search-body">
@@ -621,52 +624,149 @@ function FBSearchOverlay({ onClose, onOpenPost }: { onClose: () => void; onOpenP
   );
 }
 
-function FBMessengerOverlay({ onClose }: { onClose: () => void }) {
+type FBMsg = { me: boolean; text: string };
+interface FBChatSeed { key: string; name: string; img: string; time: string; online: boolean; unread: boolean; msgs: FBMsg[]; replies: string[] }
+const FB_CHATS: FBChatSeed[] = [
+  {
+    key: 'ashley', name: 'Ashley Nicole', img: 'assets/avatars/w44.jpg', time: '4m', online: true, unread: true,
+    msgs: [{ me: false, text: 'Did you see the engagement pics?! 💍' }, { me: false, text: 'Also why are you still online lol' }],
+    replies: ['ok but you’re coming to the wedding right??', 'no pressure but the seating chart is already made', 'also why are YOU still awake lol'],
+  },
+  {
+    key: 'trevor', name: 'Trevor Miller', img: 'assets/avatars/m19.jpg', time: '1h', online: false, unread: true,
+    msgs: [{ me: false, text: 'Hey is this still available?' }, { me: false, text: 'My wife says I have to sell the Peloton' }],
+    replies: ['Sweet. Can you do $600? Cash. Tonight?', 'I can be there in 20. I’ll bring my brother for the stairs.', 'Actually is the seat comfortable? Asking for me.'],
+  },
+  {
+    key: 'brenda', name: 'Brenda Sue', img: 'assets/avatars/w79.jpg', time: '2h', online: true, unread: true,
+    msgs: [{ me: false, text: 'Did you try my pancake recipe yet?? 🥞' }],
+    replies: ['Well?? Don’t leave me hanging!!', 'The secret is a whole stick of butter. Don’t tell my doctor.', 'Are you still up? I’m making cinnamon rolls at 6.'],
+  },
+];
+
+function FBMessengerOverlay({ onClose, readChats, onReadChat }: { onClose: () => void; readChats: string[]; onReadChat: (key: string) => void }) {
   useFbPrevStatus('black');
   const [chat, setChat] = useState<string | null>(null);
-  const [sent, setSent] = useState<Record<string, { me: boolean; text: string }[]>>({});
-  const chats = [
-    { key: 'ashley', name: 'Ashley Nicole', img: 'assets/avatars/w44.jpg', time: '4m', online: true, msgs: [{ me: false, text: 'Did you see the engagement pics?! 💍' }, { me: false, text: 'Also why are you still online lol' }] },
-    { key: 'trevor', name: 'Trevor Miller', img: 'assets/avatars/m19.jpg', time: '1h', online: false, msgs: [{ me: false, text: 'Hey is this still available?' }, { me: false, text: 'My wife says I have to sell the Peloton' }] },
-    { key: 'brenda', name: 'Brenda Sue', img: 'assets/avatars/w79.jpg', time: '2h', online: true, msgs: [{ me: false, text: 'Did you try my pancake recipe yet?? 🥞' }] },
-  ];
-  const active = chats.find((c) => c.key === chat);
+  const [threads, setThreads] = useState<Record<string, FBMsg[]>>({});
+  const [text, setText] = useState('');
+  const [kbOpen, setKbOpen] = useState(false);
+  const [typingChat, setTypingChat] = useState<string | null>(null);
+  const replyIdxRef = useRef<Record<string, number>>({});
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const active = FB_CHATS.find((c) => c.key === chat);
+
+  useEffect(() => {
+    if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
+  }, [active?.key, typingChat, threads, kbOpen]);
+
+  const openChat = (key: string) => {
+    setChat(key);
+    onReadChat(key);
+    setKbOpen(false);
+    setText('');
+    sound.tap();
+  };
+
+  const send = (raw?: string) => {
+    if (!active) return;
+    const clean = (raw ?? text).trim();
+    if (!clean) return;
+    const key = active.key;
+    setThreads((t) => ({ ...t, [key]: [...(t[key] || active.msgs), { me: true, text: clean }] }));
+    setText('');
+    setKbOpen(false);
+    inputRef.current?.blur();
+    sound.messageOut();
+    window.setTimeout(() => setTypingChat(key), 500);
+    window.setTimeout(() => {
+      setTypingChat((cur) => (cur === key ? null : cur));
+      const n = replyIdxRef.current[key] || 0;
+      replyIdxRef.current[key] = n + 1;
+      const reply = active.replies[Math.min(n, active.replies.length - 1)];
+      setThreads((t) => ({ ...t, [key]: [...(t[key] || active.msgs), { me: false, text: reply }] }));
+      sound.messageIn();
+    }, 1900);
+  };
+
   if (active) {
-    const extra = sent[active.key] || [];
+    const msgs = threads[active.key] || active.msgs;
+    const last = msgs[msgs.length - 1];
+    const typing = typingChat === active.key;
     return (
-      <div className="fb-overlay fb-msg-overlay" data-no-swipe>
+      <div className={`fb-overlay fb-msg-overlay ${kbOpen ? 'kb-open' : ''}`} data-no-swipe>
         <div className="fb-overlay-top fb-msg-chat-head">
-          <button type="button" onClick={() => setChat(null)}><ChevronLeft size={25} /></button>
+          <button type="button" onClick={() => { setChat(null); setKbOpen(false); setText(''); setTypingChat(null); }} aria-label="Back to chats"><ChevronLeft size={25} /></button>
           <img src={active.img} alt="" />
-          <div><strong>{active.name}</strong><span>{active.online ? 'Active now' : 'Active 1h ago'}</span></div>
-          <Phone size={20} /><Video size={21} /><Info size={20} />
+          <div><strong>{active.name}</strong><span>{typing ? 'typing…' : active.online ? 'Active now' : 'Active 1h ago'}</span></div>
+          <button type="button" className="fb-chat-icon" onClick={() => toast('Calling is scarier than typing.', 'phone')} aria-label="Voice call"><Phone size={20} /></button>
+          <button type="button" className="fb-chat-icon" onClick={() => toast('Video call: both of you are lying down.', 'video')} aria-label="Video call"><Video size={21} /></button>
+          <button type="button" className="fb-chat-icon" onClick={() => toast('Chat info: you have been friends since 2019.', 'info')} aria-label="Chat info"><Info size={20} /></button>
         </div>
-        <div className="fb-msg-thread">
+        <div className="fb-msg-thread" ref={threadRef}>
           <div className="fb-msg-profile"><img src={active.img} alt="" /><strong>{active.name}</strong><span>Messenger · You’re both friends</span></div>
-          {[...active.msgs, ...extra].map((m, i) => <div key={i} className={`fb-msg-bubble ${m.me ? 'me' : 'them'}`}>{m.text}</div>)}
+          {msgs.map((m, i) => <div key={i} className={`fb-msg-bubble ${m.me ? 'me' : 'them'}`}>{m.text}</div>)}
+          {typing && <div className="fb-msg-bubble them fb-msg-typing"><i /><i /><i /></div>}
+          {!typing && last?.me && <div className="fb-msg-seen">Seen · just now</div>}
         </div>
         <div className="fb-msg-quick">
-          {['👍', '❤️', '😂', 'Same!', 'Can’t sleep'].map((q) => (
-            <button type="button" key={q} onClick={() => { setSent((s) => ({ ...s, [active.key]: [...(s[active.key] || []), { me: true, text: q }] })); sound.messageOut(); }}>{q}</button>
+          {['😂', '❤️', 'Same!', 'Can’t sleep', 'Going to sleep (lie)'].map((q) => (
+            <button type="button" key={q} onClick={() => send(q)}>{q}</button>
           ))}
         </div>
-        <div className="fb-msg-input"><button type="button" onClick={() => toast('Photos: you have 428 ceiling pictures.', 'image')}><ImageIcon size={20} color="#1877F2" /></button><span>Message…</span><button type="button" onClick={() => setChat(null)}><Smile size={20} color="#1877F2" /></button></div>
+        <div className="fb-msg-input">
+          <button type="button" onClick={() => toast('Photos: you have 428 ceiling pictures.', 'image')} aria-label="Send photo"><ImageIcon size={20} color="#1877F2" /></button>
+          <input
+            ref={inputRef}
+            value={text}
+            inputMode="none"
+            placeholder="Message…"
+            aria-label={`Message ${active.name}`}
+            onFocus={() => setKbOpen(true)}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); send(); }
+              if (e.key === 'Escape') { setKbOpen(false); inputRef.current?.blur(); }
+            }}
+          />
+          <button type="button" className={`fb-msg-send ${text.trim() ? 'ready' : ''}`} disabled={!text.trim()} onClick={() => send()} aria-label="Send message">
+            {text.trim() ? <Send size={17} /> : <Smile size={20} color="#1877F2" />}
+          </button>
+        </div>
+        {kbOpen && (
+          <div className="fb-msg-kb">
+            <FakeKeyboard theme="light" value={text} onChange={setText} onSubmit={() => send()} returnLabel="send" suggestions={['omg', 'same', 'goodnight']} />
+          </div>
+        )}
       </div>
     );
   }
+
+  const visibleChats = FB_CHATS.filter((c) => filter === 'all' || (c.unread && !readChats.includes(c.key)));
   return (
     <div className="fb-overlay fb-msg-overlay" data-no-swipe>
-      <div className="fb-overlay-top"><button type="button" onClick={onClose}><ChevronLeft size={25} /></button><strong>Chats</strong><div className="fb-top-right"><Plus size={22} /><SquarePenIcon /></div></div>
-      <div className="fb-msg-tabs"><button type="button" className="active">All</button><button type="button">Unread</button><button type="button">Groups</button></div>
+      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><strong>Chats</strong><div className="fb-top-right"><Plus size={22} /><SquarePenIcon /></div></div>
+      <div className="fb-msg-tabs">
+        <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
+        <button type="button" className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>Unread</button>
+        <button type="button" onClick={() => toast('Group chats: 3 muted, 2 you forgot you were in.', 'users')}>Groups</button>
+      </div>
       <div className="fb-msg-list">
-        {chats.map((c) => (
-          <button type="button" className="fb-msg-row" key={c.key} onClick={() => { setChat(c.key); sound.tap(); }}>
-            <span className="fb-msg-avatar"><img src={c.img} alt="" />{c.online && <i />}</span>
-            <div className="fb-msg-row-body"><strong>{c.name}</strong><span>{(sent[c.key]?.slice(-1)[0]?.text) || c.msgs[c.msgs.length - 1].text}</span></div>
-            <em>{c.time}</em>
-            {c.key === 'ashley' && <b />}
-          </button>
-        ))}
+        {visibleChats.map((c) => {
+          const msgs = threads[c.key] || c.msgs;
+          const last = msgs[msgs.length - 1];
+          const unread = c.unread && !readChats.includes(c.key);
+          return (
+            <button type="button" className="fb-msg-row" key={c.key} onClick={() => openChat(c.key)}>
+              <span className="fb-msg-avatar"><img src={c.img} alt="" />{c.online && <i />}</span>
+              <div className="fb-msg-row-body"><strong>{c.name}</strong><span>{last.me ? 'You: ' : ''}{last.text}</span></div>
+              <em>{c.time}</em>
+              {unread && <b />}
+            </button>
+          );
+        })}
+        {visibleChats.length === 0 && <div className="fb-msg-empty">No unread chats. Everyone you know is asleep. (Except the people who aren’t.)</div>}
         <div className="fb-msg-foot">Messages are end-to-end encrypted. So is the fact that you’re still awake.</div>
       </div>
     </div>
@@ -695,10 +795,10 @@ function FBMenuOverlay({ onClose, onNavigate, onCustomize }: { onClose: () => vo
   ];
   return (
     <div className="fb-overlay fb-menu-overlay" data-no-swipe>
-      <div className="fb-overlay-top"><button type="button" onClick={onClose}><ChevronLeft size={25} /></button><strong>Menu</strong><span /></div>
+      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={25} /></button><strong>Menu</strong><span /></div>
       <div className="fb-menu-scroll">
         <div className="fb-menu-profile"><img src="assets/avatars/m19.jpg" alt="" /><div><strong>You</strong><span>See your profile</span></div><ChevronRight size={18} /></div>
-        <div className="fb-menu-time"><Clock size={15} /><span>Your time on Facebook today: {formatCount(74 + Math.max(0, timeMin - START_MIN) * 3)} min</span></div>
+        <div className="fb-menu-time"><Clock size={15} /><span>Your time on Facebook today: {formatDuration(74 + Math.max(0, timeMin - START_MIN) * 3)}</span></div>
         {rows.map((r) => (
           <button type="button" className="fb-menu-row" key={r.label} onClick={r.onClick}>
             <span className="fb-menu-icon">{r.icon}</span>
@@ -717,7 +817,7 @@ function FBComposer({ onClose }: { onClose: () => void }) {
   const [audience, setAudience] = useState('Friends');
   return (
     <div className="fb-overlay fb-composer-overlay" data-no-swipe>
-      <div className="fb-overlay-top"><button type="button" onClick={onClose}><X size={24} /></button><strong>Create post</strong><button type="button" className={`fb-post-btn ${text.trim() ? 'ready' : ''}`} onClick={() => { onClose(); toast('Posted. Your uncle will reply “Interesting…” in 4 minutes.', 'check', 'good'); }}>Post</button></div>
+      <div className="fb-overlay-top"><button type="button" onClick={onClose} aria-label="Close composer"><X size={24} /></button><strong>Create post</strong><button type="button" className={`fb-post-btn ${text.trim() ? 'ready' : ''}`} onClick={() => { onClose(); toast('Posted. Your uncle will reply “Interesting…” in 4 minutes.', 'check', 'good'); }}>Post</button></div>
       <div className="fb-composer-body">
         <div className="fb-composer-who"><img src="assets/avatars/m19.jpg" alt="" /><div><strong>You</strong><button type="button" onClick={() => setAudience((a) => (a === 'Friends' ? 'Public' : 'Friends'))}><Globe size={11} /> {audience} <ChevronDown size={11} /></button></div></div>
         <textarea
@@ -736,7 +836,7 @@ function FBComposer({ onClose }: { onClose: () => void }) {
             <button type="button" onClick={() => setText('Does anyone else remember when we used to call each other?')}>“Does anyone else remember…”</button>
           </div>
         )}
-        <div className="fb-composer-add"><span>Add to your post</span><div><button type="button" onClick={() => toast('Photo picker: 428 ceiling pictures.', 'image')}><ImageIcon size={20} color="#45BD62" /></button><button type="button" onClick={() => toast('Tag friends: none of them are awake.', 'user')}><UserPlus size={20} color="#1877F2" /></button><button type="button" onClick={() => toast('Feeling: “awake” and “perceived”.', 'smile')}><Smile size={20} color="#F7B125" /></button></div></div>
+        <div className="fb-composer-add"><span>Add to your post</span><div><button type="button" aria-label="Add photo" onClick={() => toast('Photo picker: 428 ceiling pictures.', 'image')}><ImageIcon size={20} color="#45BD62" /></button><button type="button" aria-label="Tag friends" onClick={() => toast('Tag friends: none of them are awake.', 'user')}><UserPlus size={20} color="#1877F2" /></button><button type="button" aria-label="Add feeling" onClick={() => toast('Feeling: “awake” and “perceived”.', 'smile')}><Smile size={20} color="#F7B125" /></button></div></div>
       </div>
     </div>
   );
@@ -833,7 +933,7 @@ function FBReelsView({ onExit }: { onExit: () => void }) {
           </button>
           <button type="button" className="fb-rail-btn" onClick={() => { setSheet('comments'); sound.tap(); }} aria-label="Comment">
             <span className="fb-rail-circle"><MessageCircle size={22} color="#fff" fill="#fff" strokeWidth={1.6} /></span>
-            <span>{formatCount(item.commentsCount)}</span>
+            <span>{formatCount(commentCount)}</span>
           </button>
           <button type="button" className="fb-rail-btn" onClick={() => { setSheet('share'); sound.tap(); }} aria-label="Send">
             <span className="fb-rail-circle"><Send size={22} color="#fff" strokeWidth={2} /></span>
@@ -921,6 +1021,9 @@ export function FacebookApp() {
   const setModal = useGame((s) => s.setModal);
   const notifications = useGame((s) => s.notifications);
   const unread = notifications.filter((n) => n.unread && (n.target === 'facebook' || n.app === 'facebook')).length;
+  const fbChatsRead = useGame((s) => s.fbChatsRead);
+  const markFbChatRead = useGame((s) => s.markFbChatRead);
+  const msgUnread = FB_CHATS.filter((c) => c.unread && !fbChatsRead.includes(c.key)).length;
 
   useEffect(() => {
     setStatusColor(tab === 'reels' && !focusPostId ? 'white' : 'black');
@@ -944,7 +1047,7 @@ export function FacebookApp() {
               <button type="button" onClick={() => { setOverlay('search'); sound.tap(); }} aria-label="Search"><Search size={21} strokeWidth={2.2} /></button>
               <button type="button" className="fb-msg-icon" onClick={() => { setOverlay('messages'); sound.tap(); }} aria-label="Messenger">
                 <Send size={20} strokeWidth={2} />
-                <span className="fb-header-badge">3</span>
+                {msgUnread > 0 && <span className="fb-header-badge">{msgUnread}</span>}
               </button>
               <button type="button" className="fb-menu-icon" onClick={() => setOverlay('menu')} aria-label="Menu">
                 <Menu size={22} strokeWidth={2.2} />
@@ -970,7 +1073,7 @@ export function FacebookApp() {
       {tab === 'reels' && <FBReelsView onExit={() => { setTab('home'); sound.tap(); }} />}
 
       {overlay === 'search' && <FBSearchOverlay onClose={() => setOverlay(null)} onOpenPost={(postId) => { setOverlay(null); setFocusPostId(postId); }} />}
-      {overlay === 'messages' && <FBMessengerOverlay onClose={() => setOverlay(null)} />}
+      {overlay === 'messages' && <FBMessengerOverlay onClose={() => setOverlay(null)} readChats={fbChatsRead} onReadChat={markFbChatRead} />}
       {overlay === 'menu' && <FBMenuOverlay onClose={() => setOverlay(null)} onNavigate={goTab} onCustomize={() => { setOverlay(null); setModal('customize'); }} />}
       {overlay === 'composer' && <FBComposer onClose={() => setOverlay(null)} />}
       {focusPostId && <FBPostModal itemId={focusPostId} onClose={() => setFocusPostId(null)} />}

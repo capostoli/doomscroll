@@ -380,4 +380,62 @@ export const IG_POSTS_2026: PostItem[] = [
       { by: 'matcha_maya', text: 'the way I’m suddenly starving at 1:11am', likes: 2400, time: '31m', replies: 22 },
     ],
   },
+
+  // ── Cross-posted from TikTok: Mitch, Cass and Sophie now exist on Instagram too, plus a proper collab post. ──
+  {
+    kind: 'post', id: 'igp-mitch-loss', app: 'instagram', author: 'mitch', location: 'Miami, FL',
+    timeLabel: '4 hours ago',
+    caption: 'I lost $40k on this trade so you don’t have to 📉 (I’m fine. this is fine.) Not financial advice, obviously. Link in bio for the Discord where we “learn together.” #stocks #investing #loss',
+    media: [M('ai_tt-mitch-crash'), M('money')], mediaType: 'photo', carousel: 2,
+    likes: 184000, commentsCount: 4200,
+    tags: ['finance', 'ragebait', 'envy', 'ai'],
+    valence: { dread: 8, envy: 6, spark: 10, numb: 1 },
+    comments: [
+      { by: 'finance_gremlin', text: '“I’m protecting my $2M portfolio” → “I lost $40k so you don’t have to” in 48 hours is incredible range', likes: 9400, time: '3h', creatorLiked: true },
+      { by: 'laid_off_larry', text: 'my 401k watching this man learn about risk in real time', likes: 5200, time: '2h' },
+      { by: 'recession_babe', text: 'the Discord is $97/month and the advice is “buy low, sell high, also buy my course”', likes: 3800, time: '1h', replies: 44 },
+    ],
+  },
+  {
+    kind: 'post', id: 'igp-cass-fridge', app: 'instagram', author: 'cass', location: 'Nashville, TN',
+    timeLabel: '2 hours ago',
+    caption: 'the 5am fridge restock 🤍 (yes, there are four children and yes, I have a favorite — it’s the dishwasher). Clear bins linked in bio. #restock #momlife #satisfying',
+    media: [M('ai_tt-cass-restock'), M('ai_tt-cass-reset')], mediaType: 'photo', carousel: 2,
+    likes: 342000, commentsCount: 2840,
+    tags: ['home', 'food', 'family', 'asmr', 'envy'],
+    valence: { spark: 11, envy: 5, dread: 2, numb: 1 },
+    comments: [
+      { by: 'recession_babe', text: 'my fridge has a jar of olives and a single lemon. this is a different tax bracket.', likes: 12400, time: '2h', creatorLiked: true },
+      { by: 'girl_dinner', text: '“clear bins” is the new “live, laugh, love” and I’m not mad about it', likes: 6800, time: '1h' },
+      { by: 'catmom_84', text: 'why is this so calming at 1am. what is wrong with me.', likes: 4100, time: '48m' },
+    ],
+  },
+  {
+    kind: 'post', id: 'igp-sophie-59', app: 'instagram', author: 'sophie', location: 'Toronto, ON',
+    timeLabel: '5 hours ago',
+    caption: 'my 5–9 before my 9–5: pilates, matcha, journaling and pretending the inbox doesn’t exist 🌱 the workbook is in my bio (yes, it’s $29) #softlife #thatgirl #5to9',
+    media: [M('ai_tt-sophie-59'), M('ai_tt-sophie-lucky')], mediaType: 'photo', carousel: 2,
+    likes: 218000, commentsCount: 1920,
+    tags: ['inspiration', 'envy', 'career', 'relatable'],
+    valence: { envy: 8, spark: 10, dread: 2 },
+    comments: [
+      { by: 'monday_hater', text: 'my 5–9 is “lying very still and negotiating with the alarm”', likes: 5600, time: '3h', creatorLiked: true },
+      { by: 'caffeine_iv', text: '4:45am pilates and then a 9–5? what are you powered by', likes: 3200, time: '2h' },
+      { by: 'girl_dinner', text: 'bought the $29 workbook. immediately felt productive. did not open it.', likes: 2800, time: '1h', replies: 26 },
+    ],
+  },
+  {
+    kind: 'post', id: 'igp-hannah-kenji-collab', app: 'instagram', author: 'hannah', collabWith: 'kenji', location: 'Bozeman, MT',
+    timeLabel: '1 hour ago',
+    caption: '5am sourdough pancakes with @slurp.with.kenji 🥞 recipe collab is up on his page. he did the talking; I did the butter. #collab #sourdough #midnightfood',
+    media: [M('ai_tt-kenji-pancakes'), M('ai_tt-tradwife-bread')], mediaType: 'photo', carousel: 2,
+    likes: 148000, commentsCount: 1920,
+    tags: ['food', 'home', 'family', 'comfort'],
+    valence: { spark: 11, envy: 5, dread: 1 },
+    comments: [
+      { by: 'tradwife_jen', text: 'a collab I didn’t know I needed. the butter is the whole message.', likes: 4200, time: '1h', creatorLiked: true },
+      { by: 'girl_dinner', text: 'two people who never talk in their videos, making pancakes together. cinema.', likes: 3900, time: '52m' },
+      { by: 'caffeine_iv', text: 'making these at 2am and calling it “meal prep”', likes: 2100, time: '38m', replies: 18 },
+    ],
+  },
 ];

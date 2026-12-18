@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
-  ChevronLeft, MoreHorizontal, Grid3x3, Clapperboard, Tag, Play, Link2, Send, UserPlus, Check, MapPin, Sparkles, Users,
+  ChevronLeft, MoreHorizontal, Grid3x3, Clapperboard, Tag, Link2, Send, UserPlus, Check, MapPin, Sparkles, Users, Pin,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { PEOPLE, personAvatar } from '../../game/content/people';
-import { instagramItemsBy, creatorsForApp, creatorLikesLabel, authorAvatar } from '../../game/helpers';
+import { instagramItemsBy, creatorsForApp, creatorLikesLabel, authorAvatar, parseCount } from '../../game/helpers';
 import { getItemById } from '../../game/content/config';
 import { formatCount } from '../../utils/time';
 import { VerifiedBadge } from '../shared/Icons';
@@ -34,7 +34,8 @@ export function IGCreatorProfile({
   const items = useMemo(() => instagramItemsBy(creatorKey), [creatorKey]);
   const reels = items.filter((i): i is ReelItem => i.kind === 'reel');
   const posts = items.filter((i): i is PostItem => i.kind === 'post');
-  const gridItems = tab === 'reels' ? reels : tab === 'posts' ? [...posts, ...reels] : [];
+  const sortPinned = (list: ContentItem[]) => [...list].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  const gridItems = tab === 'reels' ? sortPinned(reels) : tab === 'posts' ? sortPinned([...posts, ...reels]) : [];
   const imageItems = items.length ? items : [];
 
   const topTags = useMemo(() => {
@@ -49,8 +50,15 @@ export function IGCreatorProfile({
     return it.media?.[0] || 'assets/media/cafe.jpg';
   };
   const fallbackImgs = ['assets/media/beach.jpg', 'assets/media/pancakes.jpg', 'assets/media/cafe.jpg'];
-  const highlights = (topTags.length ? topTags : ['travel', 'reset', 'q&a']).slice(0, 3).map((t, i) => ({
-    label: t,
+  const HIGHLIGHT_LABELS: Record<string, string> = {
+    luxury: 'Gstaad', travel: 'Travel', home: 'Home', food: 'Food', beauty: 'Glow', fitness: 'Gym', health: 'Wellness',
+    fashion: 'Style', family: 'Family', relationship: 'Dating', dating: 'Dating', comfort: 'Reset', storytime: 'Storytime',
+    meta: 'Internet', asmr: 'ASMR', community: 'Local', finance: 'Money', career: 'Work', cute: 'Pets', glowup: 'Glow-up',
+    ai: 'AI', inspiration: 'Reset', tech: 'Tech', world: 'News', envy: 'Vision board', relatable: 'Relatable',
+  };
+  const highlightTags = (topTags.length ? topTags : ['travel', 'reset', 'q&a']).slice(0, 3);
+  const highlights = highlightTags.map((t, i) => ({
+    label: HIGHLIGHT_LABELS[t] || t.charAt(0).toUpperCase() + t.slice(1),
     img: imageItems.length ? highlightImg(imageItems[i % imageItems.length]) : fallbackImgs[i % fallbackImgs.length],
   }));
 
@@ -61,7 +69,7 @@ export function IGCreatorProfile({
       .map((k) => {
         const its = instagramItemsBy(k);
         const shared = its.reduce((acc, it) => acc + it.tags.filter((t) => myTags.has(t)).length, 0);
-        return { k, score: shared * 10 + (PEOPLE[k].followers ? Math.log10(parseInt(PEOPLE[k].followers || '1') + 1) : 0) };
+        return { k, score: shared * 10 + Math.log10(parseCount(PEOPLE[k].followers) + 1) };
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, 3)
@@ -71,6 +79,16 @@ export function IGCreatorProfile({
   const followerLabel = p.followers || '12.4K';
   const followingLabel = p.following || '386';
   const likesLabel = items.length ? creatorLikesLabel(items) : '—';
+  const followedByHandles = similar.slice(0, 2).map((k) => `@${PEOPLE[k].handle}`);
+  const followedByCount = 8 + (creatorKey.split('').reduce((n, c) => n + c.charCodeAt(0), 0) % 84);
+  const tagPool = Array.from(new Set([
+    ...imageItems.map(highlightImg),
+    'assets/media/interior.jpg', 'assets/media/paris.jpg', 'assets/media/pancakes.jpg',
+    'assets/media/beach.jpg', 'assets/media/coffee.jpg', 'assets/media/fashion.jpg',
+    'assets/media/italy.jpg', 'assets/media/cafe.jpg',
+  ]));
+  const tagSeed = creatorKey.split('').reduce((n, c) => n + c.charCodeAt(0), 0);
+  const taggedPhotos = Array.from({ length: 6 }, (_, i) => tagPool[(tagSeed + i * 3) % tagPool.length]);
 
   const toggleFollow = () => {
     toggleFollowAuthor(creatorKey);
@@ -120,15 +138,23 @@ export function IGCreatorProfile({
           <button type="button" className="ig-creator-msg" onClick={() => pushToast(`DM sent to @${p.handle}: “hey loved your last post” — left on read at 1:47 AM.`, 'send')}>
             <Send size={14} /> Message
           </button>
-          <button type="button" className="ig-creator-more" onClick={() => pushToast(isFollowing ? `You already follow @${p.handle}. The feed will use that.` : 'Suggested: follow 6 more creators like this.', 'userPlus')}>
+          <button type="button" className="ig-creator-more" aria-label="Similar accounts" onClick={() => pushToast(isFollowing ? `You already follow @${p.handle}. The feed will use that.` : 'Suggested: follow 6 more creators like this.', 'userPlus')}>
             <Users size={15} />
           </button>
         </div>
+        {followedByHandles.length > 0 && (
+          <div className="ig-creator-followedby">
+            <span className="ig-creator-followed-avatars">
+              {similar.slice(0, 2).map((k) => <img key={k} src={personAvatar(PEOPLE[k])} alt="" />)}
+            </span>
+            <span>Followed by <b>{followedByHandles.join(', ')}</b> and {followedByCount} others</span>
+          </div>
+        )}
 
         <div className="ig-highlights ig-creator-highlights">
           {highlights.map((h, i) => (
             <button type="button" key={h.label + i} className="ig-highlight" onClick={() => pushToast(`“${h.label}” highlight: ${6 + i * 4} stories, mostly reposts and a coffee.`, 'sparkles')}>
-              <span><img src={h.img} alt="" /></span><em>{String(h.label).slice(0, 9)}</em>
+              <span><img src={h.img} alt="" /></span><em>{h.label}</em>
             </button>
           ))}
         </div>
@@ -143,9 +169,9 @@ export function IGCreatorProfile({
           <div className="ig-creator-tagged">
             <div className="ig-profile-empty"><Tag size={20} /><span>Photos @{p.handle} is tagged in — mostly brand trips and other people’s flat lays.</span></div>
             <div className="ig-profile-grid">
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <button type="button" key={i} className="ig-profile-tile" onClick={() => pushToast('Tagged photo: a group of influencers you don’t recognize at a dinner you weren’t invited to.', 'image')}>
-                  <img src={`assets/media/${['interior', 'paris', 'pancakes', 'beach', 'coffee', 'fashion'][i]}.jpg`} alt="" loading="lazy" />
+              {taggedPhotos.map((src, i) => (
+                <button type="button" key={src + i} className="ig-profile-tile" onClick={() => pushToast('Tagged photo: a group of influencers you don’t recognize at a dinner you weren’t invited to.', 'image')}>
+                  <img src={src} alt="" loading="lazy" />
                   <span className="ig-tile-overlay">Tagged</span>
                 </button>
               ))}
@@ -155,10 +181,11 @@ export function IGCreatorProfile({
           <div className="ig-creator-empty"><Clapperboard size={22} /><strong>No Reels yet</strong><span>They’re probably filming one right now.</span></div>
         ) : (
           <div className="ig-creator-grid">
-            {gridItems.map((it) => {
+            {gridItems.map((it, idx) => {
               const isReel = it.kind === 'reel';
               const img = isReel ? (it as ReelItem).media : ((it as PostItem).media?.[0] || 'assets/media/cafe.jpg');
               const views = isReel ? `${formatCount(Math.round((it as ReelItem).likes / 6))}` : formatCount((it as PostItem).likes);
+              const pinned = !!it.pinned || (idx === 0 && gridItems.length > 1 && !gridItems.some((x) => x.pinned));
               return (
                 <button
                   type="button"
@@ -173,6 +200,7 @@ export function IGCreatorProfile({
                 >
                   <img src={img} alt="" loading="lazy" />
                   <span className="ig-tile-badge">{isReel ? <Clapperboard size={11} /> : <Grid3x3 size={11} />} {views}</span>
+                  {pinned && <em className="ig-pin-badge" aria-label="Pinned"><Pin size={10} fill="currentColor" /></em>}
                   {!isReel && !(it as PostItem).media?.length && <em className="ig-tile-textonly">Text post</em>}
                 </button>
               );
@@ -188,6 +216,7 @@ export function IGCreatorProfile({
               ? <>Top engagement signals: {topTags.map((t) => `#${t}`).join(', ')}. Every pause on these posts tells the ranking system to bring more of the same — to you, and to everyone else awake right now.</>
               : 'No engagement signals yet. The feed is still deciding what to do with them.'}
           </p>
+          <p className="ig-creator-pattern"><b>Posting pattern:</b> {p.postingPattern || 'Most active late at night, when tired brains engage more with simple, emotional, unresolved posts. The account is, statistically, awake when you are.'}</p>
         </div>
 
         {similar.length > 0 && (

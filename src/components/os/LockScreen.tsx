@@ -96,9 +96,12 @@ export function LockScreen() {
           className={`lock-circle ${flashOn ? 'lit' : ''}`}
           aria-label="Flashlight"
           onClick={() => {
-            setFlashOn((f) => !f);
             sound.tap();
-            if (battery <= 20) pushToast('Flashlight unavailable · Low battery', 'battery', 'warn');
+            if (battery <= 20) {
+              pushToast('Flashlight unavailable · Low battery', 'battery', 'warn');
+              return;
+            }
+            setFlashOn((f) => !f);
           }}
         >
           <Flashlight size={21} fill={flashOn ? 'currentColor' : 'none'} />

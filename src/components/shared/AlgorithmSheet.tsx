@@ -91,7 +91,7 @@ export function AlgorithmSheet({
           </div>
 
           <div className="why-section">
-            <div className="why-section-title"><span>WHAT THE FEED HAS LEARNED ABOUT YOU TONIGHT</span><em>{viewedIds.length} posts seen</em></div>
+            <div className="why-section-title"><span>WHAT THE FEED HAS LEARNED ABOUT YOU TONIGHT</span><em>{viewedIds.length} post{viewedIds.length === 1 ? '' : 's'} seen</em></div>
             {algo.topInterests.length === 0 ? (
               <p className="why-empty">Nothing yet. The feed is still guessing — which is why it’s sampling broadly. Every pause, like, save, comment and follow from here becomes a signal.</p>
             ) : (
