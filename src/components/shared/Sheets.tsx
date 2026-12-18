@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { X, Heart, Send, Link2, Repeat2, EyeOff, Flag, Copy, Bookmark, UserPlus, Volume2, Share, Info } from 'lucide-react';
+import { X, Heart, Send, Link2, Repeat2, EyeOff, Flag, Copy, Bookmark, UserPlus, Volume2, Share, Info, ArrowUp } from 'lucide-react';
 import type { ContentItem } from '../../game/types';
 import { useGame } from '../../game/store';
 import { buildComments, getAuthor, totalComments } from '../../game/helpers';
@@ -166,7 +166,7 @@ export function CommentSheet({
           </div>
         </div>
         <div className="comment-input-row">
-          <img className="comment-avatar me" src="assets/avatars/m19.jpg" alt="" />
+          {variant !== 'tiktok' && <img className="comment-avatar me" src="assets/avatars/m19.jpg" alt="" />}
           <div className={`comment-input-pill ${replying ? 'replying' : ''}`}>
             <input
               ref={inputRef}
@@ -201,7 +201,7 @@ export function CommentSheet({
             onPointerDown={(e) => e.preventDefault()}
             onClick={submit}
           >
-            {variant === 'tiktok' ? 'Post' : variant === 'instagram' ? 'Post' : 'Send'}
+            {variant === 'tiktok' ? <span className="comment-send-circle"><ArrowUp size={16} strokeWidth={2.8} /></span> : variant === 'instagram' ? 'Post' : 'Send'}
           </button>
         </div>
         {kbOpen && (

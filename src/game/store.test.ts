@@ -170,6 +170,18 @@ describe('content integrity (2026 roster + originals)', () => {
     }
   });
 
+  it('ships cross-posted TikTok photo-mode carousels and native text-on-video overlays', () => {
+    const photoReels = (ALL_TT_REELS as ReelItem[]).filter((r) => (r.slides?.length || 0) > 0);
+    expect(photoReels.length).toBeGreaterThanOrEqual(3);
+    for (const r of photoReels) {
+      expect(r.slides!.length, r.id).toBeGreaterThanOrEqual(2);
+      expect(r.slides![0], r.id).toBe(r.media);
+      for (const s of r.slides!) expect(PUBLIC_FILES.has(s), `${r.id}: ${s}`).toBe(true);
+    }
+    const styles = new Set(([...ALL_TT_REELS, ...ALL_IG_REELS, ...ALL_FB_REELS] as ReelItem[]).flatMap((r) => (r.overlays || []).map((o) => o.style as string)));
+    expect([...styles]).toEqual(expect.arrayContaining(['caption', 'sticker', 'redbox', 'banner', 'autocap']));
+  });
+
   it('gives every main creator and account a unique, non-placeholder portrait', () => {
     const main = Object.entries(PEOPLE).filter(([, p]) => !!p.followers);
     const avatars = main.map(([key, p]) => [key, personAvatar(p)] as const);

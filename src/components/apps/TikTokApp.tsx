@@ -249,9 +249,14 @@ function TikTokPages({
               <div className="tt-search-grid">
                 {(POOLS.ttForYou as ReelItem[]).slice(2, 8).map((it) => it.kind === 'reel' && (
                   <button type="button" key={it.id} className="tt-search-tile" data-item-id={it.id} onClick={() => { sound.tap(); onOpenReel(it.id); }}>
-                    <img src={it.media} alt="" />
-                    <span className="tt-tile-views"><Play size={10} fill="#fff" /> {formatCount(Math.round(it.likes / 9))}</span>
-                    <p>{it.caption.split('\n')[0].slice(0, 42)}</p>
+                    <span className="tt-search-thumb">
+                      <img src={it.media} alt="" />
+                      <span className="tt-tile-likes"><Heart size={11} fill="#fff" color="#fff" strokeWidth={0} /> {formatCount(it.likes)}</span>
+                    </span>
+                    <span className="tt-search-info">
+                      <strong>{it.caption.split('\n')[0].slice(0, 64)}</strong>
+                      <em>@{getAuthor(it).handle}</em>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -294,10 +299,14 @@ function TikTokPages({
                   <div className="tt-search-grid">
                     {searchResults.map((it) => it.kind === 'reel' && (
                       <button type="button" key={it.id} className="tt-search-tile" data-item-id={it.id} onClick={() => { setSearchFocus(false); inputRef.current?.blur(); sound.tap(); registerSearch(); onOpenReel(it.id); }}>
-                        <img src={it.media} alt="" />
-                        <span className="tt-tile-views"><Play size={10} fill="#fff" /> {formatCount(Math.round(it.likes / 9))}</span>
-                        <p>{it.caption.split('\n')[0].slice(0, 46)}</p>
-                        <em className="tt-tile-author">@{getAuthor(it).handle}</em>
+                        <span className="tt-search-thumb">
+                          <img src={it.media} alt="" />
+                          <span className="tt-tile-likes"><Heart size={11} fill="#fff" color="#fff" strokeWidth={0} /> {formatCount(it.likes)}</span>
+                        </span>
+                        <span className="tt-search-info">
+                          <strong>{it.caption.split('\n')[0].slice(0, 64)}</strong>
+                          <em>@{getAuthor(it).handle}</em>
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -654,19 +663,21 @@ export function TikTokApp() {
                         {followed ? 'Following' : 'Follow'}
                       </button>
                     )}
-                    {item.aiGenerated && <span className="tt-ai-label">AI-generated</span>}
                   </div>
                   <p className={`tt-caption ${expandedId === item.id ? 'expanded' : ''}`}>
                     <CaptionText text={item.caption} expanded={expandedId === item.id} />
                     {item.caption.length > 72 && (
                       <button type="button" className="tt-more" onClick={(e) => { e.stopPropagation(); setExpandedId(expandedId === item.id ? null : item.id); sound.tap(); }}>
-                        {expandedId === item.id ? ' less' : '...more'}
+                        {expandedId === item.id ? ' less' : '... more'}
                       </button>
                     )}
                   </p>
+                  {item.aiGenerated && (
+                    <div className="tt-ai-row"><span className="tt-ai-label">Creator labeled as AI-generated</span></div>
+                  )}
                   <div className="tt-sound" onClick={() => pushToast(`♫ ${item.sound}`, 'music')}>
                     <Music2 size={14} />
-                    <div className="tt-sound-track"><span>{item.sound} · {item.sound}</span><span aria-hidden>{item.sound} · {item.sound}</span></div>
+                    <div className="tt-sound-track"><span>{item.sound}</span></div>
                   </div>
                 </div>
               </div>

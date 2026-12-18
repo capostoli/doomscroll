@@ -10,7 +10,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-rent'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'ADULTING', position: 'top' },
-      { style: 'headline', text: 'POV: your landlord calls it a “small adjustment”', position: 'top', at: 0.05 },
+      { style: 'sticker', text: 'POV: your landlord calls it a “small adjustment”', position: 'top', at: 0.05 },
       { style: 'message', text: 'Hi! Just a quick heads up — rent will be adjusting by $420/mo starting the 1st. Have a great week!', sub: 'Property Management', position: 'center', at: 0.35 },
       { style: 'subtitle', text: '+$420 a month 🙂', position: 'bottom', at: 0.62 },
     ],
@@ -47,7 +47,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-layoff'), motion: 'zoomOut', duration: 13, filter: 'cool',
     overlays: [
       { style: 'message', text: 'Hey! Quick sync tomorrow? We’re “reshaping” the team and want to make sure you land softly.', sub: 'Your Manager · 4:58 PM', position: 'center', at: 0.08 },
-      { style: 'headline', text: 'My old job is back online. Same tasks. $18/hr. “AI-assisted.”', position: 'top', at: 0.4 },
+      { style: 'caption', text: 'My old job is back online. Same tasks. $18/hr. “AI-assisted.”', position: 'top', at: 0.4 },
       { style: 'subtitle', text: 'I trained the thing that replaced me 🙂', position: 'bottom', at: 0.68 },
     ],
     tags: ['career', 'tech', 'outrage', 'ai'], valence: { dread: 10, envy: 4, spark: 9, numb: 1 },
@@ -100,8 +100,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - luxelivia', likes: 512000, commentsCount: 7200, saves: 21000, shares: 15600,
     media: M('ai_tt-private-jet'), motion: 'panRight', duration: 12, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'DAY IN MY LIFE — TUESDAY', position: 'top' },
-      { style: 'headline', text: 'Come with me on a Tuesday ✈️', position: 'top', at: 0.04 },
+      { style: 'caption', text: 'Come with me on a Tuesday ✈️', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'I don’t have a job. I have a trust fund.', position: 'bottom', at: 0.5 },
       { style: 'tweet', text: '“what do you do for work?” I curate my nervous system ✨', position: 'center', at: 0.28 },
     ],
@@ -119,8 +118,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - fitwithtara', likes: 289300, commentsCount: 5400, saves: 41200, shares: 19800,
     media: M('ai_tt-5am'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'GLOW UP DIARIES · DAY 47', position: 'top' },
-      { style: 'headline', text: '5AM routine to become unrecognizable by December', position: 'top', at: 0.04 },
+      { style: 'redbox', text: '5AM routine to become unrecognizable by December', position: 'top', at: 0.04 },
       { style: 'ticker', text: '4:45 wake up  ✦  cold plunge  ✦  journal 3 pages  ✦  pilates  ✦  greens  ✦  no phone until 9  ✦  ', position: 'lower' },
       { style: 'subtitle', text: 'if you’re seeing this, it’s your sign to start', position: 'bottom', at: 0.55 },
     ],
@@ -139,8 +137,8 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-hustle'), motion: 'handheld', duration: 12, filter: 'noir',
     overlays: [
       { style: 'chip', text: '5AM CLUB', position: 'top' },
-      { style: 'headline', text: 'If you’re not awake at 4:30 AM cold-calling strangers, you don’t want it.', position: 'top', at: 0.04 },
-      { style: 'quote', text: '“Sleep is for people without a vision.”', sub: '— me, to my doctor', position: 'center', at: 0.42 },
+      { style: 'caption', text: 'If you’re not awake at 4:30 AM cold-calling strangers, you don’t want it.', position: 'top', at: 0.04 },
+      { style: 'sticker', text: '“Sleep is for people without a vision.”', sub: '— me, to my doctor', position: 'center', at: 0.42 },
       { style: 'subtitle', text: 'comment “VISION” and I’ll ignore you', position: 'bottom', at: 0.7 },
     ],
     tags: ['career', 'ragebait', 'fitness', 'envy'], valence: { dread: 4, envy: 5, spark: 8 },
@@ -157,10 +155,9 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - datingdiary', likes: 402100, commentsCount: 8900, saves: 6700, shares: 21400,
     media: M('ai_tt-dating'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'STORYTIME', position: 'top' },
       { style: 'message', text: 'you up?', sub: 'Him · 12:41 AM', position: 'center', at: 0.06 },
       { style: 'message', text: 'sorry, who is this? 🙏', sub: 'You · Delivered', position: 'center', at: 0.45 },
-      { style: 'headline', text: 'Three weeks of silence and he texts at 12:41 AM', position: 'top', at: 0.74 },
+      { style: 'caption', text: 'Three weeks of silence and he texts at 12:41 AM', position: 'top', at: 0.74 },
     ],
     tags: ['dating', 'relationship', 'storytime', 'relatable'], valence: { spark: 14, envy: 2, dread: 1 },
     comments: [
@@ -176,10 +173,9 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - redflag.radio', likes: 168400, commentsCount: 6900, saves: 52100, shares: 20800,
     media: M('ai_tt-redflags'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'THERAPIST REACTS', position: 'top' },
-      { style: 'headline', text: '5 “tiny” red flags most people ignore', position: 'top', at: 0.04 },
+      { style: 'banner', text: '5 “tiny” red flags most people ignore', position: 'top', at: 0.04 },
       { style: 'note', text: '1. They’re “bad at texting” only with you\n2. Every ex was “crazy”\n3. They’re weird about your friends\n4. You feel relieved when plans get canceled\n5. You’re googling this at 2am', position: 'center', at: 0.28 },
-      { style: 'subtitle', text: 'If they do #4… run.', position: 'bottom', at: 0.72 },
+      { style: 'autocap', text: 'they do #4… run.', sub: 'If', position: 'bottom', at: 0.72 },
     ],
     tags: ['relationship', 'anxiety', 'dating', 'relatable'], valence: { dread: 6, spark: 9, focus: -1 },
     comments: [
@@ -195,7 +191,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - fitwithtara', likes: 611200, commentsCount: 9800, saves: 38400, shares: 19200,
     media: M('ai_tt-transformation'), motion: 'zoomIn', duration: 11, filter: 'cool',
     overlays: [
-      { style: 'headline', text: '8 months. No sugar. No excuses.', position: 'top', at: 0.03 },
+      { style: 'redbox', text: '8 months. No sugar. No excuses.', position: 'top', at: 0.03 },
       { style: 'chip', text: 'SHE DID THAT', position: 'top', at: 0.35 },
       { style: 'subtitle', text: 'comment “DISCIPLINE” for my PDF', position: 'bottom', at: 0.58 },
     ],
@@ -214,7 +210,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-burger'), motion: 'zoomIn', duration: 11, filter: 'warm',
     overlays: [
       { style: 'chip', text: '15 MINUTES · ONE PAN', position: 'top' },
-      { style: 'headline', text: 'High-protein smash burger that tastes like a cheat meal', position: 'top', at: 0.04 },
+      { style: 'redbox', text: 'High-protein smash burger that tastes like a cheat meal', position: 'top', at: 0.04 },
       { style: 'subtitle', text: '620 cal · 52g protein', position: 'bottom', at: 0.5 },
     ],
     tags: ['food', 'comfort'], valence: { spark: 12, envy: 2, numb: 1 },
@@ -249,8 +245,8 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-cat-rent'), motion: 'zoomIn', duration: 10, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'CAUGHT IN 4K', position: 'top' },
-      { style: 'headline', text: 'My landlord said no pets. My roommate:', position: 'top', at: 0.04 },
-      { style: 'subtitle', text: 'he doesn’t pay rent either', position: 'bottom', at: 0.55 },
+      { style: 'banner', text: 'My landlord said no pets. My roommate:', position: 'top', at: 0.04 },
+      { style: 'autocap', text: 'doesn’t pay rent either', sub: 'he', position: 'bottom', at: 0.55 },
     ],
     tags: ['cute', 'comfort', 'relatable'], valence: { spark: 15, dread: -3, numb: -1 },
     comments: [
@@ -265,10 +261,9 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - candlecorner.co', likes: 210300, commentsCount: 3400, saves: 9800, shares: 11200,
     media: M('ai_tt-candles'), motion: 'panLeft', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'LEAP OF FAITH · MONTH 6', position: 'top' },
-      { style: 'headline', text: 'I quit my $180k job to make candles', position: 'top', at: 0.04 },
+      { style: 'banner', text: 'I quit my $180k job to make candles', position: 'top', at: 0.04 },
       { style: 'note', text: 'Month 6:\n• sold 41 candles\n• cried twice\n• rent is… rent\n• never happier?\nask me tomorrow', position: 'center', at: 0.34 },
-      { style: 'subtitle', text: 'not financial advice. obviously.', position: 'bottom', at: 0.72 },
+      { style: 'autocap', text: 'financial advice. obviously.', sub: 'not', position: 'bottom', at: 0.72 },
     ],
     tags: ['career', 'inspiration', 'comfort', 'envy'], valence: { envy: 7, spark: 11, dread: 1 },
     comments: [
@@ -285,7 +280,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-ai-money'), motion: 'zoomIn', duration: 12, filter: 'vhs',
     overlays: [
       { style: 'chip', text: 'NOT CLICKBAIT (CLICKBAIT)', position: 'top' },
-      { style: 'headline', text: 'I made $47,000 last month with ONE AI side hustle', position: 'top', at: 0.03 },
+      { style: 'caption', text: 'I made $47,000 last month with ONE AI side hustle', position: 'top', at: 0.03 },
       { style: 'tweet', text: 'No experience. No ads. No employees. Just me, my laptop, and 3,000 people who don’t know what a subscription is.', position: 'center', at: 0.34 },
       { style: 'subtitle', text: 'comment “START” 👇', position: 'bottom', at: 0.68 },
     ],
@@ -303,8 +298,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - nightshift.jules', likes: 301000, commentsCount: 7200, saves: 88200, shares: 41200,
     media: M('ai_tt-headache'), motion: 'zoomOut', duration: 13, filter: 'cool',
     overlays: [
-      { style: 'chip', text: 'NURSE EXPLAINS', position: 'top' },
-      { style: 'headline', text: '5 signs your headache is actually something serious', position: 'top', at: 0.04 },
+      { style: 'caption', text: '5 signs your headache is actually something serious', position: 'top', at: 0.04 },
       { style: 'note', text: '1. Worst headache of your life\n2. One-sided with vision changes\n3. Worse when you lie flat\n4. Sudden “thunderclap” onset\n5. Fever + stiff neck\n\n(Not a diagnosis. Just don’t ignore it.)', position: 'center', at: 0.25 },
       { style: 'subtitle', text: 'If you’re googling this at 2am, please just see a doctor.', position: 'bottom', at: 0.74 },
     ],
@@ -322,8 +316,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - coldcaseclara', likes: 528000, commentsCount: 12400, saves: 58400, shares: 38200,
     media: M('ai_tt-truecrime'), motion: 'panLeft', duration: 14, filter: 'noir',
     overlays: [
-      { style: 'chip', text: 'PART 4 · THE REFLECTION', position: 'top' },
-      { style: 'headline', text: 'She posted every day for a year. Then one photo gave her away.', position: 'top', at: 0.04 },
+      { style: 'caption', text: 'She posted every day for a year. Then one photo gave her away.', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'look at the reflection in the window…', position: 'bottom', at: 0.52 },
       { style: 'chip', text: 'PART 5 TOMORROW 👀', position: 'top', at: 0.82 },
     ],
@@ -343,7 +336,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     overlays: [
       { style: 'chip', text: 'A THOUGHT, AT 12:47 AM', position: 'top' },
       { style: 'quote', text: 'You have about 4,000 weeks alive.', position: 'center', at: 0.04 },
-      { style: 'headline', text: 'You’re spending Tuesday night on your phone.', position: 'top', at: 0.38 },
+      { style: 'caption', text: 'You’re spending Tuesday night on your phone.', position: 'top', at: 0.38 },
       { style: 'subtitle', text: 'This isn’t a guilt trip. It’s a mirror.', position: 'bottom', at: 0.68 },
     ],
     tags: ['meta', 'inspiration', 'relatable', 'dread'], valence: { dread: 8, spark: 13, focus: -2, numb: 1 },
@@ -361,7 +354,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     media: M('ai_tt-2016'), motion: 'panRight', duration: 12, filter: 'vivid',
     overlays: [
       { style: 'chip', text: '2016 WAS 10 YEARS AGO', position: 'top' },
-      { style: 'headline', text: 'You were probably watching this on Musical.ly.', position: 'top', at: 0.04 },
+      { style: 'sticker', text: 'You were probably watching this on Musical.ly.', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'go check your old posts. I’ll wait.', position: 'bottom', at: 0.52 },
       { style: 'tweet', text: 'time is a flat circle and it’s shaped like a 15-second lip sync', position: 'center', at: 0.28 },
     ],
@@ -379,7 +372,6 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - calmwithkai · piano loop', likes: 242000, commentsCount: 3800, saves: 112000, shares: 28800,
     media: M('ai_tt-affirmation'), motion: 'zoomOut', duration: 15, filter: 'cool',
     overlays: [
-      { style: 'chip', text: 'READ THIS TWICE', position: 'top' },
       { style: 'quote', text: 'I am not behind.\nI am exactly where\nI need to be.', sub: 'breathe. you’re okay.', position: 'center', at: 0.04 },
       { style: 'subtitle', text: 'save this for when you need it 🤍', position: 'bottom', at: 0.62 },
     ],
@@ -397,8 +389,7 @@ export const TIKTOK_REELS: ReelItem[] = [
     sound: 'original sound - shopwithtess', likes: 88400, commentsCount: 2400, saves: 12100, shares: 5400,
     media: M('ai_tt-zara'), motion: 'zoomIn', duration: 12, filter: 'vivid',
     overlays: [
-      { style: 'chip', text: 'TRY ON HAUL · SALE EDITION', position: 'top' },
-      { style: 'headline', text: 'POV: the Zara sale knows I have no self-control', position: 'top', at: 0.04 },
+      { style: 'caption', text: 'POV: the Zara sale knows I have no self-control', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'I’m keeping 2 of 9 items. Don’t judge.', position: 'bottom', at: 0.55 },
     ],
     tags: ['fashion', 'beauty', 'relatable', 'envy'], valence: { spark: 9, envy: 5, numb: 1 },

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ReelItem } from '../../game/types';
 
 export function ReelVideo({
@@ -14,6 +14,22 @@ export function ReelVideo({
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoSrc = item.video;
+  const slides = item.slides && item.slides.length > 1 ? item.slides : null;
+  const [slideIdx, setSlideIdx] = useState(0);
+
+  // TikTok/IG photo-mode carousel: auto-advance through the photos while the reel is playing.
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [item.id]);
+
+  useEffect(() => {
+    if (!slides || paused) return;
+    const per = Math.max(2.4, (item.duration || 13) / slides.length);
+    const timer = window.setInterval(() => {
+      setSlideIdx((i) => (i + 1) % slides.length);
+    }, per * 1000);
+    return () => window.clearInterval(timer);
+  }, [slides, paused, item.duration, item.id]);
 
   const tryPlay = useCallback(() => {
     const v = videoRef.current;
@@ -74,12 +90,19 @@ export function ReelVideo({
             preload="metadata"
             onCanPlay={onCanPlay}
           />
+        ) : slides ? (
+          <img key={slideIdx} className="reel-media-img reel-anim reel-slide-in" src={slides[slideIdx]} alt="" draggable={false} />
         ) : (
           <img className="reel-media-img reel-anim" src={item.media} alt="" draggable={false} />
         )}
         <div className="reel-vignette" />
         {filter === 'vhs' && <div className="reel-scanlines" />}
         <div className="reel-grain" />
+        {slides && showChrome && (
+          <div className="reel-photo-dots" aria-hidden>
+            {slides.map((_, i) => <span key={i} className={i === slideIdx ? 'active' : ''} />)}
+          </div>
+        )}
       </div>
       {showChrome && (
         <div className={`reel-overlays ${hasChip ? 'has-chip' : ''} ${hasHeadline ? 'has-headline' : ''} ${hasTicker ? 'has-ticker' : ''}`}>
@@ -146,6 +169,32 @@ export function ReelVideo({
                 );
               case 'subtitle':
                 return timedWrap(o, 'ov-pos-bottom', <div className="ov ov-subtitle">{o.text}</div>);
+              case 'caption': {
+                const len = o.text.length;
+                const sizeCls = len > 96 ? 'ov-caption-sm' : len > 56 ? 'ov-caption-md' : '';
+                const posCls = o.position === 'top' ? 'ov-pos-top ov-top-caption' : 'ov-pos-center';
+                return timedWrap(o, posCls, <div className={`ov ov-caption ${sizeCls}`}>{o.text}</div>);
+              }
+              case 'sticker':
+                return timedWrap(
+                  o,
+                  o.position === 'top' ? 'ov-pos-top ov-top-caption' : 'ov-pos-center',
+                  <div className="ov ov-sticker"><span>{o.text}</span>{o.sub && <div className="ov-sticker-sub">{o.sub}</div>}</div>,
+                );
+              case 'redbox':
+                return timedWrap(
+                  o,
+                  o.position === 'top' ? 'ov-pos-top ov-top-caption' : 'ov-pos-center',
+                  <div className="ov ov-redbox"><span>{o.text}</span></div>,
+                );
+              case 'banner':
+                return timedWrap(o, 'ov-banner-wrap', <div className="ov ov-banner">{o.text}</div>);
+              case 'autocap':
+                return timedWrap(
+                  o,
+                  'ov-autocap-wrap',
+                  <div className="ov ov-autocap">{o.sub && <span className="ov-autocap-hl">{o.sub} </span>}{o.text}</div>,
+                );
               case 'poll':
                 return timedWrap(
                   o, 'ov-pos-center',

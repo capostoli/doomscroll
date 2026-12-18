@@ -9,8 +9,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · claudiasundays · rainy window + piano', likes: 184200, commentsCount: 3204, saves: 96200, shares: 14100,
     media: M('ai_igr-sunday-reset'), motion: 'panLeft', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'SUNDAY RESET · 12:41 AM EDITION', position: 'top' },
-      { style: 'headline', text: 'Sunday reset at 12:41 AM because time is fake', position: 'top', at: 0.04 },
+      { style: 'caption', text: 'Sunday reset at 12:41 AM because time is fake', position: 'top', at: 0.04 },
       { style: 'note', text: 'reset checklist:\n☐ light a candle you’re “saving”\n☐ change the sheets\n☐ lemon water\n☐ make a list for tomorrow\n☐ ignore the list\n☐ watch 40 more of these', position: 'center', at: 0.28 },
       { style: 'subtitle', text: 'romanticize the life you actually have 🤍', position: 'bottom', at: 0.72 },
     ],
@@ -28,8 +27,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · interiorsbyines', likes: 312800, commentsCount: 4810, saves: 128400, shares: 22100,
     media: M('ai_igr-lisbon-apartment'), motion: 'panRight', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'HOME TOUR · LISBON, PT', position: 'top' },
-      { style: 'headline', text: '54 m² in Lisbon for less than my last studio in New York', position: 'top', at: 0.04 },
+      { style: 'caption', text: '54 m² in Lisbon for less than my last studio in New York', position: 'top', at: 0.04 },
       { style: 'subtitle', text: '€1,150/month. There’s a dishwasher. I cried in front of the landlord.', position: 'bottom', at: 0.46 },
       { style: 'chip', text: 'yes that’s real light. no filter (ok, one filter)', position: 'top', at: 0.74 },
     ],
@@ -47,9 +45,8 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · amara.glows · “soft focus”', likes: 94200, commentsCount: 1802, saves: 22100, shares: 6100,
     media: M('ai_igr-grwm-nothing'), motion: 'zoomIn', duration: 12, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'GRWM · NO PLANS · 1:06 AM', position: 'top' },
-      { style: 'headline', text: 'Get ready with me for absolutely nowhere', position: 'top', at: 0.04 },
-      { style: 'subtitle', text: 'step 1: serums I can’t afford. step 2: serums I can’t afford.', position: 'bottom', at: 0.5 },
+      { style: 'caption', text: 'Get ready with me for absolutely nowhere', position: 'top', at: 0.04 },
+      { style: 'autocap', text: '1: serums I can’t afford. step 2: serums I can’t afford.', sub: 'step', position: 'bottom', at: 0.5 },
       { style: 'chip', text: 'use code SLEEP for 15% off (I’m serious)', position: 'top', at: 0.76 },
     ],
     tags: ['beauty', 'envy', 'comfort'], valence: { envy: 6, spark: 9, numb: 1 },
@@ -66,7 +63,7 @@ export const IG_REELS: ReelItem[] = [
     media: M('ai_igr-run-club'), motion: 'handheld', duration: 14, filter: 'cool',
     overlays: [
       { style: 'chip', text: 'POV: RUN CLUB · WEEK 6', position: 'top' },
-      { style: 'headline', text: 'POV: you joined a run club to make friends', position: 'top', at: 0.04 },
+      { style: 'sticker', text: 'POV: you joined a run club to make friends', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'and now you’re training for a marathon you never agreed to', position: 'bottom', at: 0.45 },
       { style: 'tweet', text: '“it’s just 5k, it’s social” — me, 6 weeks ago, before I knew what a tempo run was', position: 'center', at: 0.25 },
     ],
@@ -83,8 +80,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · sofia.eats', likes: 71200, commentsCount: 2210, saves: 18400, shares: 4200,
     media: M('ai_igr-what-i-eat'), motion: 'zoomIn', duration: 13, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'WHAT I EAT IN A DAY', position: 'top' },
-      { style: 'headline', text: 'What I eat in a day as a girl with a lot of feelings', position: 'top', at: 0.04 },
+      { style: 'sticker', text: 'What I eat in a day as a girl with a lot of feelings', position: 'top', at: 0.04 },
       { style: 'note', text: '9 AM  iced coffee (emotional)\n11 AM  yogurt + “a little honey” (a lot)\n2 PM  crunchy bowl\n6 PM  another bowl, but hotter\n10 PM  cereal (standing up)\n1 AM  water (proud of me?)', position: 'center', at: 0.3 },
       { style: 'subtitle', text: 'everything is a bowl if you believe hard enough', position: 'bottom', at: 0.74 },
     ],
@@ -102,7 +98,7 @@ export const IG_REELS: ReelItem[] = [
     media: M('ai_igr-books-ruin'), motion: 'panUp', duration: 14, filter: 'warm',
     overlays: [
       { style: 'chip', text: 'BOOK RECS · SAVE NOW, READ NEVER', position: 'top' },
-      { style: 'headline', text: '5 books that will ruin you (in a good way)', position: 'top', at: 0.04 },
+      { style: 'sticker', text: '5 books that will ruin you (in a good way)', position: 'top', at: 0.04 },
       { style: 'note', text: '1. A Little Life — for the cry\n2. The Midnight Library — for the 1am clarity\n3. Normal People — for the situationship\n4. Braiding Sweetgrass — for the guilt\n5. Convenience Store Woman — for the burnout', position: 'center', at: 0.27 },
       { style: 'subtitle', text: 'which one should I ruin myself with next?', position: 'bottom', at: 0.75 },
     ],
@@ -119,9 +115,8 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · maya_lin', likes: 132400, commentsCount: 2800, saves: 68200, shares: 11200,
     media: M('ai_igr-manifest'), motion: 'zoomOut', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'ROMANTICIZE YOUR LIFE', position: 'top' },
-      { style: 'quote', text: 'I am the main character of a life I haven’t lived yet.', sub: 'and she’s taking notes.', position: 'center', at: 0.05 },
-      { style: 'headline', text: 'Manifesting my dream life from my childhood bedroom', position: 'top', at: 0.46 },
+      { style: 'sticker', text: 'I am the main character of a life I haven’t lived yet.', sub: 'and she’s taking notes.', position: 'center', at: 0.05 },
+      { style: 'sticker', text: 'Manifesting my dream life from my childhood bedroom', position: 'top', at: 0.46 },
       { style: 'subtitle', text: 'the vision board is real. the rent is not yet.', position: 'bottom', at: 0.74 },
     ],
     tags: ['inspiration', 'envy', 'comfort', 'home'], valence: { envy: 8, spark: 12, dread: 1 },
@@ -137,9 +132,8 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · datingdiary', likes: 201300, commentsCount: 4900, saves: 9200, shares: 24100,
     media: M('ai_igr-ex-girlfriend'), motion: 'zoomIn', duration: 13, filter: 'cool',
     overlays: [
-      { style: 'chip', text: 'POV · 1:24 AM', position: 'top' },
       { style: 'message', text: '🔥 reacted to your story', sub: 'ava.lately · 1:22 AM', position: 'center', at: 0.06 },
-      { style: 'headline', text: 'Your ex’s new girlfriend just watched all 14 of your story highlights', position: 'top', at: 0.46 },
+      { style: 'caption', text: 'Your ex’s new girlfriend just watched all 14 of your story highlights', position: 'top', at: 0.46 },
       { style: 'subtitle', text: 'and she left a fire emoji on the one from 2022.', position: 'bottom', at: 0.72 },
     ],
     tags: ['dating', 'relationship', 'envy', 'storytime'], valence: { dread: 5, spark: 12, envy: 4, focus: -1 },
@@ -155,8 +149,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · juneandthesea · “tokyo drift (slowed)”', likes: 356200, commentsCount: 3900, saves: 44200, shares: 18200,
     media: M('ai_igr-japan-dump'), motion: 'panRight', duration: 13, filter: 'vivid',
     overlays: [
-      { style: 'chip', text: 'PHOTO DUMP · TOKYO, JP', position: 'top' },
-      { style: 'headline', text: 'Photo dump from somewhere you can’t afford 💙', position: 'top', at: 0.04 },
+      { style: 'sticker', text: 'Photo dump from somewhere you can’t afford 💙', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'I booked it on credit. Don’t tell my dad.', position: 'bottom', at: 0.5 },
       { style: 'chip', text: '9 days · 4 outfits · 1 existential crisis', position: 'top', at: 0.76 },
     ],
@@ -173,8 +166,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · theo.builds', likes: 88400, commentsCount: 2100, saves: 38200, shares: 9200,
     media: M('ai_igr-studio-rent'), motion: 'panLeft', duration: 13, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'RENter MAKEOVER · 28 m²', position: 'top' },
-      { style: 'headline', text: 'I turned a 28 m² studio into a “cozy sanctuary”', position: 'top', at: 0.04 },
+      { style: 'sticker', text: 'I turned a 28 m² studio into a “cozy sanctuary”', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'my landlord immediately raised the rent 🕯️', position: 'bottom', at: 0.5 },
       { style: 'chip', text: 'total cost: $612 + my sanity', position: 'top', at: 0.74 },
     ],
@@ -191,7 +183,6 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · naomi.unplugged', likes: 118300, commentsCount: 3100, saves: 64800, shares: 21200,
     media: M('ai_igr-burned-out'), motion: 'zoomOut', duration: 14, filter: 'cool',
     overlays: [
-      { style: 'chip', text: 'FROM A RECOVERING WORKAHOLIC', position: 'top' },
       { style: 'headline', text: '5 signs you’re not tired, you’re burned out', position: 'top', at: 0.04 },
       { style: 'note', text: '1. You’re exhausted but can’t sleep\n2. You’re “fine” — in a scary way\n3. Everything feels like a lot\n4. You’re scrolling instead of resting\n5. You just read this at 1:30 AM', position: 'center', at: 0.27 },
       { style: 'subtitle', text: 'rest is not a reward. you don’t have to earn it.', position: 'bottom', at: 0.74 },
@@ -228,8 +219,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · sofia.eats · “slow down”', likes: 242000, commentsCount: 5600, saves: 88200, shares: 31200,
     media: M('ai_igr-if-he-wanted'), motion: 'zoomIn', duration: 14, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'A GENTLE REMINDER', position: 'top' },
-      { style: 'quote', text: 'If he wanted to, he would.', sub: 'and you are not asking for too much.', position: 'center', at: 0.05 },
+      { style: 'sticker', text: 'If he wanted to, he would.', sub: 'and you are not asking for too much.', position: 'center', at: 0.05 },
       { style: 'subtitle', text: 'this is your sign to stop checking if he viewed your story.', position: 'bottom', at: 0.5 },
       { style: 'chip', text: 'share this with the friend who needs it (it’s you)', position: 'top', at: 0.78 },
     ],
@@ -246,8 +236,7 @@ export const IG_REELS: ReelItem[] = [
     sound: 'original audio · maya_lin', likes: 164200, commentsCount: 2800, saves: 12400, shares: 9800,
     media: M('ai_igr-date-night'), motion: 'panLeft', duration: 12, filter: 'warm',
     overlays: [
-      { style: 'chip', text: 'DATE NIGHT · NO PHONES AT THE TABLE (EXCEPT THIS ONE)', position: 'top' },
-      { style: 'headline', text: 'Date night with the person who lets me steal his fries 🍟', position: 'top', at: 0.04 },
+      { style: 'caption', text: 'Date night with the person who lets me steal his fries 🍟', position: 'top', at: 0.04 },
       { style: 'subtitle', text: 'he’s 6′4, emotionally available, and does the dishes', position: 'bottom', at: 0.46 },
       { style: 'chip', text: 'yes, he has a brother. no, he’s not “available.”', position: 'top', at: 0.75 },
     ],

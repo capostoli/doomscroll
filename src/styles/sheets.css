@@ -69,6 +69,11 @@
 .comment-send.ready { color: var(--sheet-accent); }
 .comment-send.ready:hover { transform: translateY(-1px); }
 .comment-send:disabled { cursor: default; }
+.comment-send-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(254,44,85,.34); color: #fff; transition: background .15s, transform .12s; }
+.comment-send.ready .comment-send-circle { background: #fe2c55; }
+.comment-send.ready:hover .comment-send-circle { transform: translateY(-1px); }
+.variant-tiktok .comment-input-row { gap: 7px; padding-left: 10px; padding-right: 10px; }
+.variant-tiktok .comment-input-pill { padding-left: 15px; }
 
 /* share sheet */
 .share-sheet { max-height: 540px; }

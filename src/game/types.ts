@@ -142,7 +142,17 @@ export type OverlayStyle =
   | 'lowerThird'
   | 'meme'
   | 'poll'
-  | 'stat';
+  | 'stat'
+  /** Native TikTok/IG-style raw text overlays (white with black outline, centered). */
+  | 'caption'
+  /** Black text in stacked white rounded boxes — the classic TikTok text sticker. */
+  | 'sticker'
+  /** White all-caps condensed text on red boxes — the news/commentary reel format. */
+  | 'redbox'
+  /** Full-width black bar with white all-caps clip-channel headline. */
+  | 'banner'
+  /** Word-highlighted auto-captions near the bottom; `sub` is the highlighted word(s). */
+  | 'autocap';
 
 export interface ReelOverlay {
   style: OverlayStyle;
@@ -172,6 +182,8 @@ export interface ReelItem {
   media: string;
   /** Optional local looping video background (e.g. `assets/video/foo.mp4`); `media` remains the poster + thumbnail. */
   video?: string;
+  /** TikTok photo-mode carousel: multiple photos that auto-advance with dots, like a photo post. */
+  slides?: string[];
   motion?: Motion;
   duration?: number;
   overlays?: ReelOverlay[];

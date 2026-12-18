@@ -66,8 +66,8 @@
 .tt-more { display: inline; font-size: 13px; font-weight: 680; color: rgba(255,255,255,.72); }
 .tt-sound { display: flex; align-items: center; gap: 6px; margin-top: 7px; width: 100%; overflow: hidden; cursor: pointer; pointer-events: auto; }
 .tt-sound > svg { flex: none; opacity: .92; }
-.tt-sound-track { display: flex; gap: 20px; width: max-content; animation: ttMarquee 13s linear infinite; }
-.tt-sound-track span { font-size: 11.5px; font-weight: 520; color: rgba(255,255,255,.88); white-space: nowrap; letter-spacing: -.005em; }
+.tt-sound-track { display: flex; min-width: 0; overflow: hidden; }
+.tt-sound-track span { display: block; font-size: 11.5px; font-weight: 520; color: rgba(255,255,255,.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.005em; }
 @keyframes ttMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 10px)); } }
 
 /* progress + nav */
@@ -169,12 +169,15 @@
 .tt-trend-text { font-size: 13px; font-weight: 580; color: #fff; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tt-trend-meta { font-size: 10.5px; color: rgba(255,255,255,.4); flex: none; }
 .tt-trend-hot { font-style: normal; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 4px; border-radius: 4px; background: rgba(254,44,85,.18); color: #ff6b87; }
-.tt-search-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -16px; }
-.tt-search-tile { position: relative; aspect-ratio: 3 / 4.05; overflow: hidden; background: #1a1a1d; display: block; text-align: left; }
-.tt-search-tile img { width: 100%; height: 100%; object-fit: cover; }
-.tt-tile-views { position: absolute; left: 5px; bottom: 23px; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 650; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
-.tt-search-tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.7)); pointer-events: none; }
-.tt-search-tile p { position: absolute; left: 6px; right: 6px; bottom: 5px; z-index: 2; margin: 0; font-size: 10.5px; line-height: 1.25; font-weight: 520; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-search-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 10px; margin: 0 -6px; }
+.tt-search-tile { position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left; background: none; padding: 0; color: #fff; }
+.tt-search-thumb { position: relative; display: block; aspect-ratio: 3 / 3.95; border-radius: 8px; overflow: hidden; background: #1a1a1d; }
+.tt-search-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.tt-search-thumb::after { content: ''; position: absolute; inset: 62% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.62)); pointer-events: none; }
+.tt-tile-likes { position: absolute; left: 8px; bottom: 7px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 680; color: #fff; letter-spacing: -.01em; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
+.tt-search-info { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
+.tt-search-info strong { font-size: 12.5px; line-height: 1.32; font-weight: 520; color: #fff; letter-spacing: -.005em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tt-search-info em { font-style: normal; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tt-empty-search { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 70px 20px; text-align: center; color: rgba(255,255,255,.55); }
 .tt-empty-search strong { font-size: 14px; color: #fff; margin-top: 4px; }
 .tt-empty-search span { font-size: 12px; }
@@ -292,12 +295,18 @@
 
 .tt-search-page.kb-open .tt-search-body { padding-bottom: 312px; }
 
-/* ── 2026 realism: follow link, AI labels, TikTok Shop anchor, pinned videos ── */
-.tt-meta-follow { font-size: 12.5px; font-weight: 560; color: rgba(255,255,255,.74); padding: 0; line-height: 1; }
-.tt-meta-follow::before { content: '· '; opacity: .7; }
-.tt-meta-follow:hover { color: #fff; }
-.tt-meta-follow.on { color: rgba(255,255,255,.5); font-weight: 520; }
-.tt-ai-label { display: inline-flex; align-items: center; padding: 2px 5px; border-radius: 4px; background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.2); font-size: 8.5px; font-weight: 650; letter-spacing: .02em; color: rgba(255,255,255,.88); line-height: 1.1; white-space: nowrap; }
+/* ── 2026 realism: red Follow pill, AI-media pill label, TikTok Shop anchor, pinned videos ── */
+.tt-meta-user { align-items: center; gap: 8px; }
+.tt-meta-follow {
+  display: inline-flex; align-items: center; justify-content: center; height: 25px; padding: 0 12px;
+  border-radius: 5px; background: #fe2c55; color: #fff; font-size: 12.5px; font-weight: 720; letter-spacing: -.005em;
+  line-height: 1; text-shadow: none; transition: background .15s, transform .12s;
+}
+.tt-meta-follow:hover { background: #e9264c; }
+.tt-meta-follow:active { transform: scale(.96); }
+.tt-meta-follow.on { background: rgba(255,255,255,.18); color: #fff; font-weight: 660; }
+.tt-ai-row { display: flex; margin-top: 6px; }
+.tt-ai-label { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 5px; background: rgba(22,22,26,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 10.5px; font-weight: 560; letter-spacing: .002em; color: rgba(255,255,255,.94); line-height: 1.15; white-space: nowrap; text-shadow: none; }
 .tt-shop-pill { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; max-width: 236px; margin: 0 0 7px; padding: 4px 8px 4px 4px; border-radius: 10px; background: rgba(12,12,16,.58); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); text-align: left; color: #fff; text-shadow: none; transition: background .15s, transform .15s; }
 .tt-shop-pill:hover { background: rgba(24,24,30,.8); transform: translateY(-1px); }
 .tt-shop-icon { flex: none; width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #fe2c55, #ff6a3d); color: #fff; box-shadow: 0 2px 7px rgba(254,44,85,.32); }
