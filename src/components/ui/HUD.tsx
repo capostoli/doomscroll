@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownToLine, BookOpen, Clock3, Heart, HelpCircle, Moon, Pause, Play, Power, Volume2, VolumeX, AlarmClock, Sparkles, BatteryLow, BatteryMedium,
-  Activity, Eye, Flame, ArrowRight,
+  Activity, Eye, Flame, ArrowRight, FileSearch,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { getMonologues, getPhase } from '../../game/helpers';
+import { allItemsBy, getMonologues, getPhase } from '../../game/helpers';
+import { PEOPLE } from '../../game/content/people';
+import { FB_TIMELINES } from '../../game/content/fb-timelines';
+import { followerDrift } from '../../game/social/tonight';
 import { computeDoomIndex, doomBand, computeBodyReadout } from '../../game/content/danger';
 import { clockLabel, clockParts, dateInfo, formatCount, formatDuration, hoursUntilAlarm, START_MIN, END_MIN } from '../../utils/time';
 import { SKIN_MAP, FINISH_MAP, WALLPAPER_MAP, PHONE_HERO } from '../../game/content/config';
@@ -144,6 +147,8 @@ export function HUD() {
       <div className="hud-hint">
         {isPaused
           ? 'Unlock the phone to keep scrolling. The night is frozen while it’s down.'
+          : screen === 'home'
+            ? 'Pick a feed to start: tap TikTok, Instagram or Facebook, or press 1 2 3.'
           : screen === 'tiktok'
             ? 'Scroll or swipe ↑ ↓ · Double-tap to like · Space to pause/play'
             : 'Scroll the feed · Click ♥ / reactions · 1 2 3 switch apps'}
@@ -159,7 +164,37 @@ const READOUT_ICON = {
   compare: Eye,
 } as const;
 
+/** What the ranking system has on file about whoever's profile is open. The phone never says this; the game does. */
+function FeedFile({ person }: { person: string }) {
+  const elapsed = useGame((s) => s.timeMin) - START_MIN;
+  const following = useGame((s) => s.followed.includes(person));
+  const interests = useGame((s) => s.interests);
+  const p = PEOPLE[person];
+  const items = allItemsBy(person);
+  const counts: Record<string, number> = {};
+  for (const it of items) for (const t of it.tags) counts[t] = (counts[t] || 0) + 1;
+  const tags = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+  const pull = tags.reduce((n, t) => n + Math.max(0, interests[t] || 0), 0);
+  const drift = followerDrift(person, elapsed);
+  const neighbor = !!FB_TIMELINES[person] && !p.archetype;
+  return (
+    <div className="side-card danger-card feed-file">
+      <div className="side-label"><span><FileSearch size={12} /> THE FEED’S FILE</span><em>@{p.handle}</em></div>
+      {neighbor ? (
+        <p>A person, mostly. The system knows them as <b>reliable late-night engagement</b>. You know them as someone who’d answer the door.</p>
+      ) : (
+        <p>Filed under <b>“{p.archetype || 'lifestyle creator'}.”</b> {p.postingPattern || 'Most active late at night, when tired people engage more with simple, emotional, unresolved posts.'}</p>
+      )}
+      {tags.length > 0 && <p>Served to you because of {tags.map((t) => `#${t}`).join(' ')}. {pull > 1.5 ? 'You’ve been feeding those all night.' : 'You haven’t bitten yet. It’s still testing.'}</p>}
+      {Math.abs(drift) > 0.01 && <p>{drift < 0 ? `Down ${Math.round(-drift * 100)}% since 11:47. Outrage still counts as watch time.` : `Up ${Math.round(drift * 100)}% since 11:47. Something about tonight is working.`}</p>}
+      <p>{following ? 'You follow them. Their next post jumps the line.' : 'Every second on this page is a vote for more of them.'}</p>
+    </div>
+  );
+}
+
 export function SideRail() {
+  const aside = useGame((s) => s.aside);
+  const profileOpen = useGame((s) => s.profileOpen);
   const phase = useGame((s) => s.phase);
   const timeMin = useGame((s) => s.timeMin);
   const stats = useGame((s) => s.stats);
@@ -217,12 +252,12 @@ export function SideRail() {
         <div className="night-foot"><span><AlarmClock size={12} /> 6:00 AM alarm in {until}</span></div>
       </div>
 
-      <div className="thought-block" key={phaseInfo.segment + '-' + (ti % thoughts.length)}>
+      <div className={`thought-block ${aside ? 'aside' : ''}`} key={aside ? `a${aside.id}` : `${phaseInfo.segment}-${ti % thoughts.length}`}>
         <div className="thought-kicker">you think:</div>
-        <p className="thought-text">“{thought}”</p>
+        <p className="thought-text">“{aside ? aside.text : thought}”</p>
       </div>
 
-      <div className="side-card danger-card">
+      {profileOpen && PEOPLE[profileOpen] ? <FeedFile person={profileOpen} /> : <div className="side-card danger-card">
         <div className="side-label"><span>WHAT THIS IS DOING TO YOU</span><em style={{ color: band.color }}>Doom {doom}</em></div>
         <div className="danger-doom-track" title={`Doom index ${doom}: ${band.note}`}><i style={{ width: `${Math.max(4, doom)}%`, background: band.color }} /></div>
         <div className="danger-doom-note" style={{ color: band.color }}>{band.label} — {band.note}</div>
@@ -242,7 +277,7 @@ export function SideRail() {
         <button type="button" className="danger-more" onClick={() => { setModal('research'); }}>
           <Heart size={12} /> Why this is dangerous — the research <ArrowRight size={12} />
         </button>
-      </div>
+      </div>}
     </aside>
   );
 }

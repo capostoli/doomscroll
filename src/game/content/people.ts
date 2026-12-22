@@ -8,6 +8,7 @@ export function personAvatar(p: Person): string {
 }
 
 export const PEOPLE: Record<string, Person> = {
+  you: { name: 'You', handle: 'night.scroller', avatar: 'm19', followers: '284', following: '319', bio: 'brooklyn · coffee · trying to read more' },
   // ── Creators & accounts ────────────────────────────────────────────────
   dailybrief: { name: 'Daily Brief Now', handle: 'dailybriefnow', avatar: 'm32', avatarUrl: MEDIA('ai_tt-news-alert'), verified: true, followers: '2.4M', bio: 'Breaking news, faster than your alarm.' },
   chloe: { name: 'Chloe', handle: 'chloe.talks', avatar: 'w33', followers: '881K', bio: 'overthinking out loud' },
@@ -52,8 +53,8 @@ export const PEOPLE: Record<string, Person> = {
   brand_agency: { name: 'Agency', handle: 'agency.studio', avatar: 'm29', avatarUrl: MEDIA('ai_tt-owen-agents'), verified: true, followers: '92K', bio: 'The AI creative team.' },
 
   // ── Facebook ───────────────────────────────────────────────────────────
-  linda: { name: 'Linda Whitmore', handle: 'linda.whitmore.52', avatar: 'w65', followers: '1.2K', bio: 'Proud mom & grandma ❤️' },
-  gary: { name: 'Gary Peterson', handle: 'gary.peterson.71', avatar: 'm75', followers: '805', bio: 'Retired. Living the dream.' },
+  linda: { name: 'Linda Whitmore', handle: 'linda.whitmore.52', avatar: 'w65', avatarUrl: 'assets/avatars/fb_linda.jpg', followers: '1.2K', bio: 'Proud mom & grandma ❤️' },
+  gary: { name: 'Gary Peterson', handle: 'gary.peterson.71', avatar: 'm75', avatarUrl: 'assets/avatars/fb_gary.jpg', followers: '805', bio: 'Retired. Living the dream.' },
   brenda: { name: 'Brenda Sue', handle: 'brenda.sue.cooks', avatar: 'w79', followers: '14K', bio: 'Recipes, family, and a little gossip.' },
   dave: { name: 'Dave R.', handle: 'dave.r.1984', avatar: 'm82', followers: '640', bio: 'Just asking questions.' },
   patty: { name: 'Patty Ann', handle: 'pattyann.realtor', avatar: 'w25', followers: '3.4K', bio: 'Your local Realtor® 🏡' },
@@ -63,9 +64,9 @@ export const PEOPLE: Record<string, Person> = {
   karenw: { name: 'Karen Wallace', handle: 'karen.wallace.ny', avatar: 'w77', followers: '1.7K', bio: 'I will be contacting the manager.' },
   mike: { name: 'Mike Torres', handle: 'mike.torres.fit', avatar: 'm22', followers: '5.6K', bio: '10k steps a day. No days off.' },
   ashley: { name: 'Ashley Nicole', handle: 'ashley.nicole.xo', avatar: 'w44', followers: '4.2K', bio: 'Boy mom 💙 Engaged 💍' },
-  robert: { name: 'Robert Hayes', handle: 'robert.hayes.65', avatar: 'm64', followers: '1.1K', bio: 'Vietnam-era something or other.' },
+  robert: { name: 'Robert Hayes', handle: 'robert.hayes.65', avatar: 'm64', avatarUrl: 'assets/avatars/fb_robert.jpg', followers: '1.1K', bio: 'Vietnam-era something or other.' },
   sharon: { name: 'Sharon Lee', handle: 'sharon.lee.groups', avatar: 'w48', followers: '2.8K', bio: 'Admin of 6 local groups.' },
-  jerry: { name: 'Jerry Olsen', handle: 'jerry.olsen.wood', avatar: 'm40', followers: '1.9K', bio: 'Woodworking & weather.' },
+  jerry: { name: 'Jerry Olsen', handle: 'jerry.olsen.wood', avatar: 'm40', avatarUrl: 'assets/avatars/fb_jerry.jpg', followers: '1.9K', bio: 'Woodworking & weather.' },
   tina: { name: 'Tina Marie', handle: 'tinamarie.deals', avatar: 'w3', followers: '6.3K', bio: 'Sharing the best deals!' },
   carl: { name: 'Carl Bentley', handle: 'carl.bentley.speaks', avatar: 'm72', followers: '2.4K', bio: 'They don’t want you to know.' },
 

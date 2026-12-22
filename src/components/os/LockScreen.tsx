@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Camera, Cloud, Flashlight, MapPin, Moon, Sun, Sunrise, CalendarDays } from 'lucide-react';
+import { Camera, Cloud, LockKeyhole, Flashlight, MapPin, Moon, Sun, Sunrise, CalendarDays } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { WALLPAPER_PHOTOS } from '../../game/content/config';
 import { clockParts, dateInfo, START_MIN } from '../../utils/time';
@@ -15,7 +15,7 @@ export function LockScreen() {
   const phase = useGame((s) => s.phase);
   const openApp = useGame((s) => s.openApp);
   const pushToast = useGame((s) => s.pushToast);
-  const markNotificationRead = useGame((s) => s.markNotificationRead);
+  const openNotification = useGame((s) => s.openNotification);
   const [flashOn, setFlashOn] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
@@ -26,16 +26,10 @@ export function LockScreen() {
   const isDawn = elapsed >= 313;
   const unread = notifications.filter((n) => n.unread).length;
 
-  const openNotification = (n: (typeof notifications)[number]) => {
+  const tapNotification = (n: (typeof notifications)[number]) => {
     if (phase !== 'playing') return;
     sound.tap();
-    markNotificationRead(n.id);
-    const byApp: Record<string, string> = {
-      messages: 'messages', instagram: 'instagram', tiktok: 'tiktok', facebook: 'facebook', calendar: 'clock', clock: 'clock',
-      settings: 'settings', screen: 'settings', health: 'health', mail: 'mail',
-    };
-    const target = n.target || byApp[n.app] || 'home';
-    openApp(target as never, { thread: n.thread });
+    openNotification(n);
   };
 
   const wp = WALLPAPER_PHOTOS[custom.wallpaper];
@@ -47,6 +41,7 @@ export function LockScreen() {
       <div className="wallpaper-glow" />
       <div className="wp-noise" />
       <div className="lock-top">
+        <LockKeyhole className="lock-glyph" size={17} strokeWidth={2.4} aria-hidden />
         <div className="lock-date">{date.full}</div>
         <div className="lock-time" aria-label={parts.label}>
           {parts.short}
@@ -77,17 +72,17 @@ export function LockScreen() {
               <div className="lw-cal-info">
                 <strong>9:00 AM</strong>
                 <span>Opening shift</span>
-                <em>{elapsed >= 373 ? 'Now' : 'Don’t be late'}</em>
+                <em>Work</em>
               </div>
             </div>
-            <div className="lw-sub">Work · 14 min commute</div>
+            <div className="lw-sub">14 min commute</div>
           </div>
         </div>
       </div>
 
       <div className={`lock-notifs ${showAll ? 'expanded' : ''}`}>
         {notifications.slice(0, showAll ? notifications.length : 4).map((n) => (
-          <button type="button" className={`lock-notif ${n.unread ? 'unread' : ''}`} key={n.id} onClick={() => openNotification(n)}>
+          <button type="button" className={`lock-notif ${n.unread ? 'unread' : ''}`} key={n.id} onClick={() => tapNotification(n)}>
             <NotifIcon app={n.app} size={28} />
             <div className="ln-body">
               <div className="ln-top"><span className="ln-title">{n.title}</span><span className="ln-time">{n.timeLabel}</span></div>

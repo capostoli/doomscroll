@@ -82,9 +82,7 @@ export function PhoneRig() {
   const locked = useGame((s) => s.locked);
   const phase = useGame((s) => s.phase);
   const powerButton = useGame((s) => s.powerButton);
-  const pushToast = useGame((s) => s.pushToast);
   const toggleSound = useGame((s) => s.toggleSound);
-  const soundOn = useGame((s) => s.soundOn);
   const finish = FINISH_MAP[custom.finish];
   const heroSrc = PHONE_HERO[custom.skin];
   const isLockedView = locked || phase === 'title';
@@ -115,6 +113,8 @@ export function PhoneRig() {
       <div className="ui-anchor" style={{ left: SCREEN_LEFT, top: SCREEN_TOP, width: SCREEN_RENDER_W, height: SCREEN_RENDER_H }}>
         <div className="ui-scaler" style={{ width: 390, height: 840, transform: `scale(${UI_SCALE})` }}>
           <PhoneUI />
+          <div className="phone-body" style={{ background: `linear-gradient(135deg, ${finish.c1}, ${finish.c2} 45%, ${finish.c1} 78%, ${finish.c2})` }} aria-hidden />
+          {(['action', 'up', 'down', 'power', 'cam'] as const).map((b) => <span key={b} className={`hw-btn hw-btn-${b}`} style={{ background: `linear-gradient(90deg, ${finish.c2}, ${finish.c1}, ${finish.c2})` }} aria-hidden />)}
           <div className="phone-bumper" style={bumperStyle} aria-hidden />
           <div className="phone-side-glow" aria-hidden />
           <button type="button" className="hw-hit hw-power" title="Side button — lock / wake" aria-label="Power button" onClick={() => powerButton()} />
@@ -123,14 +123,14 @@ export function PhoneRig() {
             className="hw-hit hw-vol-up"
             title="Volume up"
             aria-label="Volume up"
-            onClick={() => { toggleSound(); pushToast(soundOn ? 'Media volume: Muted' : 'Media volume: On', 'volume'); }}
+            onClick={() => toggleSound()}
           />
           <button
             type="button"
             className="hw-hit hw-vol-down"
             title="Volume down"
             aria-label="Volume down"
-            onClick={() => { toggleSound(); pushToast(soundOn ? 'Media volume: Muted' : 'Media volume: On', 'volume'); }}
+            onClick={() => toggleSound()}
           />
         </div>
       </div>

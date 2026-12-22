@@ -23,6 +23,11 @@ class SoundEngine {
     }
   }
 
+  /** Shared context for the reel soundtracks, once the first tap has unlocked audio. */
+  bus() {
+    return this.ctx && this.master && this.enabled ? { ctx: this.ctx, master: this.master } : null;
+  }
+
   setEnabled(on: boolean) {
     this.enabled = on;
     if (!this.ctx || !this.master) return;

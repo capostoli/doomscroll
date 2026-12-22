@@ -13,7 +13,8 @@ import { INITIAL_MAIL_UNREAD } from '../../game/content/config';
 import { FakeKeyboard } from '../shared/FakeKeyboard';
 import { OSAppIcon } from '../shared/Icons';
 import { sound } from '../../utils/sound';
-import type { ChatThread, MiniAppId } from '../../game/types';
+import { reelAudio, speak, stopSpeaking } from '../../utils/reelAudio';
+import type { MiniAppId, Tag } from '../../game/types';
 
 function useTone(tone: 'white' | 'black') {
   useEffect(() => {
@@ -51,7 +52,7 @@ export function MessagesMini() {
   const [activeId, setActiveId] = useState<string | null>(targetThread);
   const [text, setText] = useState('');
   const [kbOpen, setKbOpen] = useState(false);
-  const [typing, setTyping] = useState(false);
+  const typing = useGame((s) => !!activeId && s.typing.includes(activeId));
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastReq = useRef(threadRequestId);
@@ -91,8 +92,6 @@ export function MessagesMini() {
     if (!active || !text.trim()) return;
     sendMessage(active.id, text);
     setText('');
-    setTyping(true);
-    window.setTimeout(() => setTyping(false), 2500);
   };
 
   if (active) {
@@ -100,13 +99,13 @@ export function MessagesMini() {
     return (
       <div className="mini-app mini-messages-light mini-thread-wrap">
         <div className="thread-head">
-          <button type="button" className="thread-back" onClick={() => { setActiveId(null); setKbOpen(false); setTyping(false); sound.tap(); }}>
+          <button type="button" className="thread-back" onClick={() => { setActiveId(null); setKbOpen(false); sound.tap(); }}>
             <ChevronLeft size={26} />
             <span className="thread-head-avatar" style={{ background: color }}><img src={active.avatarUrl} alt="" /></span>
             <span className="thread-back-label">Back</span>
           </button>
           <div className="thread-head-center"><strong>{active.name}</strong><ChevronRight size={13} /></div>
-          <button type="button" className="thread-video" aria-label="Video call" onClick={() => useGame.getState().pushToast('FaceTime: you look exactly like this at 2 AM.', 'video')}><Video size={24} /></button>
+          <button type="button" className="thread-video" aria-label="Video call" onClick={() => useGame.getState().pushToast(`${active.name} didn’t answer`, 'video')}><Video size={24} /></button>
         </div>
         <div className="thread-messages" ref={scrollRef}>
           <div className="thread-top-contact">
@@ -115,7 +114,7 @@ export function MessagesMini() {
             <span>{active.id === 'work' ? 'Work · mobile' : 'iMessage · mobile'}</span>
           </div>
           {active.messages.map((m, i) => {
-            const showTime = i === 0 || i === active.messages.length - 1;
+            const showTime = i === 0 || m.time !== active.messages[i - 1].time && (i === active.messages.length - 1 || active.messages[i - 1].from !== m.from);
             return (
               <div key={m.id} className="msg-block">
                 {showTime && <div className="msg-time">{m.time}</div>}
@@ -123,6 +122,7 @@ export function MessagesMini() {
               </div>
             );
           })}
+          {!typing && active.messages[active.messages.length - 1]?.from === 'me' && <div className="im-delivered">Delivered</div>}
           {typing && (
             <div className="msg-block">
               <div className="im-bubble them typing"><span /><span /><span /></div>
@@ -130,7 +130,7 @@ export function MessagesMini() {
           )}
         </div>
         <div className="im-input-bar">
-          <button type="button" className="im-plus" aria-label="Add attachment" onClick={() => { sound.tap(); useGame.getState().pushToast('Attachments: 428 ceiling photos and one rent notice.', 'image'); }}><Plus size={22} /></button>
+          <button type="button" className="im-plus" aria-label="Add attachment" onClick={() => { sound.tap(); setText((t) => `${t}${t ? ' ' : ''}🙂`); }}><Plus size={22} /></button>
           <div className="im-field">
             <input
               ref={inputRef}
@@ -161,8 +161,7 @@ export function MessagesMini() {
         <div className="messages-head">
           <h1>Messages</h1>
           <div className="messages-head-icons">
-            <button type="button" className="blue-txt" onClick={() => { sound.tap(); useGame.getState().pushToast('Edit: you cannot unsend the last three hours.', 'edit'); }}>Edit</button>
-            <button type="button" aria-label="New message" onClick={() => { sound.tap(); useGame.getState().pushToast('New message: to whom? Everyone is asleep.', 'edit'); }}><SquarePen size={22} /></button>
+            <button type="button" aria-label="New message" onClick={() => { sound.tap(); openChat('alex'); }}><SquarePen size={22} /></button>
           </div>
         </div>
         <div className="mini-search"><Search size={15} /><span>Search</span><Mic size={15} /></div>
@@ -182,7 +181,7 @@ export function MessagesMini() {
             );
           })}
         </div>
-        <div className="messages-footnote"><Lock size={11} /> iMessage · End-to-end encrypted. So is the fact that you’re still awake.</div>
+        <div className="messages-footnote"><Lock size={11} /> iMessage · End-to-end encrypted</div>
       </div>
     </div>
   );
@@ -212,8 +211,7 @@ export function PhotosMini() {
             <button type="button" onClick={() => { setSelected(null); sound.tap(); }}><ChevronLeft size={24} /><span>Recents</span></button>
             <div className="photo-lb-actions">
               <button type="button" aria-label={liked[selected] ? 'Unlike photo' : 'Like photo'} aria-pressed={!!liked[selected]} onClick={() => { setLiked((l) => ({ ...l, [selected]: !l[selected] })); if (!liked[selected]) sound.like(); else sound.unliked(); }}><Heart size={21} fill={liked[selected] ? '#FF3B30' : 'none'} color={liked[selected] ? '#FF3B30' : 'currentColor'} /></button>
-              <button type="button" aria-label="Share photo" onClick={() => pushToast('Shared with… nobody. Everyone is asleep.', 'share')}><Share size={20} /></button>
-              <button type="button" aria-label="Photo options" onClick={() => pushToast('Photo options: Hide, Duplicate, and “why did you take this?”', 'more')}><MoreHorizontal size={22} /></button>
+              <button type="button" aria-label="Share photo" onClick={() => pushToast('Link copied', 'link', 'good')}><Share size={20} /></button>
             </div>
           </div>
           <div className="photo-lb-img"><img src={MEDIA(selected)} alt="Photo from your library" /></div>
@@ -265,7 +263,7 @@ export function SettingsMini() {
   const elapsed = Math.max(0, timeMin - START_MIN);
   const toggleLowPower = (v: boolean) => {
     if (!v && battery <= 20) {
-      pushToast('Low Power Mode switches back on below 20%.', 'battery', 'warn');
+      pushToast('Charge your iPhone to turn this off', 'battery', 'warn');
       sound.error();
       return;
     }
@@ -284,7 +282,7 @@ export function SettingsMini() {
         <div className="settings-group">
           <button type="button" className="settings-row settings-row-btn" aria-pressed={settings.wifi} onClick={() => { setSettings({ wifi: !settings.wifi }); sound.tap(); }}><span className="sr-icon orange"><Wifi size={15} /></span><span className="sr-label">Wi-Fi</span><span className="sr-value">{settings.wifi ? 'Home 5G' : 'Off'}</span><ChevronRight size={15} /></button>
           <button type="button" className="settings-row settings-row-btn" aria-pressed={settings.bluetooth} onClick={() => { setSettings({ bluetooth: !settings.bluetooth }); sound.tap(); }}><span className="sr-icon blue"><Bluetooth size={15} /></span><span className="sr-label">Bluetooth</span><span className="sr-value">{settings.bluetooth ? 'On' : 'Off'}</span><ChevronRight size={15} /></button>
-          <button type="button" className="settings-row settings-row-btn" aria-pressed={settings.focusMode} onClick={() => { setSettings({ focusMode: !settings.focusMode }); sound.tap(); pushToast(settings.focusMode ? 'Focus off. The feeds can reach you again.' : 'Focus · Sleep on. The feeds will still be here.', 'moon'); }}><span className="sr-icon indigo"><Moon size={15} /></span><span className="sr-label">Focus</span><span className="sr-value">{settings.focusMode ? 'Sleep' : 'Off'}</span><ChevronRight size={15} /></button>
+          <button type="button" className="settings-row settings-row-btn" aria-pressed={settings.focusMode} onClick={() => { setSettings({ focusMode: !settings.focusMode }); sound.tap(); pushToast(settings.focusMode ? 'Focus off' : { text: 'Sleep Focus on', aside: 'You turned on Sleep Focus and kept going.' }, 'moon'); }}><span className="sr-icon indigo"><Moon size={15} /></span><span className="sr-label">Focus</span><span className="sr-value">{settings.focusMode ? 'Sleep' : 'Off'}</span><ChevronRight size={15} /></button>
         </div>
         <div className="settings-group">
           <div className="settings-row"><span className="sr-icon green"><BatteryMedium size={16} /></span><span className="sr-label">Battery</span><span className="sr-value">{battery}%{settings.lowPower ? ' · Low Power' : ''}</span><ChevronRight size={15} /></div>
@@ -292,16 +290,15 @@ export function SettingsMini() {
           <div className="settings-row"><span className="sr-icon yellow"><Bell size={15} /></span><span className="sr-label">Bedtime Alarm</span><Toggle on={settings.bedtimeAlarm} onChange={(v) => setSettings({ bedtimeAlarm: v })} label="Bedtime Alarm" /></div>
         </div>
         <div className="settings-group">
-          <div className="settings-section-label">DOOMSCROLL</div>
-          <button type="button" className="settings-row settings-linkrow" onClick={() => { sound.tap(); setModal('customize'); }}>
+                    <button type="button" className="settings-row settings-linkrow" onClick={() => { sound.tap(); setModal('customize'); }}>
             <span className="sr-icon pink"><Smile size={15} /></span>
-            <span className="sr-label">Customize hand &amp; phone</span>
+            <span className="sr-label">Hand &amp; phone</span>
             <span className="sr-value">Open</span><ChevronRight size={15} />
           </button>
           <div className="settings-row"><span className="sr-icon cyan"><Clock size={15} /></span><span className="sr-label">Screen Time</span><span className="sr-value">{formatDuration(2 * 60 + 18 + elapsed)} today</span></div>
           <div className="settings-row"><span className="sr-icon gray"><Lock size={15} /></span><span className="sr-label">Screen Time Passcode</span><span className="sr-value">Off</span><ChevronRight size={15} /></div>
         </div>
-        <div className="settings-version">DOOMSCROLL OS 26.1 · The algorithm is fine. Are you?</div>
+        <div className="settings-version">iOS 26.2</div>
       </div>
     </div>
   );
@@ -358,14 +355,13 @@ export function ClockMini() {
               </div>
               <div className="alarm-row">
                 <div><strong>6:00 AM</strong><span>Wake Up · Early shift at 9</span></div>
-                <Toggle on={true} onChange={() => useGame.getState().pushToast('Nice try. The morning is still coming.', 'clock')} label="6 AM wake-up alarm" />
+                <Toggle on={true} onChange={() => useGame.getState().pushToast({ aside: 'You can’t turn off the morning.' })} label="6 AM wake-up alarm" />
               </div>
               <div className="alarm-row off">
                 <div><strong>8:30 AM</strong><span>Backup alarm</span></div>
-                <Toggle on={false} onChange={() => useGame.getState().pushToast('Backup alarm? You have to sleep first.', 'clock')} label="8:30 backup alarm" />
+                <Toggle on={false} onChange={() => useGame.getState().pushToast({ aside: 'A backup alarm needs a night to back up.' })} label="8:30 backup alarm" />
               </div>
             </div>
-            <div className="alarm-note">Alarms are suggestions. The sunrise isn’t.</div>
           </>
         ) : tab === 'world' ? (
           <div className="world-clock-grid">
@@ -391,7 +387,6 @@ export function ClockMini() {
               <button type="button" className={`stopwatch-btn ${swRunning ? 'stop' : 'start'}`} onClick={() => { setSwRunning((r) => !r); sound.tap(); }}>{swRunning ? 'Stop' : swMs > 0 ? 'Resume' : 'Start'}</button>
               <button type="button" className="stopwatch-btn" onClick={() => { setSwRunning(false); swRef.current = 0; setSwMs(0); sound.tap(); }}>Reset</button>
             </div>
-            <div className="stopwatch-note">However long it feels like. It’s longer.</div>
           </div>
         )}
       </div>
@@ -428,7 +423,7 @@ export function CalendarMini() {
   ];
   const events = diffDays === 0
     ? dayOffset === 0
-      ? [{ time: '11:47 PM', title: 'Bedtime? (ignored)', color: '#FF9500' }, { time: '12:00 AM', title: 'Wind-down alarm', color: '#FF3B30' }]
+      ? [{ time: '11:47 PM', title: 'Bedtime', color: '#FF9500' }, { time: '12:00 AM', title: 'Wind-down alarm', color: '#FF3B30' }]
       : wakeEvents
     : diffDays === 1
       ? wakeEvents
@@ -437,7 +432,7 @@ export function CalendarMini() {
   return (
     <div className="mini-app mini-calendar">
       <div className="mini-pad">
-        <div className="cal-head"><div><h1>{monthName} <span>{viewYear}</span></h1><p>Today is {dateInfo(dateBase, dayOffset).full}</p></div><div className="cal-head-icons"><button type="button" className="blue-txt" onClick={goToday}>Today</button><button type="button" aria-label="New event" onClick={() => { useGame.getState().pushToast('New event: “Sleep (tentative)” — tomorrow at 12:01 AM.', 'calendar'); }}><Plus size={22} /></button></div></div>
+        <div className="cal-head"><div><h1>{monthName} <span>{viewYear}</span></h1><p>Today is {dateInfo(dateBase, dayOffset).full}</p></div><div className="cal-head-icons"><button type="button" className="blue-txt" onClick={goToday}>Today</button></div></div>
         <div className="cal-dow">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <span key={i}>{d}</span>)}</div>
         <div className="cal-grid">
           {cells.map((d, i) => {
@@ -455,8 +450,8 @@ export function CalendarMini() {
           <div className="cal-events-date">{monthName} {selectedDay}</div>
           {events.length ? events.map((e) => (
             <div key={e.title} className="cal-event"><span className="cal-event-bar" style={{ background: e.color }} /><div><strong>{e.title}</strong><span>{e.time}</span></div></div>
-          )) : <div className="cal-empty">Nothing scheduled. Enjoy the nothing.</div>}
-          <div className="cal-event cal-event-guilt"><span className="cal-event-bar" style={{ background: '#34C759' }} /><div><strong>Call Mom back</strong><span>She asked. Twice.</span></div></div>
+          )) : <div className="cal-empty">No Events</div>}
+          <div className="cal-event cal-event-guilt"><span className="cal-event-bar" style={{ background: '#34C759' }} /><div><strong>Call Mom</strong><span>All day</span></div></div>
         </div>
       </div>
     </div>
@@ -527,7 +522,7 @@ export function WeatherMini() {
           <div><span>UV Index</span><strong>0</strong><em>Low</em></div>
           <div><span>Sunrise</span><strong>5:42</strong><em>AM</em></div>
           <div><span>Wind</span><strong>6</strong><em>mph</em></div>
-          <div><span>Humidity</span><strong>71%</strong><em>Dew 38°</em></div>
+          <div><span>Humidity</span><strong>71%</strong><em>Dew 4°</em></div>
         </div>
         <div className="weather-card weather-sunrise"><div className="wc-title">SUNRISE</div><div className="sun-arc"><Sunset size={16} /><div className="sun-track"><i style={{ left: `${Math.max(4, Math.min(94, ((elapsed - 220) / 240) * 100))}%` }}>{isDawn ? <Sunrise size={17} /> : <Moon size={17} />}</i></div><Sun size={16} /></div><div className="sun-times"><span>Sunset 8:42 PM</span><span>Sunrise 5:42 AM</span></div></div>
       </div>
@@ -540,35 +535,33 @@ export function WeatherMini() {
 export function CameraMini() {
   useTone('white');
   const timeMin = useGame((s) => s.timeMin);
-  const elapsed = timeMin - START_MIN;
-  const camClock = clockParts(timeMin);
   const [mode, setMode] = useState<'PHOTO' | 'VIDEO' | 'PORTRAIT'>('PHOTO');
   const [flash, setFlash] = useState(false);
   const [count, setCount] = useState(0);
+  const [front, setFront] = useState(false);
   const pushToast = useGame((s) => s.pushToast);
   const shoot = () => {
     sound.camera();
     setFlash(true);
     setCount((c) => c + 1);
     window.setTimeout(() => setFlash(false), 140);
-    const saved = mode === 'VIDEO' ? 'Recording stopped: 0:03 of the ceiling.' : mode === 'PORTRAIT' ? 'Portrait saved · f/1.8, you blinked.' : 'Saved to Photos';
+    const saved = 'Saved to Photos';
     window.setTimeout(() => pushToast(saved, 'image', 'good'), 160);
   };
   return (
     <div className={`mini-app mini-camera ${flash ? 'shutter-flash' : ''}`}>
       <div className="cam-top"><span className="cam-pill"><Flashlight size={12} /> AUTO</span><span className="cam-live"><i /> LIVE</span><span className="cam-pill">9:16</span></div>
       <div className="cam-viewfinder">
-        <img src={MEDIA('ai_igp-nina-400sqft_1')} alt="" />
+        <img src={front ? 'assets/avatars/m19.jpg' : MEDIA('bedroom')} alt="" />
         <div className="cam-viewfinder-dark" />
         <div className="cam-grid-lines"><i /><i /><i /><i /></div>
         <div className="cam-focus-box" />
-        <div className="cam-caption">YOU · {camClock.label} · {elapsed >= 180 ? 'STILL AWAKE' : 'STILL IN BED'}</div>
       </div>
       <div className="cam-modes">{(['VIDEO', 'PHOTO', 'PORTRAIT'] as const).map((m) => <button type="button" key={m} className={mode === m ? 'active' : ''} onClick={() => { setMode(m); sound.tap(); }}>{m}</button>)}</div>
       <div className="cam-controls">
-        <button type="button" className="cam-thumb" aria-label="Open last photo" onClick={() => pushToast(count > 0 ? `Last shot: the ceiling (${count} taken tonight).` : 'Last photo: the ceiling. Still the ceiling.', 'image')}><img src={MEDIA('ai_igp-nina-400sqft_1')} alt="" /><span>{count > 0 ? count : ''}</span></button>
+        <button type="button" className="cam-thumb" aria-label="Open last photo" onClick={() => useGame.getState().openApp('photos')}><img src={MEDIA('bedroom')} alt="" /><span>{count > 0 ? count : ''}</span></button>
         <button type="button" className="cam-shutter" onClick={shoot} aria-label={mode === 'VIDEO' ? 'Start recording' : 'Take photo'}><span /></button>
-        <button type="button" className="cam-flip" aria-label="Flip camera" onClick={() => { useGame.getState().pushToast('Front camera: would you like to see your face right now?', 'camera'); }}><RotateCw size={22} /></button>
+        <button type="button" className="cam-flip" aria-label="Flip camera" onClick={() => { setFront((f) => !f); sound.tap(); if (!front) useGame.getState().think('Oh. That’s your face.'); }}><RotateCw size={22} /></button>
       </div>
     </div>
   );
@@ -576,13 +569,28 @@ export function CameraMini() {
 
 /* ─────────────────────────  MUSIC  ───────────────────────── */
 
+const TRACKS: Array<{ title: string; artist: string; art: string; tags: Tag[] }> = [
+  { title: 'One More', artist: 'The Feeds', art: 'ai_igr-ari-nightlife', tags: ['relatable'] },
+  { title: 'Bedroom Ceiling', artist: 'soft static', art: 'rain', tags: ['inspiration'] },
+  { title: 'Cedar Grove', artist: 'Porch Light', art: 'fog_forest', tags: ['travel'] },
+  { title: '4 AM Bridge', artist: 'ari.after.hours', art: 'city_night', tags: ['fitness'] },
+];
+
 export function MusicMini() {
   useTone('white');
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(112);
+  const [track, setTrack] = useState(0);
+  const song = TRACKS[track];
+  const audible = useGame((s) => s.soundOn && !s.locked && !s.displayOff && !s.modal && !s.realityCheck);
+  // The songs are generated on the spot, like the reel soundtracks.
+  useEffect(() => {
+    if (!playing || !audible) return;
+    try { reelAudio.start({ kind: 'reel', id: `song-${song.title}`, creator: 'ari', caption: '', sound: '', likes: 0, commentsCount: 0, saves: 0, shares: 0, media: '', tags: song.tags, valence: {}, comments: [] }); } catch { reelAudio.stop(); }
+    return () => reelAudio.stop();
+  }, [playing, audible, song]);
+  const [progress, setProgress] = useState(0);
   const [shuffleOn, setShuffleOn] = useState(false);
   const [repeatOn, setRepeatOn] = useState(false);
-  const pushToast = useGame((s) => s.pushToast);
   useEffect(() => {
     if (!playing) return;
     const t = window.setInterval(() => setProgress((p) => (p >= 232 ? 0 : p + 1)), 1000);
@@ -591,19 +599,18 @@ export function MusicMini() {
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   return (
     <div className="mini-app mini-music">
-      <div className="music-top"><button type="button" aria-label="Back" onClick={() => useGame.getState().goHome()}><ChevronLeft size={22} /></button><span>NOW PLAYING</span><button type="button" aria-label="Queue" onClick={() => pushToast('Queue: one song, looping, forever.', 'music')}><MoreHorizontal size={22} /></button></div>
-      <div className="music-art"><img src={MEDIA('ai_igr-ari-nightlife')} alt="" /><div className="music-art-grad" /><div className="music-art-meta"><small>LATE NIGHT LOOP</small><strong>One More</strong><span>The Feeds</span></div></div>
+      <div className="music-top"><button type="button" aria-label="Back" onClick={() => useGame.getState().goHome()}><ChevronLeft size={22} /></button><span>Late Night Loop</span><span style={{ width: 30 }} /></div>
+      <div className="music-art"><img src={MEDIA(song.art)} alt="" /><div className="music-art-grad" /><div className="music-art-meta"><strong>{song.title}</strong><span>{song.artist}</span></div></div>
       <div className={`music-wave ${playing ? 'playing' : ''}`}>{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ animationDelay: `${i * 0.07}s`, height: `${20 + ((i * 37) % 70)}%` }} />)}</div>
       <div className="music-progress"><div className="music-bar"><span style={{ width: `${(progress / 232) * 100}%` }} /></div><div className="music-times"><span>{fmt(progress)}</span><span>-{fmt(232 - progress)}</span></div></div>
       <div className="music-controls">
-        <button type="button" aria-label="Shuffle" aria-pressed={shuffleOn} className={shuffleOn ? 'active' : ''} onClick={() => { setShuffleOn((v) => !v); sound.tap(); pushToast(shuffleOn ? 'Shuffle off. One song in order.' : 'Shuffle on: it’s still the same song.', 'music'); }}><Shuffle size={19} /></button>
-        <button type="button" aria-label="Previous track" onClick={() => { setProgress(0); sound.tap(); }}><SkipBack size={28} fill="currentColor" /></button>
+        <button type="button" aria-label="Shuffle" aria-pressed={shuffleOn} className={shuffleOn ? 'active' : ''} onClick={() => { setShuffleOn((v) => !v); sound.tap(); }}><Shuffle size={19} /></button>
+        <button type="button" aria-label="Previous track" onClick={() => { setProgress(0); setTrack((t) => (t + TRACKS.length - 1) % TRACKS.length); sound.tap(); }}><SkipBack size={28} fill="currentColor" /></button>
         <button type="button" aria-label={playing ? 'Pause' : 'Play'} className="music-play" onClick={() => { setPlaying((p) => !p); sound.tap(); }}>{playing ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" />}</button>
-        <button type="button" aria-label="Next track" onClick={() => { setProgress(232); pushToast('There is no next track. Just the loop.', 'music'); }}><SkipForward size={28} fill="currentColor" /></button>
-        <button type="button" aria-label="Repeat" aria-pressed={repeatOn} className={repeatOn ? 'active' : ''} onClick={() => { setRepeatOn((v) => !v); sound.tap(); pushToast(repeatOn ? 'Repeat off. You can still replay it.' : 'Repeat on. The loop is the point.', 'music'); }}><Repeat size={19} /></button>
+        <button type="button" aria-label="Next track" onClick={() => { setProgress(0); setTrack((t) => (t + 1) % TRACKS.length); sound.tap(); }}><SkipForward size={28} fill="currentColor" /></button>
+        <button type="button" aria-label="Repeat" aria-pressed={repeatOn} className={repeatOn ? 'active' : ''} onClick={() => { setRepeatOn((v) => !v); sound.tap(); }}><Repeat size={19} /></button>
       </div>
-      <div className="music-lyric">{playing ? '“and the night keeps loading…”' : 'Tap play. The loop is free.'}</div>
-      <div className="music-foot"><Volume2 size={14} /><div className="music-vol"><span /></div><button type="button" aria-label="AirPlay" onClick={() => pushToast('AirPlay: Bedroom speaker (probably unplugged)', 'music')}><Radio size={16} /></button></div>
+      <div className="music-foot"><Volume2 size={14} /><div className="music-vol"><span /></div><Radio size={16} aria-hidden /></div>
     </div>
   );
 }
@@ -612,20 +619,17 @@ export function MusicMini() {
 
 export function NotesMini() {
   useTone('black');
-  const [title, setTitle] = useState('things to do tomorrow (today?)');
-  const [body, setBody] = useState(`• reply to Mom\n• sleep before 12 (lol)\n• actually charge phone\n• be a person at 9:00 AM\n• stop opening the app “just to check”\n\n11:46 PM — okay. five minutes. then bed.`);
-  const toast = (text: string, icon = 'edit') => useGame.getState().pushToast(text, icon);
+  const [title, setTitle] = useState('things to do tomorrow');
+  const [body, setBody] = useState(`• reply to Mom\n• sleep before 12\n• actually charge phone\n• opening shift 9:00 AM\n• stop checking phone in bed\n\n11:46 PM — okay. five minutes. then bed.`);
   return (
     <div className="mini-app mini-notes">
-      <div className="notes-nav"><button type="button" onClick={() => { sound.tap(); toast('Folders: Notes, Notes (2), and “do not open”.', 'file'); }}><ChevronLeft size={20} /> Folders</button><button type="button" className="blue-txt" onClick={() => { sound.tap(); toast('Saved. Tomorrow-you will ignore it.', 'check'); useGame.getState().goHome(); }}>Done</button></div>
+      <div className="notes-nav"><button type="button" onClick={() => { sound.tap(); useGame.getState().goHome(); }}><ChevronLeft size={20} /> Folders</button><button type="button" className="blue-txt" onClick={() => { sound.tap(); useGame.getState().goHome(); }}>Done</button></div>
       <div className="notes-meta">Today · 11:46 PM</div>
       <input className="notes-title" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Note title" />
       <textarea className="notes-body" value={body} onChange={(e) => setBody(e.target.value)} aria-label="Note body" />
       <div className="notes-toolbar">
         <button type="button" aria-label="Checklist" onClick={() => { sound.tap(); setBody((b) => `${b}${b.endsWith('\n') ? '' : '\n'}☐ `); }}><List size={19} /></button>
-        <button type="button" aria-label="Attach photo" onClick={() => { sound.tap(); toast('Attach photo: 428 ceiling photos to choose from.', 'image'); }}><Camera size={19} /></button>
-        <button type="button" aria-label="Markup" onClick={() => { sound.tap(); toast('Markup: draw a circle around “sleep before 12”.', 'edit'); }}><Edit3 size={19} /></button>
-        <button type="button" aria-label="New note" onClick={() => { sound.tap(); setTitle('new note'); setBody(''); }}><SquarePen size={19} /></button>
+        <button type="button" aria-label="New note" onClick={() => { sound.tap(); setTitle('New Note'); setBody(''); }}><SquarePen size={19} /></button>
       </div>
     </div>
   );
@@ -669,7 +673,6 @@ export function CalculatorMini() {
   return (
     <div className="mini-app mini-calculator">
       <div className="calc-display">{display}</div>
-      <div className="calc-hint">Tonight’s sleep: 9h − {Math.max(0, Math.round((parseFloat(display) || 0)))}m = {Number.isFinite(9 - (parseFloat(display) || 0) / 60) ? (9 - (parseFloat(display) || 0) / 60).toFixed(1) : '—'}h</div>
       <div className="calc-grid">{keys.map((b) => <button type="button" key={b.k} className={`calc-btn ${b.cls}`} onClick={b.fn}>{b.k}</button>)}</div>
     </div>
   );
@@ -683,8 +686,8 @@ export function RemindersMini() {
     { t: 'Text Mom back', done: false, color: '#FF3B30' },
     { t: 'Charge phone', done: false, color: '#FF9500' },
     { t: 'Sleep 8 hours', done: false, color: '#5856D6' },
-    { t: 'Be a person at 9:00 AM', done: false, color: '#34C759' },
-    { t: 'Cancel free trial (you will forget)', done: false, color: '#FF2D55' },
+    { t: 'Opening shift 9:00 AM', done: false, color: '#34C759' },
+    { t: 'Cancel free trial', done: false, color: '#FF2D55' },
   ]);
   return (
     <div className="mini-app mini-reminders">
@@ -699,7 +702,7 @@ export function RemindersMini() {
             </button>
           ))}
         </div>
-        <button type="button" className="rem-add" onClick={() => { setItems((a) => { const n = a.filter((x) => x.t.startsWith('New reminder')).length + 1; return [...a, { t: `New reminder${n > 1 ? ` #${n}` : ''} (tomorrow-you will handle it)`, done: false, color: '#8E8E93' }]; }); sound.tap(); }}><Plus size={16} color="#FF3B30" /> New Reminder</button>
+        <button type="button" className="rem-add" onClick={() => { setItems((a) => { const n = a.filter((x) => x.t.startsWith('New reminder')).length + 1; return [...a, { t: `New reminder${n > 1 ? ` #${n}` : ''}`, done: false, color: '#8E8E93' }]; }); sound.tap(); }}><Plus size={16} color="#FF3B30" /> New Reminder</button>
       </div>
     </div>
   );
@@ -711,7 +714,7 @@ const EMAILS = [
   { from: 'Daniel (Work)', subject: 'Opening shift checklist — tomorrow 9:00 AM', preview: 'Hi, just confirming you’re opening tomorrow. The checklist is attached. Please arrive 10 minutes early.', time: '8:41 PM', unread: true, color: '#5856D6', body: 'Hi,\n\nJust confirming you’re opening tomorrow at 9:00 AM. The checklist is attached. Please arrive 10 minutes early so we can do the handover.\n\nThanks again for covering.\n\nDaniel' },
   { from: 'Mom', subject: 'Call me when you’re free xx', preview: 'Hi sweetheart, just checking in. Did you see the news? Are you okay? Call me tomorrow. I love you.', time: '10:42 PM', unread: true, color: '#FF9500', body: 'Hi sweetheart,\n\nJust checking in. Did you see the news? Are you okay? Call me tomorrow. I love you.\n\n— Mom' },
   { from: 'Cedar Grove Times', subject: 'Late-night vote: rent to rise 18%', preview: 'The council passed the measure 4–3 after five hours of public comment...', time: '11:12 PM', unread: true, color: '#FF3B30', body: 'The council passed the measure 4–3 after five hours of public comment. Renters packed the chamber; several were escorted out. The measure takes effect January 1.' },
-  { from: 'Aura Skin', subject: 'Your 3-step wind-down routine ✨', preview: 'Sleep is a skincare step. Here’s 15% off the serum that “acts like eight hours of sleep.”', time: '9:05 PM', unread: false, color: '#AF52DE', body: 'Sleep is a skincare step. Here’s 15% off the serum that “acts like eight hours of sleep.” (It doesn’t. But the bottle is very pretty.)' },
+  { from: 'Aura Skin', subject: 'Your 3-step wind-down routine ✨', preview: 'Sleep is a skincare step. Here’s 15% off the serum that “acts like eight hours of sleep.”', time: '9:05 PM', unread: false, color: '#AF52DE', body: 'Sleep is a skincare step. Here’s 15% off the serum that “acts like eight hours of sleep.” Ends tonight.' },
   { from: 'Midnight Loop', subject: 'New episode: “Just One More”', preview: 'Why do we keep scrolling when we want to stop? This week on the Midnight Loop...', time: '7:30 PM', unread: false, color: '#34C759', body: 'Why do we keep scrolling when we want to stop? This week on the Midnight Loop, we talk to a sleep scientist and a former infinite-scroll designer.' },
 ];
 
@@ -731,9 +734,8 @@ export function MailMini() {
         <div className="mail-detail-nav">
           <button type="button" onClick={() => { setOpen(null); sound.tap(); }}><ChevronLeft size={20} /> Inbox</button>
           <div>
-            <button type="button" aria-label="Archive email" onClick={() => { setRemoved((r) => [...r, open]); setOpen(null); sound.tap(); pushToast('Archived. You will never read it again.', 'archive'); }}><Archive size={18} /></button>
-            <button type="button" aria-label="Delete email" onClick={() => { setRemoved((r) => [...r, open]); setOpen(null); sound.tap(); pushToast('Deleted. The algorithm kept a copy.', 'trash'); }}><Trash2 size={18} /></button>
-            <button type="button" aria-label="Compose email" onClick={() => { sound.tap(); pushToast('New message: you have 0 people to email at 2 AM.', 'edit'); }}><SquarePen size={18} /></button>
+            <button type="button" aria-label="Archive email" onClick={() => { setRemoved((r) => [...r, open]); setOpen(null); sound.tap(); pushToast('Archived', 'archive'); }}><Archive size={18} /></button>
+            <button type="button" aria-label="Delete email" onClick={() => { setRemoved((r) => [...r, open]); setOpen(null); sound.tap(); pushToast('Moved to Trash', 'trash'); }}><Trash2 size={18} /></button>
           </div>
         </div>
         <div className="mail-detail-body">
@@ -747,7 +749,7 @@ export function MailMini() {
   return (
     <div className="mini-app mini-mail">
       <div className="mini-pad">
-        <div className="mail-head"><div><h1>Inbox</h1><span>{unreadCount} unread</span></div><div className="mail-head-icons"><button type="button" aria-label="New message" onClick={() => { sound.tap(); pushToast('New message: you have 0 people to email at 2 AM.', 'edit'); }}><SquarePen size={21} /></button><button type="button" aria-label="Search mail" onClick={() => { sound.tap(); pushToast('Search mail: try “unread”, or “later”.', 'search'); }}><Search size={21} /></button></div></div>
+        <div className="mail-head"><div><h1>Inbox</h1><span>{unreadCount} unread</span></div></div>
         <div className="mail-list">
           {EMAILS.map((e, i) => !removed.includes(i) && (
             <button type="button" key={e.subject} className={`mail-row ${e.unread && !isRead(i) ? 'unread' : ''}`} onClick={() => { if (e.unread) markMailRead(i); setOpen(i); sound.tap(); }}>
@@ -759,7 +761,7 @@ export function MailMini() {
               </div>
             </button>
           ))}
-          {EMAILS.every((_, i) => removed.includes(i)) && <div className="cal-empty">Inbox zero. The rent notice is in your Files.</div>}
+          {EMAILS.every((_, i) => removed.includes(i)) && <div className="cal-empty">No Mail</div>}
         </div>
       </div>
     </div>
@@ -770,8 +772,6 @@ export function MailMini() {
 
 export function PhoneMini() {
   useTone('black');
-  const timeMin = useGame((s) => s.timeMin);
-  const liveClock = clockParts(timeMin).label;
   const [tab, setTab] = useState<'keypad' | 'recents'>('keypad');
   const [num, setNum] = useState('');
   const recents = [
@@ -788,11 +788,11 @@ export function PhoneMini() {
           <>
             <div className="dial-display">{num || '\u00a0'}<button type="button" className="dial-del" aria-label="Delete digit" onClick={() => setNum((n) => n.slice(0, -1))}>{num ? '⌫' : ''}</button></div>
             <div className="dial-pad">{keys.map(([k, s]) => <button type="button" key={k} className="dial-key" onClick={() => { setNum((n) => (n + k).slice(0, 14)); sound.tap(); }}><strong>{k}</strong><span>{s}</span></button>)}</div>
-            <div className="dial-actions"><span /><button type="button" className="dial-call" aria-label="Call" onClick={() => useGame.getState().pushToast(num ? `Calling ${num}… (just kidding, it’s ${liveClock})` : 'Enter a number. Or don’t.', 'phone')}><Phone size={24} fill="#fff" /></button><button type="button" className="dial-back" aria-label="Backspace" onClick={() => setNum((n) => n.slice(0, -1))}><Delete size={20} /></button></div>
+            <div className="dial-actions"><span /><button type="button" className="dial-call" aria-label="Call" onClick={() => useGame.getState().pushToast(num ? { text: 'Call Failed', aside: 'Who were you going to call at this hour?' } : 'Enter a number', 'phone')}><Phone size={24} fill="#fff" /></button><button type="button" className="dial-back" aria-label="Backspace" onClick={() => setNum((n) => n.slice(0, -1))}><Delete size={20} /></button></div>
           </>
         ) : (
           <div className="recents-list">
-            {recents.map((r) => <button type="button" key={r.name} className="recent-row" onClick={() => useGame.getState().pushToast('Calling is scarier than texting.', 'phone')}><span className="recent-avatar" style={{ background: r.color }}><Phone size={15} /></span><div><strong style={{ color: r.missed ? '#FF3B30' : '#111' }}>{r.name}</strong><span>{r.sub}</span></div><Info size={17} color="#007AFF" /></button>)}
+            {recents.map((r) => <button type="button" key={r.name} className="recent-row" onClick={() => useGame.getState().pushToast(r.name === 'Mom' ? { text: 'Call Ended', aside: 'You let it ring once and hung up. She’d wake up worried.' } : `${r.name} didn’t answer`, 'phone')}><span className="recent-avatar" style={{ background: r.color }}><Phone size={15} /></span><div><strong style={{ color: r.missed ? '#FF3B30' : '#111' }}>{r.name}</strong><span>{r.sub}</span></div><Info size={17} color="#007AFF" /></button>)}
           </div>
         )}
       </div>
@@ -806,7 +806,7 @@ export function SafariMini() {
   useTone('black');
   const setModal = useGame((s) => s.setModal);
   const elapsed = useGame((s) => s.timeMin - START_MIN);
-  const suggestions = ['doomscrolling', 'why am i still awake', 'rent increase 2026', 'how much sleep do i need', 'is 4 hours enough sleep', 'how to stop scrolling'];
+  const suggestions = ['why can’t i sleep', 'does blue light matter', 'rent increase 2026', 'how much sleep do i need', 'is 4 hours enough sleep', 'how to stop scrolling'];
   return (
     <div className="mini-app mini-safari">
       <div className="safari-inner">
@@ -815,7 +815,7 @@ export function SafariMini() {
         <div className="safari-section-title">Favorites</div>
         <div className="safari-favs">
           {[['News', 'ai_tt-news-alert'], ['Recipes', 'ai_igp-pancakes_1'], ['Jobs', 'ai_tt-layoff'], ['Sleep', 'ai_tt-dani-40min'], ['Rent', 'ai_tt-rent'], ['Weather', 'ai_tt-flood'], ['Flights', 'ai_tt-private-jet'], ['Memes', 'ai_tt-cat-rent']].map(([l, img]) => (
-            <button type="button" key={l} onClick={() => { useGame.getState().pushToast('This bookmark is just a tab you feel guilty about.', 'compass'); }}>
+            <button type="button" key={l} onClick={() => { sound.tap(); setModal('research'); }}>
               <span className="safari-fav-icon"><img src={MEDIA(img)} alt="" /></span><span>{l}</span>
             </button>
           ))}
@@ -828,8 +828,8 @@ export function SafariMini() {
             </button>
           ))}
         </div>
-        <div className="safari-private"><Moon size={15} /><div><strong>Private Browsing</strong><span>You’re not fooling anyone at 1 AM.</span></div><ChevronRight size={15} /></div>
-        <div className="safari-report"><span>Privacy Report</span><strong>17 trackers</strong><span>prevented from profiling you — in this tab.</span></div>
+        <div className="safari-private"><Moon size={15} /><div><strong>Private Browsing</strong><span>Off</span></div><ChevronRight size={15} /></div>
+        <div className="safari-report"><span>Privacy Report</span><strong>17 trackers</strong><span>prevented from profiling you</span></div>
       </div>
     </div>
   );
@@ -839,7 +839,7 @@ export function WalletMini() {
   useTone('white');
   const [card, setCard] = useState(0);
   const cards = [
-    { name: 'DOOMSCROLL Card', num: '•••• 0417', tone: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)' },
+    { name: 'Debit Card', num: '•••• 0417', tone: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)' },
     { name: 'Metro Transit', num: 'Balance $4.50', tone: 'linear-gradient(135deg,#0A84FF,#0040DD)' },
     { name: 'Coffee Loyalty', num: '9 / 10 stamps', tone: 'linear-gradient(135deg,#8E5B3A,#4a2b16)' },
   ];
@@ -852,12 +852,12 @@ export function WalletMini() {
             <button type="button" key={c.name} className={`wallet-card ${card === i ? 'front' : ''}`} style={{ background: c.tone, transform: `translateY(${(card === i ? 0 : (i - card) * 22 + 10)}px) scale(${card === i ? 1 : 0.94 - Math.abs(i - card) * 0.02})`, zIndex: card === i ? 5 : 3 - i, opacity: card === i ? 1 : 0.9 }} onClick={() => { setCard(i); sound.tap(); }}>
               <span className="wallet-card-top"><span>● ● ●</span><span>{c.name.slice(0, 2).toUpperCase()}</span></span>
               <strong>{c.name}</strong><em>{c.num}</em>
-              <span className="wallet-card-bottom">You · {c.name === 'DOOMSCROLL Card' ? 'Limit: your attention' : 'Tap to use'}</span>
+              <span className="wallet-card-bottom">You</span>
             </button>
           ))}
         </div>
         <div className="wallet-recent"><h3>Latest Transactions</h3>
-          {[['Aura Skin', 'Night serum', '-$48.00'], ['Fête', 'Dinner kit (unopened)', '-$36.00'], ['Midnight Loop', 'Premium (forgot to cancel)', '-$7.99']].map(([n, d, a]) => (
+          {[['Aura Skin', 'Night serum', '-$48.00'], ['Fête', 'Dinner kit', '-$36.00'], ['Midnight Loop', 'Premium · monthly', '-$7.99']].map(([n, d, a]) => (
             <div key={n} className="wallet-tx"><span className="wallet-tx-icon"><CreditCard size={15} /></span><div><strong>{n}</strong><span>{d}</span></div><em>{a}</em></div>
           ))}
         </div>
@@ -869,19 +869,21 @@ export function WalletMini() {
 export function PodcastsMini() {
   useTone('white');
   const eps = [
-    { t: 'Just One More', s: 'Midnight Loop · Ep. 4 · 38 min', img: 'ai_tt-4000-weeks' },
-    { t: 'The Slot Machine in Your Pocket', s: 'Hidden Brainwaves · 42 min', img: 'ai_tt-ai-money' },
-    { t: 'Nobody Is Sleeping', s: 'The 2 AM Show · 31 min', img: 'ai_tt-headache' },
-    { t: 'Why You Can’t Put It Down', s: 'Midnight Loop · Ep. 3 · 44 min', img: 'ai_tt-dani-40min' },
+    { t: 'Just One More', s: 'Midnight Loop · Ep. 4 · 38 min', img: 'ai_tt-4000-weeks', say: 'You are listening to Midnight Loop. Tonight, a sleep scientist and the man who helped invent the infinite scroll sit down in the same room. He says he regrets it. She says she still uses it in bed.' },
+    { t: 'The Slot Machine in Your Pocket', s: 'Hidden Brainwaves · 42 min', img: 'ai_tt-ai-money', say: 'A slot machine pays out just often enough that you never learn when to stop. In the nineteen fifties, a psychologist showed the same thing with pigeons.' },
+    { t: 'Nobody Is Sleeping', s: 'The 2 AM Show · 31 min', img: 'ai_tt-headache', say: 'It is two in the morning and you are listening to the two A M show. Nobody is sleeping. Let’s go to the phones.' },
+    { t: 'Why You Can’t Put It Down', s: 'Midnight Loop · Ep. 3 · 44 min', img: 'ai_tt-dani-40min', say: 'Last week we asked listeners to leave their phone in the kitchen for one night. Four hundred of you tried it. Here is what you told us.' },
   ];
   const [sel, setSel] = useState(0);
+  const [on, setOn] = useState(false);
+  useEffect(() => { if (!on) return; speak(eps[sel].say, 'nightdesk'); return () => stopSpeaking(); }, [on, sel]);
   return (
     <div className="mini-app mini-podcasts">
       <div className="mini-pad">
         <h1>Podcasts</h1>
         <div className="pod-feature">
           <img src={MEDIA(eps[sel].img)} alt="" />
-          <div><small>UP NEXT</small><strong>{eps[sel].t}</strong><span>{eps[sel].s}</span><button type="button" onClick={() => useGame.getState().pushToast('Playing in your head. It sounds great.', 'music')}><Play size={18} fill="#fff" /> Play</button></div>
+          <div><small>UP NEXT</small><strong>{eps[sel].t}</strong><span>{eps[sel].s}</span><button type="button" onClick={() => setOn((v) => !v)}>{on ? <Pause size={18} fill="#fff" /> : <Play size={18} fill="#fff" />} {on ? 'Pause' : 'Play'}</button></div>
         </div>
         <h3 className="pod-h3">Up Next</h3>
         {eps.map((e, i) => (
@@ -907,7 +909,7 @@ export function FilesMini() {
         <h1>Recents</h1>
         <div className="mini-search"><Search size={15} /><span>Search</span></div>
         <div className="files-list">
-          {files.map((f) => <button type="button" key={f.n} className="file-row" onClick={() => useGame.getState().pushToast('You opened it. You did not read it.', 'file')}><span className="file-icon" style={{ background: f.c }}><FileText size={18} color="#fff" /></span><div><strong>{f.n}</strong><span>{f.s}</span></div><MoreHorizontal size={17} color="#8E8E93" /></button>)}
+          {files.map((f) => <button type="button" key={f.n} className="file-row" onClick={() => useGame.getState().pushToast({ text: f.n.includes('.pdf') ? 'Downloading from iCloud…' : 'Can’t preview this file', aside: 'You opened it. You did not read it.' }, 'file')}><span className="file-icon" style={{ background: f.c }}><FileText size={18} color="#fff" /></span><div><strong>{f.n}</strong><span>{f.s}</span></div><MoreHorizontal size={17} color="#8E8E93" /></button>)}
         </div>
       </div>
     </div>
@@ -931,8 +933,8 @@ export function MapsMini() {
       <div className="maps-card">
         <div className="maps-card-handle" />
         <div className="maps-card-time"><strong>14 min</strong><span>to Work · 3.2 mi</span><em>{clockParts(timeMin).label}</em></div>
-        <div className="maps-card-dest"><span className="maps-dot" /><div><strong>Opening shift</strong><span>Starts 9:00 AM · Don’t be late</span></div></div>
-        <button type="button" className="maps-go" onClick={() => useGame.getState().pushToast(`Route ready. Leaving in ${formatDuration(untilShift)}. If you sleep.`, 'mapPin')}><Navigation size={17} /> Start</button>
+        <div className="maps-card-dest"><span className="maps-dot" /><div><strong>Opening shift</strong><span>Starts 9:00 AM</span></div></div>
+        <button type="button" className="maps-go" onClick={() => useGame.getState().pushToast(`Leave in ${formatDuration(untilShift)} to arrive by 9:00 AM`, 'mapPin')}><Navigation size={17} /> Start</button>
       </div>
     </div>
   );
@@ -955,12 +957,12 @@ export function HealthMini() {
         <div className="health-card">
           <div className="hc-head"><span className="hc-icon indigo"><Moon size={15} /></span><strong>Sleep</strong><ChevronRight size={15} /></div>
           <div className="hc-big">0h 00m</div>
-          <div className="hc-sub">No sleep data tonight. You’re still awake.</div>
+          <div className="hc-sub">No data for tonight</div>
           <div className="hc-bars">{[1, 2, 3, 4, 5, 6, 7].map((d) => <div key={d}><span style={{ height: `${40 + (d % 3) * 18}%` }} /><em>{weekDayLetters[d - 1]}</em></div>)}</div>
         </div>
         <div className="health-row2">
           <div className="health-mini-card"><span className="hc-icon pink"><Heart size={15} fill="#FF2D55" /></span><strong>78</strong><span>bpm · resting</span><em>elevated tonight</em></div>
-          <div className="health-mini-card"><span className="hc-icon green"><Wind size={15} /></span><strong>4</strong><span>mindful minutes</span><em>could be more</em></div>
+          <div className="health-mini-card"><span className="hc-icon green"><Wind size={15} /></span><strong>4</strong><span>mindful minutes</span><em>this week</em></div>
         </div>
         <div className="health-card health-warning"><div className="hc-head"><span className="hc-icon orange"><Eye size={15} /></span><strong>Screen Time</strong></div><p>Your average time on social apps is up <b>47%</b> this week. Bedtime usage is highest between 1 AM and 3 AM.</p></div>
       </div>

@@ -1,4 +1,4 @@
-﻿# DOOMSCROLL
+# DOOMSCROLL
 
 **A game about losing time.** It's 11:47 PM. You're just checking your phone. One hand, one phone, three feeds engineered to keep you here.
 
@@ -12,13 +12,13 @@
 
 DOOMSCROLL is an ultra-realistic, research-informed browser game about doomscrolling. You look at a real phone held in a real hand, in a dark bedroom at 11:47 PM. The phone is alive: it has a lock screen, live widgets, notifications, a battery that dies, a home screen, 19 built-in mini apps, and fully interactive, satirical replicas of **TikTok**, **Instagram** and **Facebook** that you can switch between at any time.
 
-Inside them: **152 hand-written content items** across the three apps — now backed by **175 bespoke AI-generated editorial stills** so every reel (92/92), every Instagram post slide and every carousel has its own cinematic image (including three cross-posted TikTok photo-mode carousels) — and laid out with native-feeling 2026 UI details: white-outlined text-on-video captions, white-box text stickers, red-box headlines, clip-channel banners, word-highlighted auto-captions, red Follow pills, inline IG action counts with Repost, a clean 3-column Explore grid, and real photo-mode dots that auto-advance — **19 new 2026 creator personas** with full profile pages (bios, categories, locations, links, follower counts, real post grids, creator-specific posting patterns, and a satirical “what the feed thinks of you” file), working Search → result → exact reel/post navigation, functional Instagram DMs and Facebook Messenger with auto-replies, a **working iOS App Library** for all 22 apps, photographic lock-screen wallpapers, a cross-app Following feed, and a **“Why am I seeing this?”** algorithm explainer on every reel and post.
+Inside them: **152 hand-written feed items** and **175 bespoke AI-generated stills**, plus a world that carries on without you. Creators post, argue and delete things while you scroll. Twenty-five of them have a dozen or more past posts, highlights and friendships behind their profile, and people answer your comments and messages in their own voice. The phone itself is completely straight-faced; the commentary happens beside it.
 
 There is no score and no winning move inside the feed. The only way out is to **put the phone down** — or keep scrolling until the 6:00 AM alarm does it for you. Along the way, **reality checks** interrupt the loop to show you what the night is doing to your sleep, stress and attention, and at the end you get a night recap with **what tonight cost you**, what the algorithm noticed, and one small thing to try tomorrow night.
 
 Everything is local and client-side. No account, no backend, no tracking, no network calls at runtime.
 
-![Home screen with live widgets, app badges, the coachmark, and the HUD](docs/screenshots/06-home.jpg)
+![Home screen with live widgets, app badges, and the HUD](docs/screenshots/06-home.jpg)
 
 ---
 
@@ -63,9 +63,9 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
 
 | | What you can do |
 |---|---|
-| **TikTok** | Vertical **For You** pager with **56 hand-written reels**, including **3 photo-mode carousels** (auto-advancing slides with photo dots, like the real photo dump format). Tap to pause, double-tap to like (with heart burst), swipe or scroll between videos, follow creators (red username-row **Follow** pill, rail plus, creator page), like/comment/save/share/repost, single-line sound ticker + spinning audio disc, LIVE button, **TikTok Shop product anchors** on shoppable reels, **“Creator labeled as AI-generated”** pill label, **Following tab that shows real videos from creators you actually follow** (with functional Follow buttons and suggested accounts), Friends page, Inbox with working Follow back, **Search with matching accounts, hashtags and a 2-column card grid — tapping any video opens that exact video** — data-driven own Profile (Videos / Reposts / Liked), **Pinned** creator videos, full **creator pages** with stats, bio, category, location, link pill, real video grid and a **“The feed’s file”** tab with a creator-specific posting pattern, Share → *Why am I seeing this?*, and a multi-mode fake Create camera. |
-| **Instagram** | Scrollable **Home feed** with **32 posts** (photos, carousels, **collab posts** with stacked avatars, sponsored posts, suggested posts, playable reel previews), story tray with a full Stories viewer, inline “Why am I seeing this?” link, double-tap-to-like, carousel arrows/dots, verified badges, "You're all caught up" divider, **Notifications** (All / Likes / Comments / Follows with real follow buttons), **Direct messages with Notes, dynamic unread badges, typing indicator, send and auto-replies**, **Reels pager (24 reels)** with More → algorithm sheet, **Explore/Search where every tile is real content and tapping a reel opens that exact reel, tapping a post opens a post detail modal, and searches return accounts, hashtags and matching reels/posts**, Create flow, a **full creator profile page** (avatar ring, stats, “Followed by …” social proof, category, bio, location, link, labeled highlights, Posts/Reels/Tagged grid with pinned badges, Follow/Message, “What the feed thinks of you” file with posting pattern and similar accounts), your own Profile with highlights, and Home scroll-position preservation across tab switches. |
-| **Facebook** | Scrollable **For you** feed with **28 posts** mixing text rants, group posts, link previews, local news, memories, marketplace listings, sponsored posts, engagement bait and AI slop labeled **AI info**. Six-reaction picker (Like/Love/Haha/Wow/Sad/Angry), photo grids, link cards, featured comments, **Friends** (requests, people you may know, friend feed), **Groups**, **Marketplace** grid with filters, **Reels (12 reels)**, Story cards, **Search that opens the actual post in a detail modal**, **interactive Messenger** with typed messages, quick replies, typing indicator, auto-replies and dynamic unread badges, a slide-in Menu, a Create Post composer with idea prompts, and *Why am I seeing this?* sheets on posts and reels. |
+| **TikTok** | For You pager with 56 reels, **LIVE rooms** (moving chat, gifts, hosts who may answer you), a Friends tab of what your friends reposted, Following, Search, **voice comments**, an Inbox with real chats, shared videos and Activity, creator pages with **story highlights** and reposts, TikTok Shop anchors, and a camera with drafts. |
+| **Instagram** | The current bottom bar (Home, Reels, Messages, Search, Profile), a 3:4 feed with a “New posts” pill, stories including Close Friends, notes and DMs, notifications that open the post they are about, creator profiles with highlights, reels, reposts and tagged tabs, and posting to your feed or story. |
+| **Facebook** | The current bottom tab bar, a feed with photo grids and six reactions, **personal profiles** with timelines, **group pages** with rules and pinned posts, Marketplace listings that open a chat with the seller, Notifications, Messenger, Reels, and a composer that actually posts. |
 
 <table>
   <tr>
@@ -73,6 +73,17 @@ Each app has its own visual language, navigation, gestures, micro-interactions, 
     <td width="50%"><img src="docs/screenshots/04-facebook.jpg" alt="Facebook Home feed with stories, reaction picker, and HUD" /></td>
   </tr>
 </table>
+
+### The night goes on without you
+
+- **Tonight's posts** go up at set times (`src/game/social/tonight.ts`). Four storylines run through them: a chalet, a lost dog, a dinner for two and a very bad trade. Some posts get deleted; if you missed them, you missed them.
+- **Counts are alive.** Likes climb fastest on new posts, follower counts follow the story, and comments arrive while you read.
+- **People answer.** What you type is read for intent (tired, funny, rude, lonely, a question) and answered by strangers, creators, neighbors or friends. It is all written text and rules, with no AI service and no network calls.
+- **Reels move and make sound.** A small WebGL camera adds depth, handheld shake and jump cuts to each still, and a soundtrack is generated in the browser from the post's mood. The computer's own voices read the captions. Slow machines and reduced-motion settings fall back to simpler motion.
+
+![A LIVE room with moving chat](docs/screenshots/14-live.jpg)
+![A comment thread, with replies](docs/screenshots/15-threads.jpg)
+![A Facebook profile with its own timeline](docs/screenshots/16-fb-profile.jpg)
 
 ### 152 hand-written content items, zero lorem ipsum
 
@@ -112,26 +123,24 @@ Each new creator has a full **person-schema profile**: display name, handle, ver
 
 On **TikTok**, the creator page shows a real follower/following/likes header, Follow + Message buttons, bio, category, location, link pill, a grid of **only that creator’s videos** with play counts (tap one to open that exact video), and a second tab — **The feed’s file** — written in the game’s voice: what the feed files them under, their top engagement tags, why the profile keeps surfacing, and their posting pattern.
 
-On **Instagram**, tapping a post author or reel username opens a full profile page with an avatar ring, posts/followers/following stats, category, bio, location, link, likes-across-recent-posts, story highlights, **Posts / Reels / Tagged** tabs with a real grid of that creator’s posts and reels, Follow/Message buttons, a **“What the feed thinks of @handle”** card, and a **You may also like** list of similar accounts computed from shared tags. Post tiles open a **post detail modal** with working like, comment, share, save, carousel and More → algorithm sheet; reel tiles jump straight into the Reels viewer on that exact reel.
+Tapping a name on any app opens a full profile. The system's private notes about that person (archetype, posting pattern, why they keep appearing) show up in **The feed's file**, in the side rail beside the phone, never inside it.
 
-![A creator profile on Instagram with real post grid and the feed’s notes](docs/screenshots/09-ig-creator.jpg)
+![A creator profile on Instagram, with the feed’s file beside the phone](docs/screenshots/09-ig-creator.jpg)
 
 ### “Why am I seeing this?” — the algorithm explains itself
 
 Every app’s More / Share menu has a **Why am I seeing this?** sheet powered by the same signals the adaptive feed actually uses:
 
-- **What the feed has learned about you tonight** — your live interest scores with bars (e.g. Travel +6.0, Envy +5.2), how many posts you’ve seen, and the tags on this item (matched tags highlighted).
-- **Why this one surfaced** — is it a paid placement? An interest match with the exact weighted score? An exploration pick because you haven’t engaged with these tags yet? The early-night warm-up, prime-time escalation, late-night drift or last-hours comfort window? A threat match from high Dread, a comparison match from high Envy, a quick-hit boost when Numbness is high, or a dopamine rescue when spark is low? Plus the small seeded randomness term that keeps a feed feeling unpredictable.
-- **Your state right now** — Dread, Envy, Numbness, Focus and Dopamine, plus the current chapter and clock.
-- **Two controls** — *Not interested* (adjusts one signal, honestly labelled “For now”) and **Reset suggested content tonight**, which actually clears the interests the feed has learned and shows a toast. The sheet footer explains why the reset only lasts so long: the night keeps running on what holds your attention.
+- **Inside the phone** it is as plain as the real thing: a few short reasons, the post's topics, *Not interested* and *Reset suggested content*.
+- **Beside the phone**, the side rail says the quiet part: the interest match, mood match or time-of-night push that did the work.
 
-![TikTok algorithm sheet with interest bars, reasons and your current state](docs/screenshots/11-why-sheet.jpg)
+![The “Why you’re seeing this” sheet](docs/screenshots/11-why-sheet.jpg)
 
 ---
 
 ## The phone in your hand
 
-The centrepiece is a real photograph of a hand holding a phone, with the interactive display mapped and calibrated onto the blank screen. The feed UI is not a video — it is live DOM running inside the phone, clipped by the phone's real corners and notch.
+The centrepiece is a real photograph of a hand holding a phone, with the interactive display mapped and calibrated onto the blank screen. The feed UI is not a video — it is live DOM running inside the phone, inside a thin titanium frame with a working Dynamic Island.
 
 ### Customize both the hand and the phone — live
 
@@ -149,7 +158,7 @@ From the title screen (or Pause → *Customize hand & phone*, or Settings, or th
 - **Crisp vector iOS app icons (Chrome + Firefox):** all 22 app icons are hand-built 64×64 SVGs with continuous-corner squircles, vector gradients and custom glyphs (Photos pinwheel, Camera, Mail, Clock, Weather, Notes, Reminders, Music, Maps, Calculator, Settings gear, Safari compass, Wallet, Podcasts, Files, Health, and the social apps). They replace the old Lucide/CSS-mask icons so both engines rasterise the same sharp artwork at 22–57px. The phone corner fix (border-ring bumper + clip-path) also keeps the rounded frame clean in Firefox.
 - **App Library (home page 2):** swipe or tap the second page dot to reach every app grouped like iOS — Social, Entertainment, Daily, Connect, Utilities and Money & Health. This also fixes Files and Health, which previously existed but had no home-screen icon. Returning from an app remembers the page you left. The Spotlight pill routes here instead of dead-ending.
 - **Consistent phone state:** reading an unread email decrements both the Mail header and the home-screen Mail badge; reading an Instagram DM clears its unread badge; reading a Facebook chat decrements the Messenger badge; the Calendar app and its home icon roll over correctly at midnight; Weather starts with “Now” and real weekday names; Camera timestamps are live; the flashlight refuses to turn on under 20% battery; the $58 candle remains in the budget.
-- **Notifications** arrive as frosted banners *below the notch* (light or dark, adapting to the app underneath), queue up properly, auto-dismiss, and open the right app/thread when tapped. Tapping a notification on the lock screen unlocks straight to it.
+- **Notifications** arrive as frosted banners *below the Dynamic Island* (light or dark, adapting to the app underneath), queue up properly, auto-dismiss, and open the right app/thread when tapped. Tapping a notification on the lock screen unlocks straight to it.
 - **Home indicator**: click/tap the bar at the bottom of the screen to go home, or to unlock from the lock screen.
 - **Built-in mini apps**: Messages (threads with Mom, Alex and Daniel from work; iMessage-style bubbles; auto-replies; typing indicator), Photos (library + lightbox), Settings (working toggles for Low Power Mode, Bedtime Alarm, Wi-Fi, Bluetooth, Focus, plus Screen Time), Clock (Alarms, World Clock, Stopwatch), Calendar (working month view with events), Weather (hourly + 10-day forecast + sunrise arc), Camera (shutter flash and saved count), Music (interactive now-playing player), Notes (editable), Calculator (working), Reminders (checkable), Mail (inbox + message detail), Phone (working keypad + recents), Safari (start page; search suggestions open the research), Wallet (stacked cards + transactions), Podcasts, Files, Maps, Health.
 
@@ -234,7 +243,7 @@ The in-game suggestions are informed by the sources above: create an external st
 | **Search / Explore** (magnifying glass in any app) | Type a query with your keyboard or the on-screen keys. Every result is live: tap an account to open its full creator profile, tap a hashtag to refine, tap a reel or post to open that exact reel/post. In Instagram Explore, every tile opens the real reel or post it shows. |
 | **Tap a handle, avatar, or reel username** | Open the creator’s full profile — stats, bio, link, real post grid, Follow, similar accounts, and the feed’s satirical “file” on them. On Instagram, post tiles in a profile open a post detail modal. |
 | **More (…) or Share → “Why am I seeing this?”** | Open the algorithm sheet: live interest scores, the exact reasons this item surfaced, your current state, *Not interested*, and *Reset suggested content tonight*. |
-| **Comments / DMs** | Open comments to like, reply (auto-prefixes @handle), and post with the on-screen keyboard. Instagram DMs accept typed messages and auto-reply; Facebook Messenger has quick replies. |
+| **Comments / DMs** | Open comments to like, reply (auto-prefixes @handle), and post with the on-screen keyboard. Instagram DMs accept typed messages and auto-reply; so does Facebook Messenger. |
 | **Reality Check** (appears at four milestones) | Take a 12-second breath (4-4-4 animation), end the night via the put-down confirmation, or tap “Keep scrolling anyway.” Keys are ignored while a Reality Check is open. |
 | **1 / 2 / 3** | Switch to TikTok / Instagram / Facebook (also works from the title screen to start straight in that app). |
 | **Esc** | Pause / close panels. In-app sheets, creator pages, post modals and overlays intercept Escape first. |
@@ -260,15 +269,15 @@ npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # type-check + production build to dist/
 npm run preview    # serve the production build
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest unit/content-integrity checks (32 tests)
-npm run playtest   # automated browser playthrough (148 checks) - with the dev server running
+npm test           # Vitest unit/content-integrity checks (51 tests)
+npm run playtest   # automated browser playthrough (167 checks; PART=1, 2 or 3 runs a third) - with the dev server running
 ```
 
 No environment variables, API keys, backend, or runtime network requests are required. Everything — images, fonts, audio synthesis and game logic — is local.
 
 ### Automated playtest
 
-`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and saves 148 screenshots-backed checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending. A second regression section (32 additional checks) covers the locked-phone shortcut guard, disabled HUD chips while paused, the Pause → Help → close modal stack, Escape closing sheets/creator pages/create overlays/story viewer, honest notification badges and clearing (TikTok Inbox/Friends, IG Notifications, Facebook Menu), the TikTok follow-bubble button semantics, the “Not interested” toast icon regression, IG Profile Reels media, IG Reels audio-handle dedupe, post-modal author navigation, rapid-send distinct DM replies on IG, Facebook’s composer disabled state, Marketplace “Under $100” price math and save-button semantics, story viewer labels, Weather’s real 10-day list, Photos’ live-clock lightbox, Reminders duplicate keys, Settings’ Wi-Fi toggle/status-bar integration and the working stopwatch.
+`scripts/playtest.mjs` drives a real Chrome (via `playwright-core`) through a full night and runs 167 checks: it opens the research tabs, unlocks the phone, checks the live Calendar icon, the two-page App Library (including Files and Health), Mail badge/header sync and the Photos library, verifies the **Instagram magnifying-glass → Explore → exact Reel** fix, exercises Notifications follow buttons, Notes, dynamic DM badges, DMs with auto-reply, the new collab post and cross-posted creators, checks creator profiles and the post modal, opens *Why am I seeing this?*, scrolls the reel deck, posts a comment, tests TikTok Shop anchors, inline Follow, creator posting patterns and new cross-posted creators, follows a creator on Instagram and verifies her videos appear in TikTok’s Following tab, exercises Facebook reactions, interactive Messenger (typed message → typing → single auto-reply → badge decrement), search-to-post, AI info labels and Reels algorithm sheet, triggers the Reality Checks (breath pause, “keep scrolling anyway,” and “end the night”), checks the recap’s cost rows, forecast and exact morning-after countdowns, and finally scrolls to 6:00 AM to test *The 6 A.M. Club* alarm ending. A second regression section (32 additional checks) covers the locked-phone shortcut guard, disabled HUD chips while paused, the Pause → Help → close modal stack, Escape closing sheets/creator pages/create overlays/story viewer, honest notification badges and clearing (TikTok Inbox/Friends, IG Notifications, Facebook Menu), the TikTok follow-bubble button semantics, the “Not interested” toast icon regression, IG Profile Reels media, IG Reels audio-handle dedupe, post-modal author navigation, rapid-send distinct DM replies on IG, Facebook’s composer disabled state, Marketplace “Under $100” price math and save-button semantics, story viewer labels, Weather’s real 10-day list, Photos’ live-clock lightbox, Reminders duplicate keys, Settings’ Wi-Fi toggle/status-bar integration and the working stopwatch.
 
 ```bash
 # terminal 1
@@ -302,14 +311,14 @@ public/
     avatars/    creator + commenter portraits (73 local legacy portraits + 20 AI portraits ai_*.jpg)
   favicon.svg
 scripts/
-  playtest.mjs      automated 148-check Chrome & Firefox playthrough (screenshots, console-error gate)
+  playtest.mjs      automated 167-check Chrome & Firefox playthrough (screenshots, console-error gate)
 src/
   App.tsx             stage scaling, global shortcuts, idle clock, Reality Check mount, rotate hint
   main.tsx
   components/
     phoneGeometry.ts  photo-screen calibration constants
     PhoneRig.tsx      hero image, mirrored right hand, screen glow, bumper ring, hardware hit zones, scene backdrop
-    PhoneUI.tsx       screen content router, status bar, notch, banners, home indicator, toasts, screen-off
+    PhoneUI.tsx       screen content router, status bar, Dynamic Island, banners, home indicator, toasts, screen-off
     apps/             TikTokApp.tsx, InstagramApp.tsx, FacebookApp.tsx, IGCreatorProfile.tsx (full IG creator page)
     os/               LockScreen.tsx, HomeScreen.tsx, MiniApps.tsx (19 mini apps)
     shared/           ReelVideo.tsx (incl. poll/stat overlays), useReelDeck.ts, Sheets.tsx, AlgorithmSheet.tsx (“Why am I seeing this?”), FakeKeyboard.tsx, StoryViewer.tsx, Icons.tsx, NotifIcon.tsx
@@ -368,7 +377,7 @@ Story beats (notifications and incoming chat messages) are in `content/story.ts`
 ## Credits & licenses
 
 - **Code, game design, writing, UI/CSS, content, calibration, 2026 depth expansion & build:** built for this project, 2026. Code released under the [MIT License](LICENSE).
-- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 148 assertions + screenshots) and `src/game/store.test.ts` (32 Vitest content-integrity, AI-media-coverage, photo-mode-carousel, native-overlay, avatar-uniqueness, wallpaper, profile-completeness, feed-mix, engagement-guard, notification, modal-stack and logic tests).
+- **Automation & verification:** `scripts/playtest.mjs` (playwright-core driving local Chrome through a full night, 167 assertions + screenshots) and `src/game/store.test.ts` (part of 51 Vitest content-integrity, AI-media-coverage, photo-mode-carousel, native-overlay, avatar-uniqueness, wallpaper, profile-completeness, feed-mix, engagement-guard, notification, modal-stack and logic tests).
 - **Hero photograph:** [Pexels #6278759 — "Person Holding Black iPhone"](https://www.pexels.com/photo/person-holding-black-iphone-6278759/) by Artem Podrez, used under the Pexels license. Five hand-skin-tone variants were derived from this photo for customization.
 - **Stock photography:** [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license) images used under their respective free licenses. A full mapping of which stock photo belongs to which post is in `src/game/content/` and `src/components/os/MiniApps.tsx`.
 - **AI-generated editorial imagery & motion reels:** 175 stills (`public/assets/media/ai_*.jpg`), 20 fictional creator portraits (`public/assets/avatars/ai_*.jpg`), and 6 looping 5-second clips (`public/assets/video/ai_*.mp4`, played muted) generated for this project with Google **Nano Banana 3** and **Muse Video 2** via the OpenCode API. All depict fictional people, scenes and personas; no real individuals, brands, logos or readable text are depicted.

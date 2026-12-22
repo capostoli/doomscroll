@@ -1,4 +1,4 @@
-﻿import { create } from 'zustand';
+import { create } from 'zustand';
 import type {
   AppId,
   BannerNotification,
@@ -15,20 +15,28 @@ import type {
   ModalId,
   NotifApp,
   Phase,
+  PostItem,
   ReelItem,
   ScreenId,
   SettingsState,
   Stats,
   Toast,
+  ToastText,
+  StorySeed,
+  ActivityItem,
+  DmThread,
 } from './types';
 import {
-  BOT_REPLIES,
   INITIAL_CHATS,
   INITIAL_NOTIFICATIONS,
   STORY_EVENTS,
 } from './content/story';
-import { DEFAULT_CUSTOMIZATION, getItemById, getPool } from './content/config';
+import { DEFAULT_CUSTOMIZATION, getItemById, getPool, registerMyPost } from './content/config';
+import { INITIAL_DMS } from './content/dms';
 import { REALITY_MILESTONES } from './content/danger';
+import { hydrateComment, PEOPLE } from './content/people';
+import { DM_EVENTS, dmReply, planReplies, shareReaction } from './social/replies';
+import { TONIGHT, isLive, type TonightEntry } from './social/tonight';
 import { START_MIN, END_MIN, clockLabel, clockParts } from '../utils/time';
 import { sound, haptic } from '../utils/sound';
 
@@ -58,6 +66,27 @@ function cloneChats(): ChatThread[] {
 
 function cloneInitialNotifications(): GameNotification[] {
   return INITIAL_NOTIFICATIONS.map((n) => ({ ...n }));
+}
+
+function cloneDms(): Record<string, DmThread> {
+  return Object.fromEntries(Object.entries(INITIAL_DMS).map(([k, t]) => [k, { ...t, msgs: t.msgs.map((m) => ({ ...m })) }]));
+}
+
+export interface DeepLink { app: AppId; item?: string; dm?: string }
+
+let seq = 0;
+const uid = (prefix: string) => `${prefix}-${Date.now()}-${++seq}`;
+
+/** Which feeds a post from tonight belongs in. */
+function tonightFeeds(t: TonightEntry): string[] {
+  if (t.item.kind === 'reel') return t.app === 'tiktok' ? ['ttForYou'] : t.app === 'instagram' ? ['igReels'] : ['fbReels'];
+  if (t.app === 'instagram') return ['igHome'];
+  return t.item.group ? ['fbHome', 'fbGroups'] : ['fbHome', 'fbFriends'];
+}
+
+/** Posts published since this feed was last refreshed. */
+export function pendingFor(feedKey: string, ids: string[], elapsed: number): string[] {
+  return TONIGHT.filter((t) => isLive(t, elapsed) && tonightFeeds(t).includes(feedKey) && !ids.includes(t.item.id)).sort((a, b) => b.at - a.at).map((t) => t.item.id);
 }
 
 function defaultSettings(): SettingsState {
@@ -114,8 +143,20 @@ function makeSession() {
     searchCount: 0,
     lowestFocus: 92,
     readMailIds: [] as number[],
-    dmRead: [] as string[],
-    fbChatsRead: [] as string[],
+    dms: cloneDms(),
+    commentReplies: {} as Record<string, CommentFull[]>,
+    commentLikes: {} as Record<string, number>,
+    activity: [] as ActivityItem[],
+    myPosts: [] as PostItem[],
+    myStories: [] as StorySeed[],
+    ttDrafts: 0,
+    /** Set when a notification points at one post or thread; the app consumes it. */
+    deepLink: null as DeepLink | null,
+    /** Threads in Messages where someone is typing right now. */
+    typing: [] as string[],
+    /** Which creator's profile is open; the side rail shows the feed's file on them. */
+    profileOpen: null as string | null,
+    aside: null as { id: number; text: string } | null,
     ttInboxRead: false,
     ttFriendsSeen: false,
   };
@@ -279,8 +320,17 @@ interface AppState {
   searchCount: number;
   lowestFocus: number;
   readMailIds: number[];
-  dmRead: string[];
-  fbChatsRead: string[];
+  dms: Record<string, DmThread>;
+  commentReplies: Record<string, CommentFull[]>;
+  commentLikes: Record<string, number>;
+  activity: ActivityItem[];
+  myPosts: PostItem[];
+  myStories: StorySeed[];
+  ttDrafts: number;
+  deepLink: DeepLink | null;
+  typing: string[];
+  profileOpen: string | null;
+  aside: { id: number; text: string } | null;
   ttInboxRead: boolean;
   ttFriendsSeen: boolean;
   // prefs
@@ -300,14 +350,26 @@ interface AppState {
   wakeFromTap: () => void;
   openApp: (screen: ScreenId, opts?: { thread?: string; viaSwitch?: boolean }) => void;
   dismissBanner: (bannerId: string) => void;
-  pushToast: (text: string, icon?: string, tone?: Toast['tone']) => void;
+  pushToast: (text: ToastText, icon?: string, tone?: Toast['tone']) => void;
   dismissToast: (id: number) => void;
   advanceMin: (mins: number) => void;
   tick: () => void;
   viewItem: (id: string, app: AppId, surface?: string) => void;
   engage: (id: string, kind: 'like' | 'save' | 'follow' | 'share' | 'repost' | 'ad' | 'claim' | 'link' | 'notInterested' | 'followAuthor') => void;
   setReaction: (id: string, reaction: NonNullable<InteractionState['reaction']>) => void;
-  addComment: (id: string, text: string) => void;
+  addComment: (id: string, text: string, opts?: { replyTo?: string; voice?: number }) => void;
+  think: (text: string) => void;
+  setProfileOpen: (key: string | null) => void;
+  showNew: (feedKey: string) => void;
+  readDm: (key: string) => void;
+  sendDm: (key: string, text: string, item?: string) => void;
+  startDm: (app: DmThread['app'], person: string) => string;
+  heartDm: (key: string, msgId: string) => void;
+  addMyPost: (app: 'instagram' | 'facebook', caption: string, media?: string) => void;
+  addMyStory: (story: Omit<StorySeed, 'id' | 'by' | 'liveAt'>) => void;
+  openNotification: (n: GameNotification) => void;
+  clearDeepLink: () => void;
+  markActivityRead: (app: AppId) => void;
   addStoryView: (byKey: string, authorAvatarSeed?: string) => void;
   ensureFeed: (key: string, poolId: string, initial: number) => void;
   loadMore: (key: string, poolId: string) => void;
@@ -328,8 +390,6 @@ interface AppState {
   registerSearch: () => void;
   resetInterests: () => void;
   markMailRead: (index: number) => void;
-  markDmRead: (key: string) => void;
-  markFbChatRead: (key: string) => void;
   markNotificationsRead: (target: string) => void;
   markNotificationRead: (id: string) => void;
   markTtInboxRead: () => void;
@@ -337,6 +397,56 @@ interface AppState {
 }
 
 const prefs = loadPrefs();
+
+/** People answer your comments and posts a few real seconds later, and the likes trickle in. */
+function scheduleAnswers(item: ContentItem, comment: CommentFull | null, text = comment?.text || '') {
+  const start = useGame.getState();
+  const night = start.nightId;
+  const app: AppId = isCoreApp(start.screen) ? start.screen : item.kind === 'post' ? item.app : 'tiktok';
+  const alive = () => { const s = useGame.getState(); return s.phase === 'playing' && s.nightId === night; };
+  const n = (start.userComments[item.id] || []).length;
+  const thumb = item.kind === 'reel' ? item.media : item.media?.[0];
+  const notify = (entry: Omit<ActivityItem, 'id' | 'app' | 'at' | 'unread' | 'itemId' | 'thumb'>) => {
+    const s = useGame.getState();
+    const id = uid('act');
+    const who = PEOPLE[entry.by];
+    const name = app === 'facebook' ? who.name : who.handle;
+    const body = `${name} ${entry.text}`;
+    const patch: Partial<AppState> = { activity: [{ ...entry, id, app, at: s.timeMin, unread: true, itemId: item.id, thumb }, ...s.activity] };
+    // While you are inside the app the badge is enough; anywhere else it arrives as a notification.
+    if (s.screen !== app || s.locked) {
+      const notif: GameNotification = { id, app, title: app === 'tiktok' ? 'TikTok' : app === 'instagram' ? 'Instagram' : 'Facebook', body, unread: true, target: app, item: item.id, timeLabel: clockLabel(s.timeMin) };
+      patch.notifications = [notif, ...s.notifications];
+      patch.banners = [...s.banners, { ...notif, bannerId: id }];
+    }
+    useGame.setState(patch);
+  };
+  const planned = planReplies(item.kind === 'post' && item.author === 'you' ? { ...item, author: item.app === 'facebook' ? 'linda' : 'claudia' } : item, text, n);
+  for (const [i, plan] of planned.entries()) {
+    window.setTimeout(() => {
+      if (!alive()) return;
+      const s = useGame.getState();
+      const full: CommentFull = { ...hydrateComment(plan.comment), id: uid('ans'), author: comment ? plan.comment.author : undefined, replyTo: comment ? comment.replyTo || comment.id : undefined };
+      if (comment) {
+        const root = comment.replyTo || comment.id;
+        useGame.setState({ commentReplies: { ...s.commentReplies, [root]: [...(s.commentReplies[root] || []), full] }, commentLikes: { ...s.commentLikes, [comment.id]: (s.commentLikes[comment.id] || 0) + 1 + ((full.text.length + i) % 7) } });
+        notify({ by: plan.comment.by, kind: 'comments', text: `replied to your comment: “${plan.comment.text}”` });
+      } else {
+        useGame.setState({ userComments: { ...s.userComments, [item.id]: [...(s.userComments[item.id] || []), full] }, commentLikes: { ...s.commentLikes, [item.id]: (s.commentLikes[item.id] || 0) + 2 + i } });
+        notify({ by: plan.comment.by, kind: 'comments', text: `commented on your post: “${plan.comment.text}”` });
+      }
+    }, plan.delay);
+  }
+  if (comment) {
+    window.setTimeout(() => {
+      if (!alive()) return;
+      const s = useGame.getState();
+      useGame.setState({ commentLikes: { ...s.commentLikes, [comment.id]: (s.commentLikes[comment.id] || 0) + 2 + (text.length % 9) } });
+      notify({ by: planned[0].comment.by, kind: 'likes', text: 'liked your comment.' });
+    }, 3600);
+  }
+}
+
 
 export const useGame = create<AppState>((set, get) => ({
   ...makeSession(),
@@ -495,7 +605,18 @@ export const useGame = create<AppState>((set, get) => ({
 
   dismissBanner: (bannerId) => set({ banners: get().banners.filter((b) => b.bannerId !== bannerId) }),
 
-  pushToast: (text, icon, tone = 'default') => {
+  think: (text) => {
+    const id = ++seq;
+    set({ aside: { id, text } });
+    window.setTimeout(() => { if (get().aside?.id === id) set({ aside: null }); }, 9000);
+  },
+
+  setProfileOpen: (key) => { if (get().profileOpen !== key) set({ profileOpen: key }); },
+
+  pushToast: (input, icon, tone = 'default') => {
+    if (typeof input !== 'string') get().think(input.aside);
+    const text = typeof input === 'string' ? input : input.text;
+    if (!text) return;
     const id = Date.now() + Math.floor(Math.random() * 10000);
     set({ toasts: [...get().toasts.slice(-2), { id, text, icon, tone }] });
     window.setTimeout(() => {
@@ -554,6 +675,37 @@ export const useGame = create<AppState>((set, get) => ({
       if (ev.banner) banners = [...banners, { ...notif, bannerId: `${ev.id}-${next}` }];
     }
 
+    // Other people are awake too: posts go up, and friends write first.
+    let feeds = s.feeds;
+    let dms = s.dms;
+    for (const t of TONIGHT) {
+      if (t.at > elapsed || t.at <= prevElapsed) continue;
+      if (t.item.kind === 'reel') {
+        const key = tonightFeeds(t)[0];
+        const feed = feeds[key];
+        if (feed && !feed.ids.includes(t.item.id)) {
+          const ids = [...feed.ids];
+          ids.splice(Math.min(ids.length, feed.index + 2), 0, t.item.id);
+          feeds = { ...feeds, [key]: { ...feed, ids } };
+        }
+      }
+      if (t.notify) {
+        const notif: GameNotification = { id: `tn-${t.item.id}`, app: t.app, title: t.notify.title, body: t.notify.body, unread: true, target: t.app, item: t.item.id, timeLabel: clockLabel(START_MIN + t.at) };
+        notifications = [notif, ...notifications];
+        if (t.notify.banner) banners = [...banners, { ...notif, bannerId: `${notif.id}-${next}` }];
+      }
+    }
+    for (const ev of DM_EVENTS) {
+      if (ev.at > elapsed || ev.at <= prevElapsed || !dms[ev.thread]) continue;
+      const th = dms[ev.thread];
+      dms = { ...dms, [ev.thread]: { ...th, unread: th.unread + 1, online: true, lastAt: START_MIN + ev.at, msgs: [...th.msgs, { id: `dmev-${ev.at}`, me: false, t: ev.text, at: START_MIN + ev.at, item: ev.item }] } };
+      const app: AppId = th.app === 'fb' ? 'facebook' : th.app === 'tt' ? 'tiktok' : 'instagram';
+      const who = PEOPLE[th.person];
+      const notif: GameNotification = { id: `dmn-${ev.at}`, app, title: app === 'facebook' ? who.name : who.handle, body: ev.text, unread: true, target: app, dm: ev.thread, timeLabel: clockLabel(START_MIN + ev.at) };
+      notifications = [notif, ...notifications];
+      banners = [...banners, { ...notif, bannerId: `${notif.id}-${next}` }];
+    }
+
     // spark fades, focus slowly erodes while the night goes on
     const dm = next - prev;
     const stats: Stats = {
@@ -584,6 +736,8 @@ export const useGame = create<AppState>((set, get) => ({
       notifications,
       banners,
       chats,
+      feeds,
+      dms,
       realityCheck,
       realityChecksSeen,
       lowestFocus: Math.min(s.lowestFocus, stats.focus),
@@ -853,18 +1007,6 @@ export const useGame = create<AppState>((set, get) => ({
     set({ readMailIds: [...s.readMailIds, index] });
   },
 
-  markDmRead: (key) => {
-    const s = get();
-    if (s.dmRead.includes(key)) return;
-    set({ dmRead: [...s.dmRead, key] });
-  },
-
-  markFbChatRead: (key) => {
-    const s = get();
-    if (s.fbChatsRead.includes(key)) return;
-    set({ fbChatsRead: [...s.fbChatsRead, key] });
-  },
-
   markNotificationsRead: (target) => {
     const s = get();
     if (!s.notifications.some((n) => n.unread && (n.target === target || n.app === target))) return;
@@ -893,7 +1035,7 @@ export const useGame = create<AppState>((set, get) => ({
 
   resetInterests: () => {
     set({ interests: {} });
-    get().pushToast('Suggested content reset. The feed is starting over — for tonight.', 'sparkles', 'good');
+    get().pushToast({ text: 'Your suggestions have been reset', aside: 'It’ll know you again in ten minutes.' }, 'sparkles', 'good');
   },
 
   setReaction: (id, reaction) => {
@@ -931,13 +1073,13 @@ export const useGame = create<AppState>((set, get) => ({
     }
   },
 
-  addComment: (id, text) => {
+  addComment: (id, text, opts) => {
     const s = get();
     const clean = text.trim();
     if (!clean || s.phase !== 'playing') return;
     const item = getItemById(id);
     const comment: CommentFull = {
-      id: `you-${Date.now()}`,
+      id: uid('you'),
       by: 'you',
       text: clean,
       likes: 1,
@@ -946,6 +1088,8 @@ export const useGame = create<AppState>((set, get) => ({
       handle: 'night.scroller',
       avatarUrl: 'assets/avatars/m19.jpg',
       isYou: true,
+      replyTo: opts?.replyTo,
+      voice: opts?.voice,
     };
     const existing = s.userComments[id] || [];
     const interests = { ...s.interests };
@@ -961,6 +1105,103 @@ export const useGame = create<AppState>((set, get) => ({
     sound.messageOut();
     haptic(10);
     get().advanceMin(2);
+    if (item) scheduleAnswers(item, comment);
+  },
+
+  showNew: (feedKey) => {
+    const s = get();
+    const feed = s.feeds[feedKey];
+    if (!feed) return;
+    const fresh = pendingFor(feedKey, feed.ids, s.timeMin - START_MIN);
+    if (fresh.length) set({ feeds: { ...s.feeds, [feedKey]: { ...feed, ids: [...fresh, ...feed.ids] } } });
+  },
+
+  addMyStory: (story) => {
+    const s = get();
+    set({ myStories: [...s.myStories, { ...story, id: uid('mst'), by: 'you', liveAt: s.timeMin - START_MIN }] });
+    sound.messageOut();
+    get().advanceMin(2);
+  },
+
+  clearDeepLink: () => { if (get().deepLink) set({ deepLink: null }); },
+
+  openNotification: (n) => {
+    if (get().phase !== 'playing') return;
+    get().markNotificationRead(n.id);
+    const target: ScreenId = n.target === 'calendar' || n.app === 'calendar' ? 'clock' : (n.target || (n.app === 'screen' ? 'settings' : n.app)) as ScreenId;
+    if (isCoreApp(target) && (n.item || n.dm)) set({ deepLink: { app: target, item: n.item, dm: n.dm } });
+    get().openApp(target, { thread: n.thread });
+  },
+
+  markActivityRead: (app) => {
+    const s = get();
+    if (!s.activity.some((a) => a.unread && a.app === app)) return;
+    set({ activity: s.activity.map((a) => (a.app === app && a.unread ? { ...a, unread: false } : a)) });
+  },
+
+  readDm: (key) => {
+    const s = get();
+    const th = s.dms[key];
+    if (!th) return;
+    const notifications = s.notifications.some((n) => n.dm === key && n.unread) ? s.notifications.map((n) => (n.dm === key ? { ...n, unread: false } : n)) : s.notifications;
+    if (th.unread || notifications !== s.notifications) set({ notifications, dms: { ...s.dms, [key]: { ...th, unread: 0 } } });
+  },
+
+  heartDm: (key, msgId) => {
+    const th = get().dms[key];
+    if (th) set({ dms: { ...get().dms, [key]: { ...th, msgs: th.msgs.map((m) => (m.id === msgId ? { ...m, heart: !m.heart } : m)) } } });
+  },
+
+  startDm: (app, person) => {
+    const key = `${app}:${person}`;
+    if (!get().dms[key]) set({ dms: { ...get().dms, [key]: { key, app, person, unread: 0, online: false, lastAt: get().timeMin, request: true, msgs: [] } } });
+    return key;
+  },
+
+  sendDm: (key, text, item) => {
+    const s = get();
+    const clean = text.trim();
+    const th = s.dms[key];
+    if (!th || (!clean && !item) || s.phase !== 'playing') return;
+    set({ dms: { ...s.dms, [key]: { ...th, unread: 0, seen: false, lastAt: s.timeMin, msgs: [...th.msgs, { id: uid('dm'), me: true, t: clean, at: s.timeMin, item }] } } });
+    sound.messageOut();
+    haptic(10);
+    get().advanceMin(1);
+    const night = s.nightId;
+    const patch = (fn: (t: DmThread) => DmThread) => {
+      const cur = get();
+      if (cur.nightId !== night || cur.phase !== 'playing' || !cur.dms[key]) return false;
+      set({ dms: { ...cur.dms, [key]: fn(cur.dms[key]) } });
+      return true;
+    };
+    const mine = th.msgs.filter((m) => m.me).length;
+    window.setTimeout(() => patch((t) => ({ ...t, seen: !t.request })), 900);
+    // Longer answers take longer to type.
+    const preview = item && !clean ? shareReaction(th.person, item) : dmReply(th.person, clean, th.msgs.filter((m) => !m.me && m.id.startsWith('re')).map((m) => m.t), s.timeMin - START_MIN);
+    if (!preview) return;
+    window.setTimeout(() => patch((t) => ({ ...t, typing: true })), 1300);
+    window.setTimeout(() => {
+      const used = (get().dms[key]?.msgs || []).filter((m) => m.id.startsWith('re')).map((m) => m.t);
+      const reply = used.includes(preview) && !item ? dmReply(th.person, clean, used, get().timeMin - START_MIN) : preview;
+      const ok = patch((t) => ({ ...t, typing: false, online: true, lastAt: get().timeMin, msgs: reply ? [...t.msgs, { id: uid('re'), me: false, t: reply, at: get().timeMin }] : t.msgs }));
+      if (ok && reply && get().soundOn) sound.messageIn();
+    }, Math.min(5200, 1900 + preview.length * 34) + (mine % 2) * 300);
+  },
+
+  addMyPost: (app, caption, media) => {
+    const s = get();
+    if (s.phase !== 'playing') return;
+    const item: PostItem = {
+      kind: 'post', id: uid('mine'), app, author: 'you', timeLabel: 'Just now', liveAt: s.timeMin - START_MIN, caption, media: media ? [media] : undefined, mediaType: media ? 'photo' : 'text',
+      likes: 0, commentsCount: 0, shares: 0, tags: ['relatable'], valence: {}, comments: [],
+    };
+    const feedKey = app === 'instagram' ? 'igHome' : 'fbHome';
+    const feed = s.feeds[feedKey];
+    set({ myPosts: [item, ...s.myPosts], feeds: feed ? { ...s.feeds, [feedKey]: { ...feed, ids: [item.id, ...feed.ids] } } : s.feeds });
+    registerMyPost(item);
+    sound.messageOut();
+    get().advanceMin(3);
+    scheduleAnswers(item, null, caption);
   },
 
   addStoryView: (byKey) => {
@@ -984,7 +1225,7 @@ export const useGame = create<AppState>((set, get) => ({
     const s = get();
     if (s.feeds[key]) return;
     const pool = getPool(poolId);
-    const ids: string[] = [];
+    const ids: string[] = pendingFor(key, [], s.timeMin - START_MIN).slice(0, 4);
     for (let i = 0; i < Math.min(initial, pool.length); i++) {
       if (!ids.includes(pool[i].id)) ids.push(pool[i].id);
     }
@@ -1047,23 +1288,24 @@ export const useGame = create<AppState>((set, get) => ({
     haptic(10);
     get().advanceMin(1);
 
-    const options = BOT_REPLIES[chatId];
-    if (!options) return;
     const session = s.nightId;
+    const alive = () => { const c = get(); return c.phase === 'playing' && c.nightId === session; };
+    window.setTimeout(() => { if (alive() && !get().typing.includes(chatId)) set({ typing: [...get().typing, chatId] }); }, 900);
     window.setTimeout(() => {
-      const cur = get();
       // A reply queued in one night must never leak into the next night's fresh chats.
-      if (cur.phase !== 'playing' || cur.nightId !== session) return;
+      if (!alive()) return;
+      const cur = get();
       const thread = cur.chats.find((c) => c.id === chatId);
+      const typing = cur.typing.filter((t) => t !== chatId);
       if (!thread) return;
-      // Count bot replies at delivery time so two quick texts get two different replies.
-      const botReplies = thread.messages.filter((m) => m.id.startsWith('bot-')).length;
-      const reply = options[Math.min(botReplies, options.length - 1)];
-      const replyTime = clockLabel(cur.timeMin);
-      const newId = `bot-${Date.now()}-${botReplies}`;
+      // Chosen at delivery time so two quick texts get two different replies.
+      const used = thread.messages.filter((m) => m.id.startsWith('bot-')).map((m) => m.text);
+      const reply = dmReply(chatId, clean, used, cur.timeMin - START_MIN);
+      if (!reply) { set({ typing }); return; }
       set({
+        typing,
         chats: cur.chats.map((c) =>
-          c.id === chatId ? { ...c, messages: [...c.messages, { id: newId, from: 'them' as const, text: reply, time: replyTime }] } : c,
+          c.id === chatId ? { ...c, messages: [...c.messages, { id: uid('bot'), from: 'them' as const, text: reply, time: clockLabel(cur.timeMin) }] } : c,
         ),
       });
       if (cur.soundOn) sound.messageIn();

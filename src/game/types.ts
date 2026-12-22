@@ -1,4 +1,4 @@
-﻿export type AppId = 'tiktok' | 'instagram' | 'facebook';
+export type AppId = 'tiktok' | 'instagram' | 'facebook';
 
 export type MiniAppId =
   | 'messages'
@@ -111,6 +111,8 @@ export interface Person {
 }
 
 export interface CommentSeed {
+  /** Voice comment length in seconds; `text` is the transcript. */
+  voice?: number;
   by: string;
   text: string;
   likes: number;
@@ -123,6 +125,8 @@ export interface CommentSeed {
 
 export interface CommentFull extends CommentSeed {
   id: string;
+  /** Set on replies: the id of the comment they answer. */
+  replyTo?: string;
   name: string;
   handle: string;
   avatarUrl: string;
@@ -198,6 +202,10 @@ export interface ReelItem {
   aiGenerated?: boolean;
   /** Pinned on the creator's video grid. */
   pinned?: boolean;
+  /** How long ago it was posted; archive items only. */
+  daysAgo?: number;
+  /** Minutes after 11:47 PM at which this goes live (posts published during the night). */
+  liveAt?: number;
   /** TikTok Shop product anchor shown above the caption. */
   product?: { name: string; price: string; sold?: string };
 }
@@ -234,6 +242,10 @@ export interface PostItem {
   aiGenerated?: boolean;
   /** Pinned on the creator's profile grid. */
   pinned?: boolean;
+  /** How long ago it was posted; archive items only. */
+  daysAgo?: number;
+  /** Minutes after 11:47 PM at which this goes live (posts published during the night). */
+  liveAt?: number;
   /** Creator key for a collab post (shown as "handle and @collab"). */
   collabWith?: string;
 }
@@ -249,6 +261,11 @@ export interface StorySeed {
   music?: string;
   location?: string;
   filter?: 'none' | 'warm' | 'cool' | 'vivid';
+  /** Minutes after 11:47 PM at which this story appears. */
+  liveAt?: number;
+  /** Fixed age label (highlights). */
+  ageLabel?: string;
+  closeFriends?: boolean;
 }
 
 export type NotifApp =
@@ -276,6 +293,47 @@ export interface GameNotification {
   eventMin?: number;
   accent?: string;
   initial?: boolean;
+  /** Post or reel this is about. */
+  item?: string;
+  /** Direct-message thread this is about. */
+  dm?: string;
+}
+
+export interface DmMsg {
+  id: string;
+  me: boolean;
+  t: string;
+  at: number;
+  heart?: boolean;
+  /** A post or reel sent in the chat. */
+  item?: string;
+}
+
+export interface DmThread {
+  key: string;
+  app: 'ig' | 'fb' | 'tt';
+  person: string;
+  unread: number;
+  online: boolean;
+  /** Clock minute of the last message. */
+  lastAt: number;
+  msgs: DmMsg[];
+  typing?: boolean;
+  seen?: boolean;
+  /** You wrote to someone who doesn't follow you. */
+  request?: boolean;
+}
+
+export interface ActivityItem {
+  id: string;
+  app: AppId;
+  by: string;
+  kind: 'likes' | 'comments' | 'follows';
+  text: string;
+  at: number;
+  unread: boolean;
+  itemId?: string;
+  thumb?: string;
 }
 
 export interface ChatMessage {
@@ -305,6 +363,9 @@ export interface Toast {
   icon?: string;
   tone?: 'default' | 'warn' | 'good';
 }
+
+/** A toast whose joke belongs to the narrator, not the phone: `aside` surfaces outside the screen. */
+export type ToastText = string | { text?: string; aside: string };
 
 export interface InteractionState {
   liked?: boolean;

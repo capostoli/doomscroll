@@ -6,12 +6,12 @@ export const INITIAL_NOTIFICATIONS: GameNotification[] = [
     unread: true, thread: 'mom', target: 'messages',
   },
   {
-    id: 'init-ig-live', app: 'instagram', title: 'Instagram', body: 'sofia.eats and 3 others went live.', timeLabel: '9:47 PM',
+    id: 'init-ig-live', app: 'instagram', title: 'Instagram', body: 'claudiasundays, sofia.eats and 4 others added to their stories.', timeLabel: '9:47 PM',
     unread: true, target: 'instagram',
   },
   {
-    id: 'init-tt-live', app: 'tiktok', title: 'TikTok', body: 'ellie.reads and 2 others are LIVE.', timeLabel: '10:52 PM',
-    unread: true, target: 'tiktok',
+    id: 'init-tt-live', app: 'tiktok', title: 'TikTok', body: 'slurp.with.kenji and 2 others are LIVE.', timeLabel: '10:52 PM',
+    unread: true, target: 'tiktok', item: 'live:kenji',
   },
   {
     id: 'init-cal', app: 'calendar', title: 'Calendar', body: 'Tomorrow · 9:00 AM — Opening shift', timeLabel: '8:00 PM',
@@ -107,7 +107,7 @@ export const STORY_EVENTS: StoryEvent[] = [
   },
   {
     id: 'ev-maya-post', elapsed: 233,
-    notification: { id: 'ev-maya-post', app: 'instagram', title: 'Instagram', body: 'maya_lin posted for the first time in a while.', unread: true, target: 'instagram' },
+    notification: { id: 'ev-maya-post', app: 'instagram', title: 'Instagram', body: 'maya_lin posted for the first time in a while.', unread: true, target: 'instagram', item: 'tn-maya-awake' },
     banner: true,
   },
   {
@@ -132,12 +132,6 @@ export const STORY_EVENTS: StoryEvent[] = [
     banner: false,
   },
 ];
-
-export const BOT_REPLIES: Record<string, string[]> = {
-  mom: ['Goodnight sweetheart. I love you ❤️', 'I’m glad you’re okay. Sleep now, okay? Talk tomorrow.'],
-  alex: ['LMAOO ok go to sleep bro 😭', 'night. don’t make me check on you tomorrow'],
-  work: ['Thanks for confirming. See you at 9 sharp.', 'Appreciate the heads up. Get some rest.'],
-};
 
 export const APPS_INFO: Record<string, { name: string; color: string; gradient: string }> = {
   tiktok: { name: 'TikTok', color: '#FE2C55', gradient: 'linear-gradient(135deg,#25F4EE,#000 45%,#FE2C55)' },

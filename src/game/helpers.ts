@@ -1,8 +1,10 @@
 import type { AppId, CommentFull, CommentSeed, ContentItem, EndingSnapshot, Person, PostItem, ReelItem, Stats } from './types';
 import { PEOPLE, commentsFor, hydrateComment, personAvatar } from './content/people';
-import { POOLS, getItemById } from './content/config';
+import { POOLS, feedItemsBy, getItemById } from './content/config';
+import { countOf, creatorArchive } from './content/archive';
+import { followerDrift, tonightFor } from './social/tonight';
 import { computeFeedMix } from './content/danger';
-import { clockLabel, START_MIN, END_MIN, formatDuration } from '../utils/time';
+import { clockLabel, START_MIN, END_MIN, formatCount, formatDuration } from '../utils/time';
 
 export function getAuthor(item: ContentItem): Person {
   const key = item.kind === 'reel' ? item.creator : item.author;
@@ -412,6 +414,21 @@ export function instagramItemsBy(creatorKey: string): ContentItem[] {
     (i) => i.kind === 'post' && (i.author === creatorKey || i.collabWith === creatorKey),
   );
   return [...reels, ...posts];
+}
+
+/** A creator's profile on one app: tonight's posts, then what is in the feeds, then their history. */
+export function profileItems(key: string, app: AppId, elapsed: number): ContentItem[] {
+  const fresh = tonightFor(app, elapsed).map((t) => t.item).filter((i) => authorKey(i) === key);
+  const arc = creatorArchive(key, feedItemsBy(key));
+  if (app === 'tiktok') return [...fresh, ...tiktokItemsBy(key), ...arc.tiktok];
+  if (app === 'instagram') return [...fresh, ...instagramItemsBy(key), ...arc.instagram];
+  const feed = (POOLS.fbHome as ContentItem[]).filter((i) => i.kind === 'post' && i.author === key && !i.group);
+  return [...fresh.filter((i) => i.kind === 'post' && !i.group), ...feed, ...arc.facebook];
+}
+
+/** Follower count right now, including what tonight's drama is doing to it. */
+export function followersNow(key: string, elapsed: number, youFollow = false): string {
+  return formatCount(Math.round(countOf(PEOPLE[key]?.followers) * (1 + followerDrift(key, elapsed))) + (youFollow ? 1 : 0));
 }
 
 /** Every item across every app by a creator. */

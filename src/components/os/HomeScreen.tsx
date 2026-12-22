@@ -55,7 +55,7 @@ const LIBRARY_GROUPS: Array<{ title: string; subtitle: string; apps: string[] }>
   { title: 'Daily', subtitle: 'Plan the day', apps: ['Mail', 'Calendar', 'Weather', 'Maps'] },
   { title: 'Connect', subtitle: 'Calls, web & notes', apps: ['Phone', 'Safari', 'Clock', 'Notes'] },
   { title: 'Utilities', subtitle: 'Tools & files', apps: ['Reminders', 'Calculator', 'Files', 'Settings'] },
-  { title: 'Money & Health', subtitle: 'The damage report', apps: ['Wallet', 'Health'] },
+  { title: 'Money & Health', subtitle: '', apps: ['Wallet', 'Health'] },
 ];
 
 // Remember which home page you were on while switching between apps (but not across nights).
@@ -73,7 +73,6 @@ export function HomeScreen() {
   const hasOpenedApp = useGame((s) => s.hasOpenedApp);
   const readMailIds = useGame((s) => s.readMailIds);
   const openApp = useGame((s) => s.openApp);
-  const pushToast = useGame((s) => s.pushToast);
   const [page, setPageState] = useState<0 | 1>(() => (homePageNight === nightId ? homePageMemory : 0));
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
@@ -203,45 +202,27 @@ export function HomeScreen() {
               );
             })}
           </div>
-
-          {phase === 'playing' && !hasOpenedApp && (
-            <div className="home-coach" role="status">
-              <div className="home-coach-icon"><Search size={13} /></div>
-              <div className="home-coach-text">
-                <strong>It’s {parts.label}. Pick a feed to start.</strong>
-                <span>Tap TikTok, Instagram or Facebook — or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.</span>
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="home-page home-page-1" style={{ transform: `translateX(${page === 0 ? 0 : -390}px)` }} aria-hidden={page !== 1} inert={page !== 1}>
-          <div className="app-library-head">
-            <div>
-              <span className="app-library-kicker">APP LIBRARY</span>
-              <h2>All your apps.</h2>
-            </div>
-            <span className="app-library-count">{ALL_APPS.length} apps</span>
-          </div>
+          <div className="app-library-search"><Search size={16} /> App Library</div>
           <div className="app-library-grid">
             {LIBRARY_GROUPS.map((group) => (
               <section className={`app-library-group ${group.apps.length === 2 ? 'is-compact' : ''}`} key={group.title} aria-label={group.title}>
-                <div className="app-library-group-head">
-                  <strong>{group.title}</strong>
-                  <span>{group.subtitle}</span>
-                </div>
+                
                 <div className="app-library-apps">
                   {group.apps.map((label) => {
                     const app = APP_BY_LABEL[label];
                     if (!app) return null;
                     return (
                       <button type="button" key={label} className="app-library-app" onClick={() => press(app)} aria-label={label}>
-                        <OSAppIcon name={app.icon} size={40} />
+                        <OSAppIcon name={app.icon} size={40} dateDay={today.day} dateWeekday={today.weekday.slice(0, 3).toUpperCase()} clockMinutes={timeMin} />
                         <span>{app.label}</span>
                       </button>
                     );
                   })}
                 </div>
+                <strong className="app-library-name">{group.title}</strong>
               </section>
             ))}
           </div>
@@ -254,7 +235,7 @@ export function HomeScreen() {
           <button type="button" role="tab" aria-selected={page === 1} aria-label="App Library" className={page === 1 ? 'active' : ''} onClick={() => setPage(1)}><span /></button>
         </div>
 
-        <button type="button" className="home-search-pill" onClick={() => { setPage(1); pushToast('Spotlight is closed for the night. Try the App Library.', 'search'); }}>
+        <button type="button" className="home-search-pill" onClick={() => setPage(1)}>
           <Search size={13} /> Search
         </button>
 

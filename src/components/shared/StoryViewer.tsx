@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Heart, Send, MoreHorizontal, MapPin, Music2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Heart, Send, MoreHorizontal, MapPin, Music2 } from 'lucide-react';
 import { STORIES } from '../../game/content/config';
+import { storiesFor } from '../../game/social/tonight';
+import { nowElapsed, sinceLabel } from '../../game/social/live';
+import { Pic } from './Pic';
+import { MoreSheet } from './Sheets';
 import { PEOPLE, personAvatar } from '../../game/content/people';
 import { useGame } from '../../game/store';
 import { useEscapeKey } from './useEscape';
@@ -10,13 +14,20 @@ import type { StorySeed } from '../../game/types';
 export function StoryViewer({
   app,
   startIndex,
+  slides,
+  title,
   onClose,
 }: {
-  app: 'instagram' | 'facebook';
+  app: 'instagram' | 'facebook' | 'tiktok';
   startIndex: number;
+  /** Highlights pass their own slides; otherwise the app's current stories play. */
+  slides?: StorySeed[];
+  title?: string;
   onClose: () => void;
 }) {
-  const stories = STORIES[app] as StorySeed[];
+  // Frozen when the viewer opens, so a story posted meanwhile cannot shift the one on screen.
+  const [stories] = useState<StorySeed[]>(() => slides || (app === 'tiktok' ? [] : storiesFor(app, STORIES[app] as StorySeed[], nowElapsed())));
+  const [menu, setMenu] = useState(false);
   const [index, setIndex] = useState(Math.min(startIndex, stories.length - 1));
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -50,7 +61,7 @@ export function StoryViewer({
   }, [index]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || menu) return;
     const t = window.setInterval(() => {
       setProgress((p) => {
         if (p >= 100) return 100;
@@ -58,7 +69,7 @@ export function StoryViewer({
       });
     }, 55);
     return () => window.clearInterval(t);
-  }, [paused, index]);
+  }, [paused, menu, index]);
 
   useEffect(() => {
     if (progress < 100) return;
@@ -78,29 +89,38 @@ export function StoryViewer({
     else setProgress(0);
   };
 
+  // Segments along the top belong to one person at a time.
+  let first = index;
+  while (first > 0 && stories[first - 1].by === story.by) first--;
+  let last = index;
+  while (last + 1 < stories.length && stories[last + 1].by === story.by) last++;
+  const age = story.ageLabel || (story.liveAt !== undefined ? sinceLabel(nowElapsed() - story.liveAt, true) : `${Math.max(1, Math.round(2 + index * 1.5))}h`);
+
   const sendReply = () => {
     if (!reply.trim()) return;
+    const store = useGame.getState();
+    store.sendDm(store.startDm(app === 'facebook' ? 'fb' : app === 'tiktok' ? 'tt' : 'ig', story.by), reply);
     setReply('');
-    sound.messageOut();
-    pushToast(`Replied to ${p.name.split(' ')[0]}’s story`, 'send', 'good');
+    pushToast('Message sent', 'send', 'good');
   };
 
   return (
     <div className={`story-viewer story-${app}`} data-no-swipe>
-      <img className="story-media" src={story.media} alt="" draggable={false} />
+      <Pic key={story.id} className="story-media" src={story.media} />
       <div className="story-shade" />
       <div className="story-bars">
-        {stories.map((_, i) => (
+        {stories.slice(first, last + 1).map((_, k) => k + first).map((i) => (
           <span key={i}><i style={{ width: i < index ? '100%' : i === index ? `${Math.min(100, progress)}%` : '0%' }} /></span>
         ))}
       </div>
       <div className="story-head">
         <div className="story-user">
           <img src={personAvatar(p)} alt="" />
-          <div><strong>{app === 'instagram' ? p.handle : p.name}</strong><span>{app === 'instagram' ? `${Math.max(1, Math.round(2 + index * 2))}h` : `${Math.max(1, index + 2)}h · Friends`}</span></div>
+          <div><strong>{app === 'facebook' ? p.name : p.handle}</strong><span>{title ? `${title} · ` : ''}{age}{app === 'facebook' ? ' · Friends' : ''}</span></div>
         </div>
         <div className="story-head-actions">
-          <button type="button" aria-label="Story options" onClick={() => pushToast('Story options: Mute, Why am I seeing this?, Report — all closed for the night.', 'more')}><MoreHorizontal size={21} /></button>
+          {story.closeFriends && <span className={`story-cf ${app}`}>Close Friends</span>}
+          <button type="button" aria-label="Story options" onClick={() => setMenu(true)}><MoreHorizontal size={21} /></button>
           <button type="button" aria-label="Close story" onClick={onClose}><X size={23} /></button>
         </div>
       </div>
@@ -111,7 +131,7 @@ export function StoryViewer({
       )}
       {story.location && <div className="story-location"><MapPin size={13} /> {story.location}</div>}
       <div className="story-bottom">
-        {app === 'instagram' ? (
+        {app !== 'facebook' ? (
           <>
             <div className="story-caption">{story.caption}</div>
             <div className="story-reply-row">
@@ -131,7 +151,7 @@ export function StoryViewer({
               ) : (
                 <>
                   <button type="button" className={`story-icon-btn ${liked ? 'liked' : ''}`} aria-label={liked ? 'Unlike story' : 'Like story'} onClick={() => { setLiked((l) => !l); sound.like(); }}><Heart size={21} fill={liked ? 'currentColor' : 'none'} /></button>
-                  <button type="button" className="story-icon-btn" aria-label="Share story to your story" onClick={() => pushToast('Shared to your story. Bold.', 'send')}><Send size={21} /></button>
+                  <button type="button" className="story-icon-btn" aria-label="Share story to your story" onClick={() => pushToast('Added to your story', 'send')}><Send size={21} /></button>
                 </>
               )}
             </div>
@@ -152,11 +172,21 @@ export function StoryViewer({
                   aria-label="Reply to story"
                 />
               </div>
-              <button type="button" className="story-send-btn" aria-label={reply.trim() ? 'Send reply' : 'React to story'} onClick={() => (reply.trim() ? sendReply() : pushToast('Reacted ❤️ to the story', 'heart'))}><Heart size={18} /></button>
+              <button type="button" className="story-send-btn" aria-label={reply.trim() ? 'Send reply' : 'React to story'} onClick={() => { if (reply.trim()) sendReply(); else { setLiked(true); sound.like(); } }}><Heart size={18} fill={liked ? '#ff3040' : 'none'} color={liked ? '#ff3040' : 'currentColor'} /></button>
             </div>
           </>
         )}
       </div>
+      {menu && (
+        <MoreSheet
+          theme="dark" variant={app} onClose={() => setMenu(false)}
+          options={[
+            { key: 'mute', label: `Mute ${app === 'facebook' ? p.name : p.handle}`, onClick: () => { pushToast('Muted'); onClose(); } },
+            { key: 'link', label: 'Copy link', onClick: () => pushToast('Link copied', 'link', 'good') },
+            { key: 'report', label: 'Report', danger: true, onClick: () => pushToast('Thanks for letting us know', 'flag') },
+          ]}
+        />
+      )}
     </div>
   );
 }

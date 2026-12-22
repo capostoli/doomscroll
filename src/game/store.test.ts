@@ -3,7 +3,8 @@ import { useGame } from './store';
 import { ALL_FB_POSTS, ALL_FB_REELS, ALL_IG_POSTS, ALL_IG_REELS, ALL_TT_REELS, POOLS, WALLPAPER_PHOTOS } from './content/config';
 import { PEOPLE, personAvatar } from './content/people';
 import { REALITY_MILESTONES, computeDoomIndex, computeNightCost, doomBand, computeFeedMix, computeBodyReadout, feedMixBucket } from './content/danger';
-import { BOT_REPLIES, STORY_EVENTS } from './content/story';
+import { VOICES } from './social/replies';
+import { STORY_EVENTS } from './content/story';
 import { computeAlgorithmReasons, computeEndingInsights, computeVerdict, creatorsForApp, instagramItemsBy, reelAudioLabel, tiktokItemsBy } from './helpers';
 import { START_MIN, END_MIN } from '../utils/time';
 import { PHOTO_LIBRARY } from '../components/os/MiniApps';
@@ -40,7 +41,7 @@ describe('content integrity (2026 roster + originals)', () => {
       const media: string[] = item.kind === 'reel' ? [item.media] : [...(item.media || []), ...(item.link?.image ? [item.link.image] : [])];
       for (const m of media) {
         if (!m) continue;
-        if (!PUBLIC_FILES.has(m)) missing.push(`${item.id}: media ${m}`);
+        if (!PUBLIC_FILES.has(m.split('#')[0])) missing.push(`${item.id}: media ${m}`);
       }
       if (item.kind === 'reel' && item.video && !PUBLIC_FILES.has(item.video)) {
         missing.push(`${item.id}: video ${item.video}`);
@@ -276,12 +277,12 @@ describe('adaptive feed & engagement store', () => {
     s().markMailRead(0);
     s().markMailRead(1);
     expect(s().readMailIds).toEqual([0, 1]);
-    s().markDmRead('claudia');
-    s().markDmRead('claudia');
-    expect(s().dmRead).toEqual(['claudia']);
-    s().markFbChatRead('ashley');
-    s().markFbChatRead('ashley');
-    expect(s().fbChatsRead).toEqual(['ashley']);
+    s().readDm('ig:claudia');
+    s().readDm('ig:claudia');
+    expect(s().dms['ig:claudia'].unread).toBe(0);
+    s().readDm('fb:ashley');
+    s().readDm('fb:ashley');
+    expect(s().dms['fb:ashley'].unread).toBe(0);
 
     s().engage('tt-cortisol-signs', 'share');
     s().engage('tt-cortisol-signs', 'share');
@@ -551,8 +552,8 @@ describe('2026 audit fixes — consistency, engagement guards, notifications & p
       vi.advanceTimersByTime(2500);
       const botMsgs = s().chats.find((c) => c.id === 'alex')!.messages.filter((m) => m.id.startsWith('bot-'));
       expect(botMsgs).toHaveLength(2);
-      expect(botMsgs[0].text).toBe(BOT_REPLIES.alex[0]);
-      expect(botMsgs[1].text).toBe(BOT_REPLIES.alex[1]);
+      expect(Object.values(VOICES.alex).flat()).toContain(botMsgs[0].text);
+      expect(Object.values(VOICES.alex).flat()).toContain(botMsgs[1].text);
       expect(botMsgs[0].text).not.toBe(botMsgs[1].text);
 
       // A reply queued in one night must not land in the next night's fresh chats.

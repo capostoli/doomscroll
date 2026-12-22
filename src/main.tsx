@@ -10,6 +10,7 @@ import './styles/instagram.css';
 import './styles/facebook.css';
 import './styles/os.css';
 import './styles/modals.css';
+import './styles/social.css';
 import App from './App';
 import { useGame } from './game/store';
 

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { useGame, isCoreApp } from '../game/store';
-import type { AppId, MiniAppId, ScreenId } from '../game/types';
-import { clockParts, START_MIN } from '../utils/time';
+import { useGame } from '../game/store';
+import type { MiniAppId } from '../game/types';
+import { clockParts } from '../utils/time';
+import { DynamicIsland } from './os/DynamicIsland';
 import { LockScreen } from './os/LockScreen';
 import { HomeScreen } from './os/HomeScreen';
 import { MiniApps } from './os/MiniApps';
@@ -42,7 +43,7 @@ function StatusBar({ hideTime }: { hideTime: boolean }) {
           <span className="psb-net" aria-label="Cellular">5G</span>
         )}
         <span className="psb-battery">
-          <span className="psb-battery-body"><i style={{ width: `${Math.max(6, battery)}%` }} className={low ? 'low' : ''} /></span>
+          <span className="psb-battery-body"><i style={{ width: `${Math.max(6, battery)}%` }} className={low ? 'low' : ''} /><b>{battery}</b></span>
           <span className="psb-battery-cap" />
         </span>
       </div>
@@ -61,10 +62,11 @@ export function PhoneUI() {
   const setStatusColor = useGame((s) => s.setStatusColor);
   const dismissBanner = useGame((s) => s.dismissBanner);
   const dismissToast = useGame((s) => s.dismissToast);
-  const openApp = useGame((s) => s.openApp);
+  const openNotification = useGame((s) => s.openNotification);
   const unlockToHome = useGame((s) => s.unlockToHome);
   const goHome = useGame((s) => s.goHome);
   const wakeFromTap = useGame((s) => s.wakeFromTap);
+  const nightId = useGame((s) => s.nightId);
   const lowPower = useGame((s) => s.settings.lowPower);
 
   const tone: 'white' | 'black' = statusColor;
@@ -113,13 +115,6 @@ export function PhoneUI() {
     else goHome();
   };
 
-  const targetScreen = (app: string): ScreenId => {
-    if (app === 'calendar' || app === 'clock') return 'clock';
-    if (isCoreApp(app)) return app;
-    if (isMiniApp(app)) return app;
-    return 'home';
-  };
-
   let content: ReactNode;
   if (locked) content = <LockScreen />;
   else if (screen === 'home') content = <HomeScreen />;
@@ -134,14 +129,14 @@ export function PhoneUI() {
 
   return (
     <div className={`phone-screen tone-${barTone} ${lowPower ? 'low-power' : ''} ${displayOff ? 'is-off' : ''}`}>
-      <div className="screen-content" key={locked ? `lock-${phase}` : screen}>
+      <div className="screen-content" key={locked ? `lock-${phase}` : `${nightId}-${screen}`}>
         {content}
       </div>
 
       <div className="phone-screen-glare" aria-hidden />
 
       <StatusBar hideTime={locked} />
-      <div className="phone-notch" aria-hidden />
+      <DynamicIsland />
 
       {banner && !displayOff && phase !== 'ending' && (
         <div
@@ -151,8 +146,7 @@ export function PhoneUI() {
           onClick={() => {
             sound.tap();
             dismissBanner(banner.bannerId);
-            const target = targetScreen(banner.target || banner.app);
-            openApp(target, { thread: banner.thread, viaSwitch: false });
+            openNotification(banner);
           }}
         >
           <NotifIcon app={banner.app} size={34} />

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import type { ReelItem } from '../../game/types';
 import { useGame } from '../../game/store';
 import { clockLabel, formatCount } from '../../utils/time';
+import { reelAudio } from '../../utils/reelAudio';
+import { Pic } from './Pic';
+import { ReelStage } from './ReelStage';
 
 export function ReelVideo({
   item,
@@ -19,6 +22,19 @@ export function ReelVideo({
   const slides = item.slides && item.slides.length > 1 ? item.slides : null;
   const [slideIdx, setSlideIdx] = useState(0);
   const timeMin = useGame((s) => s.timeMin);
+  const audible = useGame((s) => s.phase === 'playing' && s.soundOn && !s.locked && !s.displayOff && !s.modal && !s.realityCheck && !s.profileOpen);
+  const playing = !paused && audible;
+  // The clip on screen owns the soundtrack; swiping, pausing or leaving hands it back.
+  useEffect(() => {
+    if (!playing) return;
+    // A soundtrack must never be able to take the app down with it.
+    try { reelAudio.start(item); } catch { reelAudio.stop(); }
+    return () => reelAudio.stop();
+  }, [playing, item]);
+  // The deck keeps neighbours mounted, so only a slot that has been on screen gets the moving camera.
+  const [onStage, setOnStage] = useState(!paused);
+  useEffect(() => { if (!paused) setOnStage(true); }, [paused]);
+
   // Tweet overlays carry item-appropriate engagement instead of one hard-coded 12.4K on every card.
   const tweetLikes = Math.max(86, Math.round(item.likes * 0.052));
   const tweetReposts = Math.max(12, Math.round(item.likes * 0.012));
@@ -100,7 +116,10 @@ export function ReelVideo({
         ) : slides ? (
           <img key={slideIdx} className="reel-media-img reel-anim reel-slide-in" src={slides[slideIdx]} alt="" draggable={false} />
         ) : (
-          <img className="reel-media-img reel-anim" src={item.media} alt="" draggable={false} />
+          <>
+            <Pic className="reel-media-img reel-anim" src={item.media} />
+            {onStage && <ReelStage item={item} src={item.media} paused={paused} />}
+          </>
         )}
         <div className="reel-vignette" />
         {filter === 'vhs' && <div className="reel-scanlines" />}
@@ -156,7 +175,7 @@ export function ReelVideo({
                     <div className="ov-breaking-bar"><span className="ov-breaking-tag">BREAKING NEWS</span><span className="ov-breaking-live">● LIVE</span></div>
                     <div className="ov-breaking-text">{o.text}</div>
                     {o.sub && <div className="ov-breaking-sub">{o.sub}</div>}
-                    <div className="ov-breaking-source">DOOMSCROLL WIRE · {clockLabel(timeMin)} DESK</div>
+                    <div className="ov-breaking-source">NEWSWIRE · {clockLabel(timeMin)}</div>
                   </div>,
                 );
               case 'lowerThird':
@@ -200,7 +219,7 @@ export function ReelVideo({
                 return timedWrap(
                   o,
                   'ov-autocap-wrap',
-                  <div className="ov ov-autocap">{o.sub && <span className="ov-autocap-hl">{o.sub} </span>}{o.text}</div>,
+                  <div className="ov ov-autocap">{o.sub && <span className="ov-autocap-hl">{o.sub} </span>}{o.text.split(' ').map((w, wi) => <span className="cap-w" key={wi} style={{ animationDelay: `${(o.at * duration + 0.1 + wi * 0.27).toFixed(2)}s` }}>{w} </span>)}</div>,
                 );
               case 'poll':
                 return timedWrap(

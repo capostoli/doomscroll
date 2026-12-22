@@ -5,16 +5,16 @@ export const FB_POSTS: PostItem[] = [
   {
     kind: 'post', id: 'fb-lost-dog', app: 'facebook', author: 'deb', group: 'Oak Street Neighborhood Watch', timeLabel: '22m',
     caption: 'Does anyone know whose dog this is?? He’s been sitting in front of the yellow house on Oak St for almost 3 hours just watching the road. He has a collar but no tag. Very polite. Will not accept water. 😢',
-    media: [M('dog')], mediaType: 'photo',
+    media: [`${M('puppy')}#c=42,38,1.5,c`], mediaType: 'photo',
     likes: 342, commentsCount: 87, shares: 210,
     tags: ['community', 'cute', 'anxiety'], valence: { spark: 11, dread: 3, envy: 0 },
     comments: [
       { by: 'linda', text: 'Shared!! Praying someone sees this 🙏❤️', likes: 48, time: '18m' },
       { by: 'catmom_84', text: 'he’s waiting for someone. I’m not okay.', likes: 112, time: '12m', replies: 14 },
-      { by: 'deb', text: 'UPDATE: owner just pulled up!! He jumped straight through the window. All good everyone 😭❤️', likes: 184, time: '4m', author: true, pinned: true },
+      { by: 'deb', text: 'Still here. He keeps looking at the front door like somebody’s going to open it 😭', likes: 184, time: '4m', author: true, pinned: true },
       { by: 'internet_auntie', text: 'I’m crying over a dog I’ve never met on Oak Street. Great app.', likes: 67, time: '2m' },
     ],
-    featured: { by: 'deb', text: 'UPDATE: owner just pulled up!! All good everyone 😭❤️', likes: 184, time: '4m', author: true },
+    featured: { by: 'deb', text: 'Still here. He keeps looking at the front door like somebody’s going to open it 😭', likes: 184, time: '4m', author: true },
   },
   {
     kind: 'post', id: 'fb-rent-vote', app: 'facebook', author: 'rick', timeLabel: '1h',
@@ -216,9 +216,9 @@ export const FB_POSTS: PostItem[] = [
     comments: [
       { by: 'deb', text: 'Shared to Oak Street Watch!! I’ll check my ring camera from 9pm ❤️', likes: 38, time: '12m' },
       { by: 'jerry', text: 'I’ll walk the creek trail with a flashlight right now. Hang in there Biscuit.', likes: 64, time: '9m' },
-      { by: 'sharon', text: 'FOUND!! He was under the neighbor’s porch the whole time. My husband is crying. Thank you all 😭❤️', likes: 118, time: '3m', author: true, pinned: true },
+      { by: 'sharon', text: 'Still looking. We’re driving Maple now. Thank you everyone 🙏 Please keep sharing', likes: 118, time: '3m', author: true, pinned: true },
     ],
-    featured: { by: 'sharon', text: 'FOUND!! He was under the neighbor’s porch the whole time. My husband is crying. Thank you all 😭❤️', likes: 118, time: '3m', author: true },
+    featured: { by: 'sharon', text: 'Still looking. We’re driving Maple now. Thank you everyone 🙏 Please keep sharing', likes: 118, time: '3m', author: true },
   },
   {
     kind: 'post', id: 'fb-buzz-slop', app: 'facebook', author: 'rick', timeLabel: '2h', suggested: true,
@@ -395,7 +395,7 @@ export const FB_REELS: ReelItem[] = [
 ];
 
 export const FB_STORIES = [
-  { id: 'fbst-deb', by: 'deb', media: M('ai_tt-rain-dog'), overlay: 'Found this sweet boy on Oak St!! 🐾', caption: 'Anyone recognize him?' },
+  { id: 'fbst-deb', by: 'deb', media: `${M('puppy')}#c=40,40,1.5,c`, overlay: 'Found this sweet boy on Oak St!! 🐾', caption: 'Anyone recognize him?' },
   { id: 'fbst-mike', by: 'mike', media: M('ai_igr-dylan-75hard'), overlay: 'Day 47 💪', caption: 'No excuses!' },
   { id: 'fbst-breanda', by: 'brenda', media: M('ai_fbr-casserole'), overlay: 'Potluck prep 🥘', caption: 'Who’s hungry?' },
   { id: 'fbst-jerry', by: 'jerry', media: M('mountain_lake'), overlay: 'Storm rolling in ⛈️', caption: 'Stay safe tonight!' },

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { X, Sparkles, Heart, Clock3, Flame, Shuffle, Megaphone, EyeOff, RotateCcw, Info } from 'lucide-react';
+import { X, Sparkles, Heart, Clock3, Megaphone, EyeOff, RotateCcw } from 'lucide-react';
 import type { ContentItem } from '../../game/types';
 import { useGame } from '../../game/store';
-import { computeAlgorithmReasons, getAuthor, authorAvatar, type AlgorithmReason } from '../../game/helpers';
+import { computeAlgorithmReasons, getAuthor, authorAvatar } from '../../game/helpers';
 import { useEscapeKey } from './useEscape';
 import { sound } from '../../utils/sound';
 
@@ -14,17 +14,6 @@ const TAG_LABEL: Record<string, string> = {
   ai: 'AI', meta: 'meta', relatable: 'relatable', storytime: 'storytime', dating: 'dating',
 };
 const tagLabel = (t: string) => TAG_LABEL[t] || t.charAt(0).toUpperCase() + t.slice(1);
-
-function reasonIcon(kind: AlgorithmReason['kind']) {
-  switch (kind) {
-    case 'ad': return <Megaphone size={15} />;
-    case 'interest': return <Heart size={15} />;
-    case 'time': return <Clock3 size={15} />;
-    case 'mood': return <Flame size={15} />;
-    case 'relief': return <Sparkles size={15} />;
-    default: return <Shuffle size={15} />;
-  }
-}
 
 export function AlgorithmSheet({
   item,
@@ -59,20 +48,28 @@ export function AlgorithmSheet({
   const registerAlgorithmOpen = useGame((s) => s.registerAlgorithmOpen);
   const loggedOpen = useRef(false);
 
-  useEffect(() => {
-    // Guard so React StrictMode's double effect in dev doesn't double-count.
-    if (loggedOpen.current) return;
-    loggedOpen.current = true;
-    registerAlgorithmOpen();
-  }, [registerAlgorithmOpen]);
 
   const algo = useMemo(
     () => computeAlgorithmReasons(item, { interests, stats, timeMin, viewedIds }),
     [item, interests, stats, timeMin, viewedIds],
   );
+  useEffect(() => {
+    // Guard so React StrictMode's double effect in dev doesn't double-count.
+    if (loggedOpen.current) return;
+    loggedOpen.current = true;
+    registerAlgorithmOpen();
+    const deep = algo.reasons.find((r) => r.kind === 'mood' || r.kind === 'relief') || algo.reasons.find((r) => r.kind === 'interest' || r.kind === 'ad') || algo.reasons.find((r) => r.kind === 'time');
+    if (deep) useGame.getState().think(deep.title);
+  }, [registerAlgorithmOpen, algo]);
   const author = getAuthor(item);
   const isAd = (item.kind === 'reel' && !!item.ad) || (item.kind === 'post' && !!item.sponsored);
-  const maxInterest = Math.max(1, ...algo.topInterests.map((t) => t.score));
+  const known = algo.matched.filter((m) => m.score > 0).slice(0, 2).map((m) => tagLabel(m.tag));
+  const plain = [
+    isAd ? { icon: <Megaphone size={15} />, text: `${author.name} wants to reach people who may be interested in ${tagLabel(item.tags[0])}` } : null,
+    known.length ? { icon: <Heart size={15} />, text: `You’ve interacted with posts about ${known.join(' and ')}` } : null,
+    { icon: <Clock3 size={15} />, text: 'It’s popular with people active at this time' },
+    { icon: <Sparkles size={15} />, text: known.length ? 'You spent time on similar posts' : 'It’s similar to posts from accounts you might like' },
+  ].filter((r) => r !== null);
 
   return (
     <div className={`sheet-layer sheet-${theme}`} data-no-swipe onPointerDown={(e) => e.stopPropagation()}>
@@ -94,65 +91,27 @@ export function AlgorithmSheet({
           </div>
 
           <div className="why-section">
-            <div className="why-section-title"><span>WHAT THE FEED HAS LEARNED ABOUT YOU TONIGHT</span><em>{viewedIds.length} post{viewedIds.length === 1 ? '' : 's'} seen</em></div>
-            {algo.topInterests.length === 0 ? (
-              <p className="why-empty">Nothing yet. The feed is still guessing — which is why it’s sampling broadly. Every pause, like, save, comment and follow from here becomes a signal.</p>
-            ) : (
-              <div className="why-interest-list">
-                {algo.topInterests.map((t) => (
-                  <div className="why-interest" key={t.tag}>
-                    <span className="why-interest-label">{tagLabel(t.tag)}</span>
-                    <div className="why-interest-track"><i style={{ width: `${Math.max(8, Math.round((t.score / maxInterest) * 100))}%` }} /></div>
-                    <em>+{t.score.toFixed(1)}</em>
-                  </div>
-                ))}
-              </div>
-            )}
-            <div className="why-tags">
-              {item.tags.map((t) => (
-                <span key={t} className={algo.matched.find((m) => m.tag === t && m.score > 0) ? 'hot' : ''}>#{t}</span>
-              ))}
-            </div>
-          </div>
-
-          <div className="why-section">
-            <div className="why-section-title"><span>WHY THIS ONE SURFACED</span><em>{algo.stageLabel}</em></div>
             <div className="why-reasons">
-              {algo.reasons.map((r, i) => (
-                <div className={`why-reason why-reason-${r.kind}`} key={i}>
-                  <span className="why-reason-icon">{reasonIcon(r.kind)}</span>
-                  <div><strong>{r.title}</strong><p>{r.detail}</p></div>
-                </div>
+              {plain.map((r) => (
+                <div className="why-reason" key={r.text}><span className="why-reason-icon">{r.icon}</span><div><strong>{r.text}</strong></div></div>
               ))}
             </div>
           </div>
-
           <div className="why-section">
-            <div className="why-section-title"><span>YOUR STATE RIGHT NOW</span></div>
-            <div className="why-state">
-              <div><span>Dread</span><strong style={{ color: '#ff7679' }}>{Math.round(stats.dread)}</strong></div>
-              <div><span>Envy</span><strong style={{ color: '#f5ad5c' }}>{Math.round(stats.envy)}</strong></div>
-              <div><span>Numbness</span><strong style={{ color: '#b9a8ff' }}>{Math.round(stats.numb)}</strong></div>
-              <div><span>Focus</span><strong style={{ color: '#7fdcc4' }}>{Math.round(stats.focus)}</strong></div>
-              <div><span>Dopamine</span><strong style={{ color: '#f3d28c' }}>{Math.round(stats.spark)}</strong></div>
-            </div>
-            <div className="why-note">
-              <Info size={14} />
-              <p>Ranking systems predict what keeps you watching, liking, sharing and coming back — then show more of whatever does. It isn’t magic, and it isn’t neutral. The more you scroll tonight, the less this list is about what you chose.</p>
-            </div>
+            <div className="why-section-title"><span>Topics on this post</span></div>
+            <div className="why-tags">{item.tags.map((t) => <span key={t} className={algo.matched.some((m) => m.tag === t && m.score > 0) ? 'hot' : ''}>{tagLabel(t)}</span>)}</div>
           </div>
-
           <div className="why-actions">
             <button
               type="button"
               className="why-btn"
               onClick={() => {
                 engage(item.id, 'notInterested');
-                pushToast(alreadyNotInterested ? 'Already marked “Not interested.” (For now.)' : 'You’ll see fewer posts like this. (For now.)', 'eyeOff');
+                pushToast('You’ll see fewer posts like this', 'eyeOff');
                 onClose();
               }}
             >
-              <EyeOff size={15} /> {alreadyNotInterested ? 'Not interested — already applied' : 'Not interested — show fewer like this'}
+              <EyeOff size={15} /> {alreadyNotInterested ? 'Marked not interested' : 'Not interested'}
             </button>
             <button
               type="button"
@@ -163,10 +122,10 @@ export function AlgorithmSheet({
                 onClose();
               }}
             >
-              <RotateCcw size={15} /> Reset suggested content tonight
+              <RotateCcw size={15} /> Reset suggested content
             </button>
           </div>
-          <div className="why-foot">These controls changed the feed for a few minutes. The rest of the night runs on what still holds your attention — and the feed will still be here tomorrow.</div>
+          <div className="why-foot">You can change what you see at any time in Settings.</div>
         </div>
       </div>
     </div>

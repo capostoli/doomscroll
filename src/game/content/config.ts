@@ -6,6 +6,10 @@ import { IG_POSTS_2026, IG_REELS_2026 } from './instagram-2026';
 import { FB_POSTS, FB_REELS, FB_STORIES } from './facebook';
 import { FB_POSTS_2026, FB_REELS_2026 } from './facebook-2026';
 
+import { archiveItemById } from './archive';
+import { ownItemById } from './own';
+import { tonightById } from '../social/tonight';
+
 export const ALL_TT_REELS = [...TIKTOK_REELS, ...TIKTOK_REELS_2026];
 export const ALL_IG_REELS = [...IG_REELS, ...IG_REELS_2026];
 export const ALL_IG_POSTS = [...IG_POSTS, ...IG_POSTS_2026];
@@ -33,12 +37,22 @@ export function getPool(poolId: string): ContentItem[] {
   return (POOLS as Record<string, ContentItem[]>)[poolId] || [];
 }
 
-export function getItemById(id: string): ContentItem | undefined {
+/** Everything in the feeds by one person, across apps. */
+export function feedItemsBy(key: string): ContentItem[] {
+  const seen = new Map<string, ContentItem>();
   for (const pool of Object.values(POOLS)) {
-    const found = (pool as ContentItem[]).find((i) => i.id === id);
-    if (found) return found;
+    for (const item of pool as ContentItem[]) if ((item.kind === 'reel' ? item.creator : item.author) === key) seen.set(item.id, item);
   }
-  return undefined;
+  return [...seen.values()];
+}
+
+const FEED_INDEX = new Map<string, ContentItem>(Object.values(POOLS).flatMap((pool) => (pool as ContentItem[]).map((i) => [i.id, i] as const)));
+const MINE = new Map<string, ContentItem>();
+export const registerMyPost = (item: ContentItem) => { MINE.set(item.id, item); };
+
+/** Looks through the feeds, tonight's posts, your own posts and creator archives. */
+export function getItemById(id: string): ContentItem | undefined {
+  return FEED_INDEX.get(id) || tonightById(id)?.item || MINE.get(id) || ownItemById(id) || archiveItemById(id, feedItemsBy);
 }
 
 export const STORIES = {

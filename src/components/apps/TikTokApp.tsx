@@ -1,15 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Heart, MessageCircle, Bookmark, Share, Play, Search, Plus, Home, Users, Tv, Music2, ChevronLeft, Settings,
-  MoreHorizontal, Edit3, UserPlus, Lock, Eye, Grid3x3, Repeat2, X, Check, Sparkles,
-  Clock, Link2, MapPin, Flame, ShoppingBag, Pin, ChevronRight,
+  Bell, Bookmark, Check, ChevronLeft, ChevronRight, Grid3x3, Heart, Home, Link2, Lock, Menu, MessageCircle, Music2, Pin, Play, Plus, Repeat2, Search, Share, ShoppingBag, SquarePen, Tv, UserPlus, Users, X,
 } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { getAuthor, authorAvatar, authorKey, tiktokItemsBy, creatorsForApp, creatorLikesLabel, isReel } from '../../game/helpers';
-import { formatCount } from '../../utils/time';
+import { getAuthor, authorAvatar, authorKey, tiktokItemsBy, creatorsForApp, creatorLikesLabel, followersNow, profileItems } from '../../game/helpers';
+import { START_MIN, formatCount } from '../../utils/time';
 import { PEOPLE, personAvatar } from '../../game/content/people';
-import { POOLS, getItemById } from '../../game/content/config';
-import type { ReelItem } from '../../game/types';
+import { POOLS, feedItemsBy, getItemById } from '../../game/content/config';
+import { creatorArchive, hashSeed } from '../../game/content/archive';
+import { friendOn, sinceLabel, useLive } from '../../game/social/live';
+import { roomReel, roomsLive } from '../../game/social/live-rooms';
+import type { ReelItem, StorySeed } from '../../game/types';
+import { DirectRow, DirectThread, sortedThreads, unreadIn } from '../shared/Direct';
+import { MoreSheet } from '../shared/Sheets';
+import { Pic } from '../shared/Pic';
+import { StoryViewer } from '../shared/StoryViewer';
+import { gridOrder } from './IGCreatorProfile';
+import { TikTokLive } from './TikTokLive';
 import { ReelVideo } from '../shared/ReelVideo';
 import { useReelDeck } from '../shared/useReelDeck';
 import { CommentSheet, ShareSheet } from '../shared/Sheets';
@@ -21,7 +28,9 @@ import { sound } from '../../utils/sound';
 
 type TikTokTab = 'feed' | 'friends' | 'inbox' | 'profile' | 'search';
 
-function CaptionText({ text, expanded }: { text: string; expanded: boolean }) {
+const EMPTY_REEL: ReelItem = { kind: 'reel', id: 'none', creator: 'dani', caption: '', sound: '', likes: 0, commentsCount: 0, saves: 0, shares: 0, media: '', tags: [], valence: {}, comments: [] };
+
+function CaptionText({ text }: { text: string }) {
   const parts = text.split(/(\s+)/);
   return (
     <>
@@ -33,11 +42,11 @@ function CaptionText({ text, expanded }: { text: string; expanded: boolean }) {
   );
 }
 
-function TikTokTopTabs({ active, onChange, onSearch }: { active: 'following' | 'foryou'; onChange: (t: 'following' | 'foryou') => void; onSearch: () => void }) {
+function TikTokTopTabs({ active, onChange, onSearch, onLive }: { active: 'following' | 'foryou'; onChange: (t: 'following' | 'foryou') => void; onSearch: () => void; onLive: () => void }) {
   return (
     <div className="tt-top">
-      <button type="button" className="tt-live" onClick={() => useGame.getState().pushToast('LIVE is just a feed with worse lighting.', 'live')}>
-        <Tv size={18} strokeWidth={2} /><span>LIVE</span>
+      <button type="button" className="tt-live" onClick={() => { sound.tap(); onLive(); }} aria-label="LIVE">
+        <Tv size={22} strokeWidth={2} /><i>LIVE</i>
       </button>
       <div className="tt-tabs">
         <button type="button" className={active === 'following' ? 'active' : ''} onClick={() => { onChange('following'); sound.tap(); }}>Following</button>
@@ -52,7 +61,9 @@ function TikTokNav({ tab, onTab, onPlus }: { tab: TikTokTab; onTab: (t: TikTokTa
   const notifications = useGame((s) => s.notifications);
   const ttInboxRead = useGame((s) => s.ttInboxRead);
   const ttFriendsSeen = useGame((s) => s.ttFriendsSeen);
-  const inboxCount = (ttInboxRead ? 0 : 4) + notifications.filter((n) => n.unread && (n.target === 'tiktok' || n.app === 'tiktok')).length;
+  const fresh = useGame((s) => s.activity.filter((a) => a.app === 'tiktok' && a.unread).length);
+  const dms = useGame((s) => unreadIn(s.dms, 'tt'));
+  const inboxCount = (ttInboxRead ? 0 : 4) + fresh + dms + notifications.filter((n) => n.unread && !n.dm && (n.target === 'tiktok' || n.app === 'tiktok')).length;
   const friendsBadge = ttFriendsSeen ? 0 : 1;
   const item = (t: TikTokTab, icon: ReactNode, label: string, badge?: number) => (
     <button type="button" className={`tt-nav-btn ${tab === t ? 'active' : ''}`} onClick={() => { onTab(t); sound.tap(); }} aria-label={label}>
@@ -76,12 +87,25 @@ function TikTokPages({
   setTab,
   onOpenCreator,
   onOpenReel,
+  onLive,
+  chat,
+  onChat,
 }: {
   tab: TikTokTab;
   setTab: (t: TikTokTab) => void;
   onOpenCreator: (key: string) => void;
   onOpenReel: (id: string) => void;
+  onLive: (key: string) => void;
+  chat: string | null;
+  onChat: (key: string | null) => void;
 }) {
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [compose, setCompose] = useState(false);
+  const dms = useGame((s) => s.dms);
+  const activity = useGame((s) => s.activity);
+  const startDm = useGame((s) => s.startDm);
+  const drafts = useGame((s) => s.ttDrafts);
+  const now = useGame((s) => s.timeMin);
   const [inboxFilter, setInboxFilter] = useState<'all' | 'likes' | 'comments' | 'followers'>('all');
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(false);
@@ -89,7 +113,6 @@ function TikTokPages({
   const pushToast = useGame((s) => s.pushToast);
   const followed = useGame((s) => s.followed);
   const interactions = useGame((s) => s.interactions);
-  const inboxRead = useGame((s) => s.ttInboxRead);
   const toggleFollowAuthor = useGame((s) => s.toggleFollowAuthor);
   const registerSearch = useGame((s) => s.registerSearch);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -112,11 +135,8 @@ function TikTokPages({
     for (const it of POOLS.ttForYou as ReelItem[]) for (const tag of it.tags) if (tag.includes(q)) set.add(tag);
     return Array.from(set).slice(0, 6);
   }, [q]);
-  const suggestedCreators = ['dailybrief', 'livia', 'tara', 'clara', 'kai', 'claire', 'marcus', 'hannah', 'kenji'].filter((k) => PEOPLE[k]);
-  const followedReels = (POOLS.ttForYou as ReelItem[]).filter((i) => i.kind === 'reel' && followed.includes(i.creator));
   const likedReels = Object.entries(interactions).filter(([, v]) => v.liked).map(([id]) => getItemById(id)).filter((i): i is ReelItem => !!i && i.kind === 'reel');
   const repostedReels = Object.entries(interactions).filter(([, v]) => v.reposted).map(([id]) => getItemById(id)).filter((i): i is ReelItem => !!i && i.kind === 'reel');
-  const savedReels = Object.entries(interactions).filter(([, v]) => v.saved).map(([id]) => getItemById(id)).filter((i): i is ReelItem => !!i && i.kind === 'reel');
 
   const inboxRows = [
     { img: 'assets/avatars/w26.jpg', name: 'maya_lin', text: 'liked your comment “this is so real”', time: '2m', thumb: 'assets/media/ai_igp-maya-rooftop_1.jpg', unread: true, kind: 'likes' },
@@ -134,82 +154,75 @@ function TikTokPages({
     inputRef.current?.blur();
     if (query.trim()) {
       registerSearch();
-      pushToast(`Searching “${query.trim()}”… it’s mostly the same videos.`, 'search');
     }
   };
 
   if (tab === 'friends') {
+    // What your friends reposted, newest first, the way the real Friends tab works.
+    const reposts = (POOLS.ttForYou as ReelItem[]).filter((i) => i.kind === 'reel' && !i.ad).map((i) => ({ item: i, friend: friendOn(i) })).filter((x) => x.friend).slice(0, 10);
     return (
       <div className="tt-page tt-friends-page">
-        <div className="tt-page-head"><h1>Friends</h1><button type="button" className="tt-pill-btn" onClick={() => pushToast('You have 0 contacts. Just us.', 'users')}>Find friends</button></div>
-        <div className="tt-friend-hero">
-          <div className="tfh-icon"><Users size={28} /></div>
-          <strong>Videos from friends will show up here</strong>
-          <span>When people you follow post or go LIVE, you’ll see it here first.</span>
+        <div className="tt-page-head"><h1>Friends</h1><button type="button" className="tt-icon-plain" aria-label="Find friends" onClick={() => setTab('search')}><UserPlus size={22} /></button></div>
+        <div className="tt-friend-cards">
+          {reposts.map(({ item: it, friend }, i) => (
+            <button type="button" key={it.id} className="tt-friend-card" data-item-id={it.id} onClick={() => onOpenReel(it.id)}>
+              <Pic src={it.media} loading="lazy" />
+              <span className="tt-friend-who"><img src={personAvatar(PEOPLE[friend!.key])} alt="" /><b>{PEOPLE[friend!.key].name.split(' ')[0]}</b> {friend!.verb} · {i * 2 + 1}h</span>
+              <span className="tt-friend-what"><strong>{getAuthor(it).handle}</strong>{it.caption.split('\n')[0].slice(0, 60)}</span>
+            </button>
+          ))}
         </div>
-        <div className="tt-section-title">Suggested for you</div>
-        {suggestedCreators.slice(0, 6).map((k) => {
-          const p = PEOPLE[k];
-          const on = followed.includes(k);
-          return (
-            <div className="tt-suggest-row" key={k}>
-              <button type="button" className="tt-suggest-open" onClick={() => onOpenCreator(k)}>
-                <img src={personAvatar(p)} alt="" />
-                <div><strong>{p.name} {p.verified && <VerifiedBadge size={12} />}</strong><span>@{p.handle} · {p.followers} followers</span></div>
-              </button>
-              <button type="button" className={`tt-follow-btn ${on ? 'on' : ''}`} onClick={() => { toggleFollowAuthor(k); pushToast(on ? `Unfollowed @${p.handle}` : `Following @${p.handle}`, 'userCheck', 'good'); }}>{on ? 'Following' : 'Follow'}</button>
-            </div>
-          );
-        })}
-        <div className="tt-page-hint">Following people you actually know is one of the better ways to make this app less weird. Just saying. (Tapping a name opens their profile.)</div>
       </div>
     );
   }
 
   if (tab === 'inbox') {
+    const fresh = activity.filter((a) => a.app === 'tiktok');
+    if (chat) return <DirectThread key={chat} threadKey={chat} onBack={() => onChat(null)} onOpenProfile={onOpenCreator} onOpenItem={onOpenReel} />;
+    if (activityOpen) {
+      return (
+        <div className="tt-page tt-inbox-page">
+          <div className="tt-page-head"><button type="button" className="tt-icon-plain" aria-label="Back to inbox" onClick={() => { sound.tap(); setActivityOpen(false); }}><ChevronLeft size={25} /></button><h1>Activity</h1><span className="tt-icon-plain" /></div>
+          <div className="tt-inbox-tabs">
+            {([['all', 'All'], ['likes', 'Likes'], ['comments', 'Comments'], ['followers', 'Followers']] as const).map(([k, l]) => (
+              <button type="button" key={k} className={inboxFilter === k ? 'active' : ''} onClick={() => { setInboxFilter(k); sound.tap(); }}>{l}</button>
+            ))}
+          </div>
+          <div className="tt-inbox-list">
+            {fresh.filter((a) => inboxFilter === 'all' || a.kind === inboxFilter).map((a) => (
+              <button type="button" className="tt-inbox-row" key={a.id} onClick={() => { if (a.itemId) onOpenReel(a.itemId); }}>
+                <span className="tt-inbox-avatar"><img src={personAvatar(PEOPLE[a.by])} alt="" /></span>
+                <div className="tt-inbox-body"><div className="tt-inbox-name">{PEOPLE[a.by].handle} <span>· {sinceLabel(now - a.at, true)}</span></div><div className="tt-inbox-text">{a.text}</div></div>
+                {a.thumb && <span className="tt-inbox-thumb"><Pic src={a.thumb} /></span>}
+              </button>
+            ))}
+            {filteredInbox.map((r) => {
+              const on = !!r.followKey && followed.includes(r.followKey);
+              return (
+                <div className="tt-inbox-row" key={r.name + r.kind}>
+                  <span className="tt-inbox-avatar"><img src={r.img} alt="" /></span>
+                  <div className="tt-inbox-body"><div className="tt-inbox-name">{r.name} <span>· {r.time}</span></div><div className="tt-inbox-text">{r.text}</div></div>
+                  {r.followKey ? <button type="button" className={`tt-followback ${on ? 'on' : ''}`} onClick={() => toggleFollowAuthor(r.followKey!)}>{on ? 'Friends' : 'Follow back'}</button> : r.thumb ? <img className="tt-inbox-thumb" src={r.thumb} alt="" /> : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+    const rooms = roomsLive(now - START_MIN);
+    const last = fresh[0];
     return (
       <div className="tt-page tt-inbox-page">
-        <div className="tt-page-head"><h1>Inbox</h1><button type="button" className="tt-icon-plain" aria-label="New chat" onClick={() => pushToast('New chats are closed. You’re supposed to be sleeping.', 'message')}><Edit3 size={21} /></button></div>
-        <div className="tt-inbox-tabs">
-          {([['all', 'All'], ['likes', 'Likes'], ['comments', 'Comments'], ['followers', 'Followers']] as const).map(([k, l]) => (
-            <button type="button" key={k} className={inboxFilter === k ? 'active' : ''} onClick={() => { setInboxFilter(k); sound.tap(); }}>{l}</button>
-          ))}
+        <div className="tt-page-head"><button type="button" className="tt-icon-plain" aria-label="Add friends" onClick={() => setTab('search')}><UserPlus size={22} /></button><h1>Inbox</h1><button type="button" className="tt-icon-plain" aria-label="New chat" onClick={() => { sound.tap(); setCompose(true); }}><SquarePen size={21} /></button></div>
+        <div className="tt-inbox-stories">
+          {rooms.map((r) => <button type="button" key={r.key} onClick={() => onLive(r.key)}><span className="live"><img src={personAvatar(PEOPLE[r.key])} alt="" /><i>LIVE</i></span>{PEOPLE[r.key].name.split(' ')[0]}</button>)}
+          {['sofia', 'rae', 'matt', 'luke'].map((k) => <button type="button" key={k} onClick={() => onChat(startDm('tt', k))}><span><img src={personAvatar(PEOPLE[k])} alt="" /></span>{PEOPLE[k].name.split(' ')[0]}</button>)}
         </div>
-        <div className="tt-inbox-list">
-          {filteredInbox.map((r, i) => (
-            <div className="tt-inbox-row" key={i}>
-              <span className="tt-inbox-avatar">
-                <img src={r.img} alt="" />
-                {r.unread && !inboxRead && <i />}
-              </span>
-              <div className="tt-inbox-body">
-                <div className="tt-inbox-name">{r.name} <span>· {r.time}</span></div>
-                <div className="tt-inbox-text">{r.text}</div>
-                {r.kind === 'followers' && r.followBack && (
-                  (() => {
-                    const on = !!r.followKey && followed.includes(r.followKey);
-                    return (
-                      <button
-                        type="button"
-                        className={`tt-followback ${on ? 'on' : ''}`}
-                        onClick={() => {
-                          if (!r.followKey) return;
-                          toggleFollowAuthor(r.followKey);
-                          pushToast(on ? `Unfollowed @${r.name}` : `Followed back @${r.name}. Bold at this hour.`, 'userCheck', on ? 'default' : 'good');
-                        }}
-                      >
-                        {on ? 'Following' : 'Follow back'}
-                      </button>
-                    );
-                  })()
-                )}
-              </div>
-              {r.thumb ? <img className="tt-inbox-thumb" src={r.thumb} alt="" /> : r.kind === 'followers' ? <button type="button" className="tt-inbox-avatar-btn" aria-label={`Open @${r.name} profile`} onClick={() => r.followKey && onOpenCreator(r.followKey)}><img src={r.img} alt="" /></button> : null}
-            </div>
-          ))}
-          {!filteredInbox.length && <div className="tt-empty">Nothing here yet. Give it a minute.</div>}
-        </div>
-        <div className="tt-page-hint">All of these are real people, probably, reacting to things you barely remember typing. You’re doing great.</div>
+        <button type="button" className="tt-inbox-row" onClick={() => { setInboxFilter('followers'); setActivityOpen(true); sound.tap(); }}><span className="tt-inbox-chip" style={{ background: '#20b8f5' }}><Users size={21} /></span><div className="tt-inbox-body"><div className="tt-inbox-name">New followers</div><div className="tt-inbox-text">datingdiary started following you</div></div><ChevronRight size={16} /></button>
+        <button type="button" className="tt-inbox-row tt-activity-row" onClick={() => { setInboxFilter('all'); setActivityOpen(true); sound.tap(); }}><span className="tt-inbox-chip" style={{ background: '#fe2c55' }}><Bell size={20} /></span><div className="tt-inbox-body"><div className="tt-inbox-name">Activity</div><div className="tt-inbox-text">{last ? `${PEOPLE[last.by].handle} ${last.text}` : 'maya_lin liked your comment'}</div></div><ChevronRight size={16} /></button>
+        <div className="tt-dm-list">{sortedThreads(dms, 'tt').map((t) => <DirectRow key={t.key} thread={t} onOpen={() => onChat(t.key)} />)}</div>
+        {compose && <MoreSheet title="New message" theme="dark" variant="tiktok" onClose={() => setCompose(false)} options={['sofia', 'maya', 'rae', 'matt', 'luke'].map((k) => ({ key: k, label: PEOPLE[k].name, sub: `@${PEOPLE[k].handle}`, icon: <img className="more-avatar" src={personAvatar(PEOPLE[k])} alt="" />, onClick: () => onChat(startDm('tt', k)) }))} />}
       </div>
     );
   }
@@ -255,7 +268,7 @@ function TikTokPages({
                 {(POOLS.ttForYou as ReelItem[]).slice(2, 8).map((it) => it.kind === 'reel' && (
                   <button type="button" key={it.id} className="tt-search-tile" data-item-id={it.id} onClick={() => { sound.tap(); onOpenReel(it.id); }}>
                     <span className="tt-search-thumb">
-                      <img src={it.media} alt="" />
+                      <Pic src={it.media} />
                       <span className="tt-tile-likes"><Heart size={11} fill="#fff" color="#fff" strokeWidth={0} /> {formatCount(it.likes)}</span>
                     </span>
                     <span className="tt-search-info">
@@ -270,7 +283,7 @@ function TikTokPages({
             <>
               {searchAccounts.length > 0 && (
                 <>
-                  <div className="tt-section-title">Accounts for “{query.trim()}”</div>
+                  <div className="tt-section-title">Accounts</div>
                   <div className="tt-search-accounts">
                     {searchAccounts.map((k) => {
                       const p = PEOPLE[k];
@@ -300,12 +313,12 @@ function TikTokPages({
               )}
               {searchResults.length > 0 && (
                 <>
-                  <div className="tt-section-title" style={{ marginTop: 18 }}>Videos for “{query.trim()}” · tap to watch</div>
+                  <div className="tt-section-title" style={{ marginTop: 18 }}>Videos</div>
                   <div className="tt-search-grid">
                     {searchResults.map((it) => it.kind === 'reel' && (
                       <button type="button" key={it.id} className="tt-search-tile" data-item-id={it.id} onClick={() => { setSearchFocus(false); inputRef.current?.blur(); sound.tap(); registerSearch(); onOpenReel(it.id); }}>
                         <span className="tt-search-thumb">
-                          <img src={it.media} alt="" />
+                          <Pic src={it.media} />
                           <span className="tt-tile-likes"><Heart size={11} fill="#fff" color="#fff" strokeWidth={0} /> {formatCount(it.likes)}</span>
                         </span>
                         <span className="tt-search-info">
@@ -322,7 +335,7 @@ function TikTokPages({
             <div className="tt-empty-search">
               <Search size={26} />
               <strong>No results for “{query.trim()}”</strong>
-              <span>Try “rent”, “cortisol”, “tradwife”, or “true crime” — something that makes you feel worse.</span>
+              <span>Try a different search</span>
             </div>
           )}
         </div>
@@ -335,161 +348,122 @@ function TikTokPages({
     );
   }
 
-  // profile — data-driven: videos (none yet), reposts and liked videos come from your real activity.
-  const profileItems = profileTab === 'liked' ? likedReels : profileTab === 'reposts' ? repostedReels : [];
-  void savedReels;
+  const shown = profileTab === 'liked' ? likedReels : profileTab === 'reposts' ? repostedReels : [];
   return (
     <div className="tt-page tt-profile-page">
       <div className="tt-profile-top">
-        <button type="button" className="tt-icon-plain" aria-label="Add friends" onClick={() => pushToast('Add friends? At 1 AM? Bold.', 'userPlus')}><UserPlus size={22} /></button>
-        <span className="tt-profile-handle">@night.scroller</span>
-        <button type="button" className="tt-icon-plain" aria-label="More options" onClick={() => setTab('inbox')}><MoreHorizontal size={24} /></button>
+        <button type="button" className="tt-icon-plain" aria-label="Add friends" onClick={() => setTab('search')}><UserPlus size={22} /></button>
+        <span className="tt-profile-handle">You</span>
+        <button type="button" className="tt-icon-plain" aria-label="Settings and customization" onClick={() => useGame.getState().setModal('customize')}><Menu size={24} /></button>
       </div>
-      <div className="tt-profile-head">
-        <img src="assets/avatars/m19.jpg" alt="" className="tt-profile-avatar" />
-        <div className="tt-profile-stats">
-          <div><strong>284</strong><span>Following</span></div>
+      <div className="tt-creator-head">
+        <img src="assets/avatars/m19.jpg" alt="" className="tt-creator-avatar" />
+        <span className="tt-creator-handle">@night.scroller</span>
+        <div className="tt-creator-stats">
+          <div><strong>{284 + followed.length}</strong><span>Following</span></div>
           <div><strong>193</strong><span>Followers</span></div>
-          <div><strong>12.4K</strong><span>Likes</span></div>
+          <div><strong>0</strong><span>Likes</span></div>
         </div>
-      </div>
-      <div className="tt-profile-bio">
-        <strong>You <span className="tt-pronoun">· night.scroller</span></strong>
-        <p>just here for the algorithm ✨<br />professional 11:47 PM “five more minutes”</p>
-        <button type="button" className="tt-bio-link" onClick={() => pushToast('Your link is a Notes app you never open.', 'link')}>note-to-self.doc</button>
-      </div>
-      <div className="tt-profile-actions">
-        <button type="button" className="tt-edit-btn" onClick={() => pushToast('You look fine. It’s dark.', 'edit')}>Edit profile</button>
-        <button type="button" className="tt-share-btn" aria-label="Share profile" onClick={() => pushToast('Profile link copied (to nowhere).', 'share')}><Share size={15} /></button>
-        <button type="button" className="tt-share-btn" aria-label="Settings and customization" onClick={() => { useGame.getState().setModal('customize'); }}><Settings size={15} /></button>
+        <div className="tt-creator-btns">
+          <button type="button" className="tt-msg-btn" onClick={() => useGame.getState().setModal('customize')}>Edit profile</button>
+          <button type="button" className="tt-msg-btn" onClick={() => pushToast('Link copied', 'link', 'good')}>Share profile</button>
+        </div>
+        <p className="tt-creator-bio">mostly here to watch</p>
       </div>
       <div className="tt-profile-tabs">
-        <button type="button" aria-label="Videos" className={profileTab === 'videos' ? 'active' : ''} onClick={() => { setProfileTab('videos'); sound.tap(); }}><Grid3x3 size={19} /></button>
-        <button type="button" aria-label="Reposts" className={profileTab === 'reposts' ? 'active' : ''} onClick={() => { setProfileTab('reposts'); sound.tap(); }}><Repeat2 size={19} /></button>
-        <button type="button" aria-label="Liked" className={profileTab === 'liked' ? 'active' : ''} onClick={() => { setProfileTab('liked'); sound.tap(); }}><Heart size={19} /></button>
+        <button type="button" aria-label="Videos" className={profileTab === 'videos' ? 'active' : ''} onClick={() => { setProfileTab('videos'); sound.tap(); }}><Grid3x3 size={20} /></button>
+        <button type="button" aria-label="Reposts" className={profileTab === 'reposts' ? 'active' : ''} onClick={() => { setProfileTab('reposts'); sound.tap(); }}><Repeat2 size={20} /></button>
+        <button type="button" aria-label="Liked" className={profileTab === 'liked' ? 'active' : ''} onClick={() => { setProfileTab('liked'); sound.tap(); }}><Heart size={20} /></button>
       </div>
-      {profileTab === 'videos' ? (
+      {profileTab === 'videos' && drafts > 0 ? (
+        <div className="tt-profile-grid"><button type="button" className="tt-profile-tile" onClick={() => pushToast('Only you can see your drafts', 'lock')}><Pic src="assets/media/bedroom.jpg#c=50,60,1.5,c" /><em className="tt-draft">Drafts: {drafts}</em></button></div>
+      ) : shown.length === 0 ? (
         <div className="tt-profile-empty">
-          <div className="tt-profile-empty-icon"><Lock size={20} /></div>
-          <strong>No videos yet</strong>
-          <span>You haven’t posted anything. Your camera roll is 428 ceiling photos and one screenshot of a rent notice.</span>
-        </div>
-      ) : profileItems.length === 0 ? (
-        <div className="tt-profile-empty">
-          <div className="tt-profile-empty-icon">{profileTab === 'liked' ? <Heart size={20} /> : <Repeat2 size={20} />}</div>
-          <strong>{profileTab === 'liked' ? 'Nothing liked yet' : 'Nothing reposted yet'}</strong>
-          <span>{profileTab === 'liked' ? 'Double-tap a video you’ll definitely remember tomorrow, and it’ll show up here.' : 'Repost something from a share sheet. Your friends will not see it. You’re welcome.'}</span>
+          <strong>{profileTab === 'videos' ? 'No videos yet' : profileTab === 'liked' ? 'Nothing liked yet' : 'No reposts yet'}</strong>
+          <span>{profileTab === 'videos' ? 'Videos you post will appear here.' : profileTab === 'liked' ? 'Videos you liked will appear here.' : 'Videos you repost will appear here.'}</span>
         </div>
       ) : (
         <div className="tt-profile-grid">
-          {profileItems.map((it, idx) => (
-            <button type="button" key={it.id + idx} className="tt-profile-tile" onClick={() => { sound.tap(); onOpenReel(it.id); }}>
-              <img src={it.media} alt="" />
-              <span><Play size={11} fill="#fff" /> {formatCount(Math.round(it.likes / 11))}</span>
+          {shown.map((it) => (
+            <button type="button" key={it.id} className="tt-profile-tile" onClick={() => { sound.tap(); onOpenReel(it.id); }}>
+              <Pic src={it.media} />
+              <span><Play size={11} fill="#fff" /> {formatCount(Math.round(it.likes * 9))}</span>
             </button>
           ))}
-          <div className="tt-profile-empty-tile"><Lock size={16} /><span>Private</span></div>
         </div>
       )}
     </div>
   );
 }
 
-function CreatorProfile({ creatorKey, onClose, onOpenReel }: { creatorKey: string; onClose: () => void; onOpenReel: (id: string) => void }) {
-  const p = PEOPLE[creatorKey] || { name: creatorKey, handle: creatorKey, avatar: 'lego1', followers: '1.2M', bio: '' };
-  const followedKeys = useGame((s) => s.followed);
+function CreatorProfile({ creatorKey, onClose, onOpenReel, onMessage, onLive }: { creatorKey: string; onClose: () => void; onOpenReel: (id: string) => void; onMessage: (key: string) => void; onLive: (key: string) => void }) {
+  const p = PEOPLE[creatorKey];
+  const elapsed = useGame((s) => s.timeMin) - START_MIN;
+  const isFollowing = useGame((s) => s.followed.includes(creatorKey));
   const toggleFollowAuthor = useGame((s) => s.toggleFollowAuthor);
+  const setProfileOpen = useGame((s) => s.setProfileOpen);
   const pushToast = useGame((s) => s.pushToast);
-  const [tab, setTab] = useState<'videos' | 'about'>('videos');
-  const items = useMemo(() => {
-    const raw = tiktokItemsBy(creatorKey);
-    return [...raw].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
-  }, [creatorKey]);
-  const hasExplicitPin = items.some((it) => it.pinned);
-  const isFollowing = followedKeys.includes(creatorKey);
-  const likesLabel = items.length ? creatorLikesLabel(items) : '—';
-  const followingLabel = p.following || '286';
-  const topTags = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const it of items) for (const t of it.tags) counts[t] = (counts[t] || 0) + 1;
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t]) => t);
-  }, [items]);
+  const [tab, setTab] = useState<'videos' | 'reposts' | 'liked'>('videos');
+  const [slides, setSlides] = useState<{ slides: StorySeed[]; title: string } | null>(null);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { setProfileOpen(creatorKey); return () => setProfileOpen(null); }, [creatorKey, setProfileOpen]);
+  const items = gridOrder(profileItems(creatorKey, 'tiktok', elapsed), elapsed) as ReelItem[];
+  const highlights = useMemo(() => creatorArchive(creatorKey, feedItemsBy(creatorKey)).highlights, [creatorKey]);
+  const reposts = useMemo(() => (POOLS.ttForYou as ReelItem[]).filter((i) => i.kind === 'reel' && !i.ad && i.creator !== creatorKey && hashSeed(creatorKey + i.id) % 6 === 0).slice(0, 9), [creatorKey]);
+  const isLive = roomsLive(elapsed).some((r) => r.key === creatorKey);
+  const grid = tab === 'videos' ? items : tab === 'reposts' ? reposts : [];
   return (
     <div className="tt-creator-page" data-no-swipe>
       <div className="tt-creator-top">
         <button type="button" onClick={onClose} aria-label="Back"><ChevronLeft size={26} /></button>
-        <strong>@{p.handle}</strong>
-        <button type="button" onClick={() => pushToast('Shared. To your imaginary close friends.', 'share')} aria-label="Share"><Share size={20} /></button>
+        <div className="tt-creator-top-actions">
+          <button type="button" onClick={() => pushToast(isFollowing ? 'You’ll be notified when they post' : 'Follow them to get notifications', 'bell')} aria-label="Notifications"><Bell size={21} /></button>
+          <button type="button" onClick={() => setMenu(true)} aria-label="Share"><Share size={20} /></button>
+        </div>
       </div>
       <div className="tt-creator-head">
-        <img src={personAvatar(p)} alt="" className="tt-creator-avatar" />
-        <strong className="tt-creator-name">{p.name} {p.verified && <VerifiedBadge size={14} />}</strong>
-        <span className="tt-creator-handle">@{p.handle}</span>
+        <button type="button" className={`tt-creator-photo ${isLive ? 'live' : ''}`} aria-label={isLive ? 'Watch LIVE' : 'Profile photo'} onClick={() => { if (isLive) onLive(creatorKey); }}><img src={personAvatar(p)} alt="" className="tt-creator-avatar" />{isLive && <i>LIVE</i>}</button>
+        <strong className="tt-creator-name">{p.name}</strong>
+        <span className="tt-creator-handle">@{p.handle} {p.verified && <VerifiedBadge size={12} />}</span>
         <div className="tt-creator-stats">
-          <div><strong>{followingLabel}</strong><span>Following</span></div>
-          <div><strong>{p.followers || '212K'}</strong><span>Followers</span></div>
-          <div><strong>{likesLabel}</strong><span>Likes</span></div>
+          <div><strong>{p.following || String(90 + (hashSeed(creatorKey) % 700))}</strong><span>Following</span></div>
+          <div><strong>{followersNow(creatorKey, elapsed, isFollowing)}</strong><span>Followers</span></div>
+          <div><strong>{creatorLikesLabel(items)}</strong><span>Likes</span></div>
         </div>
         <div className="tt-creator-btns">
-          <button
-            type="button"
-            className={`tt-follow-btn ${isFollowing ? 'on' : ''}`}
-            onClick={() => {
-              toggleFollowAuthor(creatorKey);
-              pushToast(isFollowing ? `Unfollowed @${p.handle}` : `Following @${p.handle}`, 'userCheck', 'good');
-            }}
-          >
-            {isFollowing ? 'Following' : 'Follow'}
-          </button>
-          <button type="button" className="tt-msg-btn" onClick={() => pushToast(`DM sent to @${p.handle}: “loved this one” — delivered into the void.`, 'message')}>Message</button>
+          <button type="button" className={`tt-follow-btn ${isFollowing ? 'on' : ''}`} onClick={() => { toggleFollowAuthor(creatorKey); sound.tap(); }}>{isFollowing ? 'Following' : 'Follow'}</button>
+          <button type="button" className="tt-msg-btn" onClick={() => onMessage(creatorKey)}>Message</button>
         </div>
-        <p className="tt-creator-bio">{p.bio || 'making videos for people who should be asleep'}</p>
-        {(p.category || p.location) && (
-          <div className="tt-creator-meta">
-            {p.category && <span>{p.category}</span>}
-            {p.location && <em><MapPin size={11} /> {p.location}</em>}
-          </div>
-        )}
-        {p.link && (
-          <button type="button" className="tt-creator-link" onClick={() => pushToast(`Link opened: ${p.link} — “${p.linkLabel || 'tap here'}”.`, 'link')}>
-            <Link2 size={13} /> {p.linkLabel || p.link}
-          </button>
-        )}
+        <p className="tt-creator-bio">{p.bio}</p>
+        {p.link && <button type="button" className="tt-creator-link" onClick={() => pushToast({ aside: `${p.link}. You closed it in four seconds.` })}><Link2 size={13} /> {p.link}</button>}
       </div>
+      {highlights.length > 0 && (
+        <div className="tt-highlights">{highlights.slice(0, 5).map((h) => <button type="button" key={h.id} onClick={() => { sound.tap(); setSlides({ slides: h.slides, title: h.title }); }}><span><Pic src={h.cover} /></span>{h.title}</button>)}</div>
+      )}
       <div className="tt-creator-tabs">
-        <button type="button" className={tab === 'videos' ? 'active' : ''} onClick={() => { setTab('videos'); sound.tap(); }}><Grid3x3 size={18} /> Videos</button>
-        <button type="button" className={tab === 'about' ? 'active' : ''} onClick={() => { setTab('about'); sound.tap(); }}><Sparkles size={18} /> The feed’s file</button>
+        <button type="button" aria-label="Videos" className={tab === 'videos' ? 'active' : ''} onClick={() => { setTab('videos'); sound.tap(); }}><Grid3x3 size={20} /></button>
+        <button type="button" aria-label="Reposts" className={tab === 'reposts' ? 'active' : ''} onClick={() => { setTab('reposts'); sound.tap(); }}><Repeat2 size={20} /></button>
+        <button type="button" aria-label="Liked" className={tab === 'liked' ? 'active' : ''} onClick={() => { setTab('liked'); sound.tap(); }}><Heart size={20} /></button>
       </div>
-      {tab === 'videos' ? (
-        items.length ? (
-          <div className="tt-creator-grid">
-            {items.map((it, i) => (
-              <button type="button" key={it.id + i} className="tt-profile-tile" data-item-id={it.id} onClick={() => { sound.tap(); onOpenReel(it.id); }} aria-label={`Play video by ${p.handle}`}>
-                <img src={it.media} alt="" />
-                <span><Play size={11} fill="#fff" /> {formatCount(Math.round(it.likes / 7))}</span>
-                {(it.pinned || (i === 0 && items.length > 1 && !hasExplicitPin)) && <em className="tt-pin-badge"><Pin size={9} fill="currentColor" /> Pinned</em>}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="tt-creator-empty">No videos on this profile tonight.</div>
-        )
+      {tab === 'liked' ? (
+        <div className="tt-profile-empty"><div className="tt-profile-empty-icon"><Lock size={20} /></div><strong>This user’s liked videos are private</strong><span>Videos liked by {p.handle} are currently hidden.</span></div>
       ) : (
-        <div className="tt-creator-about">
-          <div className="tt-creator-file">
-            <div className="tt-creator-file-head"><Flame size={13} /> WHAT THE FEED THINKS OF @{p.handle}</div>
-            <p>Filed under <b>“{p.archetype || 'lifestyle creator'}.”</b> {topTags.length ? <>Top engagement signals: {topTags.map((t) => `#${t}`).join(', ')}. Every pause tells the ranking system to bring more of the same.</> : 'No signals yet.'}</p>
-          </div>
-          <div className="tt-creator-file">
-            <div className="tt-creator-file-head"><Eye size={13} /> WHY THIS PROFILE KEEPS SURFACING</div>
-            <p>{items.length} videos in tonight’s pool. Each one is tagged by mood — {topTags.length ? topTags.join(', ') : 'relatable'} — and weighted against your Dread, Envy, Numbness and the hour of the night. Following this account raises its weight even more.</p>
-          </div>
-          <div className="tt-creator-file">
-            <div className="tt-creator-file-head"><Clock size={13} /> POSTING PATTERN</div>
-            <p>{p.postingPattern || 'Most active late at night, when tired brains engage more with simple, emotional, unresolved posts. The account is, statistically, awake when you are.'}</p>
-          </div>
+        <div className="tt-creator-grid">
+          {grid.map((it) => (
+            <button type="button" key={it.id} className="tt-profile-tile" data-item-id={it.id} onClick={() => { sound.tap(); onOpenReel(it.id); }} aria-label={`Play video by ${getAuthor(it).handle}`}>
+              <Pic src={it.media} loading="lazy" />
+              <span><Play size={11} fill="#fff" /> {formatCount(Math.round(it.likes * (8 + (hashSeed(it.id) % 60) / 10)))}</span>
+              {tab === 'videos' && it.pinned && <em className="tt-pin-badge"><Pin size={9} fill="currentColor" /> Pinned</em>}
+            </button>
+          ))}
         </div>
       )}
+      {slides && <StoryViewer app="tiktok" startIndex={0} slides={slides.slides} title={slides.title} onClose={() => setSlides(null)} />}
+      {menu && <MoreSheet theme="dark" variant="tiktok" onClose={() => setMenu(false)} options={[
+        { key: 'copy', label: 'Copy link', onClick: () => pushToast('Link copied', 'link', 'good') },
+        { key: 'block', label: 'Block', danger: true, onClick: () => { pushToast(`Blocked ${p.handle}`); onClose(); } },
+        { key: 'report', label: 'Report', danger: true, onClick: () => pushToast('Thanks for letting us know', 'flag') },
+      ]} />}
     </div>
   );
 }
@@ -501,9 +475,17 @@ export function TikTokApp() {
   const [creatorPage, setCreatorPage] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [createMode, setCreateMode] = useState<'Camera' | 'Upload' | 'Templates' | 'LIVE'>('Camera');
+  const [createMode, setCreateMode] = useState<'10m' | '60s' | '15s' | 'Photo'>('15s');
+  const [recording, setRecording] = useState(false);
+  const [liveKey, setLiveKey] = useState<string | null | false>(false);
+  const [chat, setChat] = useState<string | null>(null);
+  const deepLink = useGame((s) => s.deepLink);
+  const clearDeepLink = useGame((s) => s.clearDeepLink);
+  const startDm = useGame((s) => s.startDm);
+  const markActivityRead = useGame((s) => s.markActivityRead);
   const deck = useReelDeck('ttForYou', 'ttForYou', 'tiktok', 'foryou');
   const item = deck.item;
+  const counts = useLive(item || EMPTY_REEL, !!item && tab === 'feed' && !deck.paused);
 
   const markTtInboxRead = useGame((s) => s.markTtInboxRead);
   const markTtFriendsSeen = useGame((s) => s.markTtFriendsSeen);
@@ -512,9 +494,10 @@ export function TikTokApp() {
     if (tab === 'inbox') {
       markTtInboxRead();
       markNotificationsRead('tiktok');
+      markActivityRead('tiktok');
     }
     if (tab === 'friends') markTtFriendsSeen();
-  }, [tab, markTtInboxRead, markTtFriendsSeen, markNotificationsRead]);
+  }, [tab, markTtInboxRead, markTtFriendsSeen, markNotificationsRead, markActivityRead]);
 
   const interactions = useGame((s) => s.interactions);
   const followedKeys = useGame((s) => s.followed);
@@ -526,15 +509,28 @@ export function TikTokApp() {
   const [whyItem, setWhyItem] = useState<ReelItem | null>(null);
 
   const handleOpenCreator = (key: string) => {
-    if (!PEOPLE[key] || tiktokItemsBy(key).length === 0) {
-      pushToast('That account is keeping a low profile tonight.', 'user');
+    if (!PEOPLE[key] || (tiktokItemsBy(key).length === 0 && profileItems(key, 'tiktok', 0).length === 0)) {
+      pushToast('This account is private', 'lock');
       return;
     }
     sound.tap();
     setCreatorPage(key);
   };
 
+  const openLive = (key: string | null) => { setCreatorPage(null); setSheet(null); setLiveKey(key); };
+  const openChat = (person: string) => { setCreatorPage(null); setLiveKey(false); setTab('inbox'); setChat(startDm('tt', person)); };
+
+  // A tapped notification lands on the video, chat or LIVE it was about.
+  useEffect(() => {
+    if (deepLink?.app !== 'tiktok') return;
+    clearDeepLink();
+    if (deepLink.dm) { setTab('inbox'); setChat(deepLink.dm); } else if (deepLink.item?.startsWith('live:')) openLive(deepLink.item.slice(5)); else if (deepLink.item) handleOpenReel(deepLink.item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepLink]);
+
   const handleOpenReel = (id: string) => {
+    if (getItemById(id)?.kind !== 'reel') return;
+    setChat(null);
     jumpToReel('ttForYou', 'ttForYou', id);
     setTab('feed');
     setFeedTab('foryou');
@@ -549,13 +545,14 @@ export function TikTokApp() {
     if (whyItem) { setWhyItem(null); return; }
     if (sheet) { setSheet(null); return; }
     if (creatorPage) { setCreatorPage(null); return; }
-    if (createOpen) { setCreateOpen(false); return; }
+    if (createOpen) { setCreateOpen(false); setRecording(false); return; }
     if (tab !== 'feed') { setTab('feed'); setFeedTab('foryou'); sound.tap(); }
   });
 
   const inter = item ? interactions[item.id] || {} : {};
   const author = item ? getAuthor(item) : null;
-  const commentCount = item ? item.commentsCount + (userComments[item.id]?.length || 0) : 0;
+  const commentCount = item ? counts.comments + (userComments[item.id]?.length || 0) : 0;
+  const friend = item ? friendOn(item) : null;
 
   if (!item) {
     return <div className="tt-app"><div className="tt-loading"><TikTokGlyph size={40} color="#fff" /><span>Loading For You…</span></div></div>;
@@ -566,7 +563,7 @@ export function TikTokApp() {
   const shared = !!inter.shared;
   const followed = followedKeys.includes(authorKey(item));
   const paused = deck.paused;
-  const followedReels = (POOLS.ttForYou as ReelItem[]).filter((i) => i.kind === 'reel' && followedKeys.includes(i.creator));
+  const followedReels = followedKeys.flatMap((k) => (PEOPLE[k] ? (profileItems(k, 'tiktok', useGame.getState().timeMin - START_MIN) as ReelItem[]).slice(0, 4) : []));
   const suggestedCreators = ['dailybrief', 'livia', 'tara', 'clara', 'kai', 'claire', 'marcus', 'hannah', 'kenji'].filter((k) => PEOPLE[k]);
   const duration = item.duration || 13;
 
@@ -586,7 +583,7 @@ export function TikTokApp() {
                   {[deck.slots.prev, deck.slots.center, deck.slots.next].map((slot, i) =>
                     slot ? (
                       <div className="reel-slot" key={slot.id}>
-                        <ReelVideo item={slot} paused={i !== 1 || paused} />
+                        <ReelVideo item={slot} paused={i !== 1 || paused || liveKey !== false || createOpen} />
                       </div>
                     ) : (
                       <div className="reel-slot reel-slot-empty" key={`empty-${i}`}><div className="tt-empty-video"><TikTokGlyph size={36} color="rgba(255,255,255,.18)" /></div></div>
@@ -606,7 +603,6 @@ export function TikTokApp() {
                 {paused && (
                   <div className="reel-paused-indicator">
                     <Play size={46} fill="#fff" color="#fff" />
-                    <span>Tap to resume</span>
                   </div>
                 )}
 
@@ -616,6 +612,7 @@ export function TikTokApp() {
                   active="foryou"
                   onChange={(t) => setFeedTab(t)}
                   onSearch={() => { setTab('search'); sound.tap(); }}
+                  onLive={() => openLive(null)}
                 />
 
                 <div className="tt-rail">
@@ -634,7 +631,7 @@ export function TikTokApp() {
                   </div>
                   <button type="button" className={`tt-rail-btn ${liked ? 'liked' : ''}`} onClick={() => engage(item.id, 'like')} aria-label="Like">
                     <Heart size={33} fill={liked ? '#FE2C55' : 'rgba(0,0,0,0)'} color={liked ? '#FE2C55' : '#fff'} strokeWidth={1.9} />
-                    <span>{formatCount(item.likes + (liked ? 1 : 0))}</span>
+                    <span>{formatCount(counts.likes + (liked ? 1 : 0))}</span>
                   </button>
                   <button type="button" className="tt-rail-btn" onClick={() => openSheet('comments')} aria-label="Comments">
                     <MessageCircle size={32} fill="#fff" color="#fff" strokeWidth={1.2} />
@@ -642,11 +639,11 @@ export function TikTokApp() {
                   </button>
                   <button type="button" className={`tt-rail-btn ${saved ? 'saved' : ''}`} onClick={() => { engage(item.id, 'save'); pushToast(saved ? 'Removed from Favorites' : 'Added to Favorites', 'bookmark', 'good'); }} aria-label="Save">
                     <Bookmark size={30} fill={saved ? '#FFC107' : '#fff'} color={saved ? '#FFC107' : '#fff'} strokeWidth={1.4} />
-                    <span>{formatCount(item.saves + (saved ? 1 : 0))}</span>
+                    <span>{formatCount(counts.saves + (saved ? 1 : 0))}</span>
                   </button>
                   <button type="button" className="tt-rail-btn" onClick={() => openSheet('share')} aria-label="Share">
                     <Share size={31} fill="#fff" color="#fff" strokeWidth={1.4} />
-                    <span>{formatCount(item.shares + (shared ? 1 : 0))}</span>
+                    <span>{formatCount(counts.shares + (shared ? 1 : 0))}</span>
                   </button>
                   <button type="button" className={`tt-disc ${paused ? 'paused' : ''}`} onClick={() => pushToast(`♫ ${item.sound}`, 'music')} aria-label="Sound">
                     <img src={item.media} alt="" />
@@ -654,13 +651,14 @@ export function TikTokApp() {
                 </div>
 
                 <div className="tt-meta">
+                  {friend && <span className="friend-on"><img src={personAvatar(PEOPLE[friend.key])} alt="" />{PEOPLE[friend.key].name.split(' ')[0]} {friend.verb}</span>}
                   {item.product && (
                     <button
                       type="button"
                       className="tt-shop-pill"
                       onClick={() => {
                         engage(item.id, 'ad');
-                        pushToast(`Opening TikTok Shop: ${item.product!.name} · ${item.product!.price}${item.product!.sold ? ` · ${item.product!.sold}` : ''}`, 'bag', 'good');
+                        pushToast({ text: 'Added to cart', aside: `${item.product!.price} for ${item.product!.name.toLowerCase()}. At this hour.` }, 'bag', 'good');
                       }}
                     >
                       <span className="tt-shop-icon"><ShoppingBag size={13} /></span>
@@ -669,7 +667,7 @@ export function TikTokApp() {
                     </button>
                   )}
                   <div className="tt-meta-user">
-                    <strong>@{author?.handle}</strong>
+                    <strong>{author?.name}</strong>{author?.verified && <VerifiedBadge size={13} />}
                     {item.ad ? (
                       <span className="tt-verified-dot">· Sponsored</span>
                     ) : (
@@ -686,7 +684,7 @@ export function TikTokApp() {
                     )}
                   </div>
                   <p className={`tt-caption ${expandedId === item.id ? 'expanded' : ''}`}>
-                    <CaptionText text={item.caption} expanded={expandedId === item.id} />
+                    <CaptionText text={item.caption} />
                     {item.caption.length > 72 && (
                       <button type="button" className="tt-more" onClick={(e) => { e.stopPropagation(); setExpandedId(expandedId === item.id ? null : item.id); sound.tap(); }}>
                         {expandedId === item.id ? ' less' : '... more'}
@@ -703,19 +701,14 @@ export function TikTokApp() {
                 </div>
               </div>
 
-              <TikTokNav tab={tab} onTab={(t) => { setTab(t); sound.tap(); }} onPlus={() => { setCreateOpen(true); sound.tap(); }} />
+              {!chat && <TikTokNav tab={tab} onTab={(t) => { setTab(t); sound.tap(); }} onPlus={() => { setCreateOpen(true); sound.tap(); }} />}
             </>
           ) : (
             <>
               <div className="tt-following-page">
-                <TikTokTopTabs active="following" onChange={(t) => setFeedTab(t)} onSearch={() => setTab('search')} />
+                <TikTokTopTabs active="following" onChange={(t) => setFeedTab(t)} onSearch={() => setTab('search')} onLive={() => openLive(null)} />
                 <div className="tt-following-head">
-                  <h2>Following</h2>
-                  <p>
-                    {followedReels.length > 0
-                      ? `Videos from ${Array.from(new Set(followedReels.map((r) => getAuthor(r).handle))).slice(0, 3).join(', ')}${followedReels.length > 3 ? ' and others you follow' : ''}. Tap any video to watch it in For You.`
-                      : 'You’re not following anyone yet — so here are some accounts that are very good at making you forget the time.'}
-                  </p>
+                  {followedReels.length === 0 && <><h2>Trending creators</h2><p>Follow an account to see their latest videos here.</p></>}
                 </div>
                 {followedReels.length > 0 && (
                   <div className="tt-following-grid">
@@ -753,10 +746,6 @@ export function TikTokApp() {
                     );
                   })}
                 </div>
-                <div className="tt-following-cta">
-                  <button type="button" className="tt-primary-btn" onClick={() => setFeedTab('foryou')}>Back to For You</button>
-                  <span>The algorithm missed you.</span>
-                </div>
               </div>
               <TikTokNav tab="feed" onTab={(t) => { setTab(t); sound.tap(); }} onPlus={() => { setCreateOpen(true); sound.tap(); }} />
             </>
@@ -764,12 +753,13 @@ export function TikTokApp() {
         </div>
       ) : (
         <>
-          <TikTokPages tab={tab} setTab={setTab} onOpenCreator={handleOpenCreator} onOpenReel={handleOpenReel} />
+          <TikTokPages tab={tab} setTab={setTab} onOpenCreator={handleOpenCreator} onOpenReel={handleOpenReel} onLive={openLive} chat={chat} onChat={setChat} />
           <TikTokNav tab={tab} onTab={(t) => { setTab(t); sound.tap(); }} onPlus={() => { setCreateOpen(true); sound.tap(); }} />
         </>
       )}
 
-      {creatorPage && <CreatorProfile creatorKey={creatorPage} onClose={() => setCreatorPage(null)} onOpenReel={handleOpenReel} />}
+      {creatorPage && <CreatorProfile creatorKey={creatorPage} onClose={() => setCreatorPage(null)} onOpenReel={handleOpenReel} onMessage={openChat} onLive={openLive} />}
+      {liveKey !== false && <TikTokLive start={liveKey} onClose={() => setLiveKey(false)} onOpenCreator={(k) => { setLiveKey(false); handleOpenCreator(k); }} />}
 
       {sheet === 'comments' && (
         <CommentSheet item={item} variant="tiktok" theme="dark" onClose={() => setSheet(null)} />
@@ -781,32 +771,27 @@ export function TikTokApp() {
 
       {createOpen && (
         <div className="tt-create-overlay" data-no-swipe>
+          <img className="tt-cam" src="assets/media/bedroom.jpg" alt="" />
           <div className="tt-create-top">
-            <button type="button" aria-label="Close create" onClick={() => { setCreateOpen(false); sound.tap(); }}><X size={24} /></button>
-            <span>Create</span>
-            <button type="button" onClick={() => { setCreateOpen(false); pushToast('Posted. (To no one. It’s 1 AM.)', 'check'); }}>Post</button>
+            <button type="button" aria-label="Close create" onClick={() => { setCreateOpen(false); setRecording(false); sound.tap(); }}><X size={26} /></button>
+            <span className="tt-add-sound"><Music2 size={14} /> Add sound</span>
+            <span className="tt-top-spacer" />
           </div>
-          <div className="tt-create-preview">
-            <div className="tt-create-preview-inner">
-              <Sparkles size={26} />
-              <strong>You open the camera.</strong>
-              <span>Your face says: “why are we still awake?”</span>
-            </div>
-          </div>
+          {recording && <span className="tt-rec"><i /> Recording</span>}
           <div className="tt-create-modes">
-            {(['Camera', 'Upload', 'Templates', 'LIVE'] as const).map((m) => (
+            {(['10m', '60s', '15s', 'Photo'] as const).map((m) => (
               <button type="button" key={m} className={createMode === m ? 'active' : ''} onClick={() => { setCreateMode(m); sound.tap(); }}>{m}</button>
             ))}
           </div>
           <div className="tt-create-controls">
-            <button type="button" className="tt-create-side" onClick={() => { sound.tap(); pushToast(createMode === 'Upload' ? 'Upload: 428 ceiling photos and one screenshot of a rent notice.' : 'Effects: you tried seven filters and chose none. Very 1 AM.', 'sparkles'); }}>{createMode === 'Upload' ? 'Gallery' : 'Effects'}</button>
-            <button type="button" className="tt-create-record" aria-label="Record" onClick={() => {
+            <button type="button" className={`tt-create-record ${recording ? 'on' : ''}`} aria-label={recording ? 'Stop recording' : 'Record'} onClick={() => {
               sound.camera();
-              if (createMode === 'LIVE') pushToast('LIVE started. 0 viewers. Your mother joins in 3… 2…', 'live');
-              else if (createMode === 'Templates') pushToast('Template applied: “day in my life (crying edition)”.', 'sparkles');
-              else pushToast('Recorded 0.4 seconds of you blinking. Iconic.', 'camera');
+              if (!recording && createMode !== 'Photo') { setRecording(true); return; }
+              setRecording(false);
+              setCreateOpen(false);
+              useGame.setState((st) => ({ ttDrafts: st.ttDrafts + 1 }));
+              pushToast({ text: 'Saved to drafts', aside: 'It’ll stay there. They all stay there.' }, 'check', 'good');
             }}><span /></button>
-            <button type="button" className="tt-create-side" onClick={() => { sound.tap(); pushToast('Flip camera: still you. Still 1 AM.', 'camera'); }}>Flip</button>
           </div>
         </div>
       )}
